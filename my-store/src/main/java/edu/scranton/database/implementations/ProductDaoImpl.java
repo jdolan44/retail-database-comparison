@@ -43,7 +43,7 @@ public class ProductDaoImpl implements ProductDao {
     }
 
     @Override
-    public Product getProductById(int id) {
+    public Product getProductById(String id) {
        try (Session session = driver.session()) {
             session.executeRead(tx -> {
                 Result result = tx.run("MATCH (p:Product {id: $id}) RETURN p.name",
@@ -111,7 +111,7 @@ public class ProductDaoImpl implements ProductDao {
     }
 
     @Override
-    public void deleteProduct(int id) {
+    public void deleteProduct(String id) {
         try (Session session = driver.session()) {
             session.executeWrite(tx -> tx.run("MATCH (p:Product {id: $id}) DETACH DELETE p",
                 parameters("id", id)

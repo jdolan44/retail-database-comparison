@@ -2,14 +2,12 @@ package edu.scranton.service.implementations;
 
 import java.util.List;
 
+import edu.scranton.database.Repository;
+import edu.scranton.entity.Product;
 import edu.scranton.service.interfaces.ProductManager;
 
-import edu.scranton.entity.Product;
-
-import edu.scranton.database.Repository;
-
 public class ProductManagerImpl implements ProductManager {
-    private Repository repository;
+    private final Repository repository;
 
     public ProductManagerImpl(Repository repository) {
         this.repository = repository;
@@ -21,7 +19,7 @@ public class ProductManagerImpl implements ProductManager {
     }
 
     @Override
-    public Product getProductById(int id) {
+    public Product getProductById(String id) {
         return repository.getProductById(id);
     }
 
@@ -36,7 +34,7 @@ public class ProductManagerImpl implements ProductManager {
     }
 
     @Override
-    public void deleteProduct(int id) {
+    public void deleteProduct(String id) {
         repository.deleteProduct(id);
     }
 }

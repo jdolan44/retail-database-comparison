@@ -51,7 +51,7 @@ public class Service {
         productManager.addProduct(product);
     }
 
-    public Product getProductById(int id) {
+    public Product getProductById(String id) {
         return productManager.getProductById(id);
     }
 
@@ -59,7 +59,7 @@ public class Service {
         productManager.updateProduct(product);
     }
 
-    public void deleteProduct(int id) {
+    public void deleteProduct(String id) {
         productManager.deleteProduct(id);
     }
 

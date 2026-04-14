@@ -51,7 +51,7 @@ public class Repository {
         productDao.addProduct(product);
     }
 
-    public Product getProductById(int id) {
+    public Product getProductById(String id) {
         return productDao.getProductById(id);
     }
 
@@ -63,7 +63,7 @@ public class Repository {
         productDao.updateProduct(product);
     }
 
-    public void deleteProduct(int id) {
+    public void deleteProduct(String id) {
         productDao.deleteProduct(id);
     }
 
@@ -72,7 +72,7 @@ public class Repository {
         purchaseOrderDao.addPurchaseOrder(purchaseOrder);
     }
 
-    public PurchaseOrder getPurchaseOrderById(int id) {
+    public PurchaseOrder getPurchaseOrderById(String id) {
         return purchaseOrderDao.getPurchaseOrderById(id);
     }
 
@@ -80,7 +80,7 @@ public class Repository {
         return purchaseOrderDao.getAllPurchaseOrders();
     }
 
-    public List<PurchaseOrder> getPurchaseOrdersByCustomerId(int customerId) {
+    public List<PurchaseOrder> getPurchaseOrdersByCustomerId(String customerId) {
         return purchaseOrderDao.getPurchaseOrdersByCustomerId(customerId);
     }
 
@@ -88,7 +88,7 @@ public class Repository {
         purchaseOrderDao.updatePurchaseOrder(purchaseOrder);
     }
 
-    public void deletePurchaseOrder(int id) {
+    public void deletePurchaseOrder(String id) {
         purchaseOrderDao.deletePurchaseOrder(id);
     }
 
