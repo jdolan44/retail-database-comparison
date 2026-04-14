@@ -1,8 +1,15 @@
 package edu.scranton.database.implementations;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.neo4j.driver.Driver;
+import org.neo4j.driver.Query;
+import org.neo4j.driver.Record;
+import org.neo4j.driver.Result;
+import org.neo4j.driver.Session;
+import static org.neo4j.driver.Values.parameters;
 
 import edu.scranton.database.interfaces.PurchaseOrderDao;
 import edu.scranton.entity.PurchaseOrder;
@@ -17,37 +24,123 @@ public class PurchaseOrderDaoImpl implements PurchaseOrderDao {
 
     @Override
     public void addPurchaseOrder(PurchaseOrder purchaseOrder) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'addPurchaseOrder'");
+        try (Session session = driver.session()) {
+            session.executeWrite(tx -> {
+                Query query = new Query(
+                "CREATE (p:Purchase_Order {id: $id, customerId: $customerId, orderDate: $orderDate}) RETURN p.id",
+                    parameters("id", purchaseOrder.getId(), 
+                                                "customerId", purchaseOrder.getCustomerId(), 
+                                                "orderDate", purchaseOrder.getOrderDate()
+                    )
+                );
+                Result result = tx.run(query);
+                return result.single().get(0).asString();
+            });
+            System.out.println("Created PurchaseOrder: " + purchaseOrder.getId());
+        } catch (Exception e) {
+            System.out.println("FAILED executeWrite for adding PurchaseOrder: " + purchaseOrder.getId());
+        }
     }
 
     @Override
-    public PurchaseOrder getPurchaseOrderById(int id) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getPurchaseOrderById'");
+    public PurchaseOrder getPurchaseOrderById(String id) {
+       try (Session session = driver.session()) {
+            session.executeRead(tx -> {
+                Result result = tx.run("MATCH (p:PurchaseOrder {id: $id}) RETURN p.id",
+                        parameters("id", id));
+                if (result.hasNext()) {
+                    Record record = result.next();
+                    String objId = record.get("id").asString();
+                    String objCustomerId = record.get("customerId").asString();
+                    LocalDateTime objOrderDate = record.get("orderDate").asLocalDateTime();
+                    PurchaseOrder purchaseOrder = new PurchaseOrder(objId, objCustomerId, objOrderDate);
+                    System.out.println("PurchaseOrder with ID " + record.get("id").asString());
+                    return purchaseOrder;
+                } else {
+                    System.out.println("PurchaseOrder not found.");
+                    return null;
+                }
+            });
+        } catch (Exception e) {
+            System.out.println("FAILED executeRead for finding PurchaseOrder: " + id);
+        }
+        return null;
     }
 
     @Override
     public List<PurchaseOrder> getAllPurchaseOrders() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getAllPurchaseOrders'");
+        try (Session session = driver.session()) {
+            session.executeRead(tx -> {
+                Result result = tx.run("MATCH (p:PurchaseOrder) RETURN p");
+                List<PurchaseOrder> allOrders = new ArrayList<>();
+                while (result.hasNext()) {
+                    Record record = result.next();
+                    String objId = record.get("id").asString();
+                    String objCustomerId = record.get("customerId").asString();
+                    LocalDateTime objOrderDate = record.get("orderDate").asLocalDateTime();
+                    PurchaseOrder purchaseOrder = new PurchaseOrder(objId, objCustomerId, objOrderDate);
+                    allOrders.add(purchaseOrder);
+                    System.out.println("PurchaseOrder with ID " + record.get("id").asString());
+                } 
+                System.out.println("End of list.");
+                return allOrders;
+            });
+        } catch (Exception e) {
+            System.out.println("FAILED executeRead for finding all PurchaseOrders.");
+        }
+        return null;
     }
 
     @Override
-    public List<PurchaseOrder> getPurchaseOrdersByCustomerId(int customerId) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getPurchaseOrdersByCustomerId'");
+    public List<PurchaseOrder> getPurchaseOrdersByCustomerId(String customerId) {
+       try (Session session = driver.session()) {
+            session.executeRead(tx -> {
+                Result result = tx.run("MATCH (p:PurchaseOrder {customerId: $customerId}) RETURN p.id",
+                        parameters("customerId", customerId));
+                List<PurchaseOrder> allOrders = new ArrayList<>();
+                while (result.hasNext()) {
+                    Record record = result.next();
+                    String objId = record.get("id").asString();
+                    String objCustomerId = record.get("customerId").asString();
+                    LocalDateTime objOrderDate = record.get("orderDate").asLocalDateTime();
+                    PurchaseOrder purchaseOrder = new PurchaseOrder(objId, objCustomerId, objOrderDate);
+                    allOrders.add(purchaseOrder);
+                    System.out.println("PurchaseOrder with ID " + record.get("id").asString());
+                } 
+                System.out.println("End of list.");
+                return allOrders;
+            });
+        } catch (Exception e) {
+            System.out.println("FAILED executeRead for finding PurchaseOrder with customerId: " + customerId);
+        }
+        return null;
     }
 
     @Override
     public void updatePurchaseOrder(PurchaseOrder purchaseOrder) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'updatePurchaseOrder'");
+        try (Session session = driver.session()) {
+            session.executeWrite(tx -> tx.run(
+                "MATCH (p:PurchaseOrder {id: $id}) SET p = {orderDate = $newOrderDate}",
+                parameters("id", purchaseOrder.getId(),
+                            "newOrderDate", purchaseOrder.getOrderDate()
+                )
+            ).consume());
+            System.out.println("Updated name and address for: " + purchaseOrder.getId());
+        } catch (Exception e) {
+            System.out.println("FAILED executeWrite for update Product: " + purchaseOrder.getId());
+        }
     }
 
     @Override
-    public void deletePurchaseOrder(int id) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'deletePurchaseOrder'");
+    public void deletePurchaseOrder(String id) {
+        try (Session session = driver.session()) {
+            session.executeWrite(tx -> tx.run("MATCH (p:PurchaseOrder {id: $id}) DETACH DELETE p",
+                parameters("id", id)
+            ).consume());
+            System.out.println("Deleted PurchaseOrder: " + id);
+        } catch (Exception e) {
+            System.out.println("FAILED executeWrite for delete PurchaseOrder: " + id);
+        }
     }
+    
 }
