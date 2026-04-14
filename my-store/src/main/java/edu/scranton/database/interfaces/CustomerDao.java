@@ -8,7 +8,7 @@ public interface CustomerDao {
 
     public void addCustomer(Customer customer);
 
-    public Customer getCustomerById(int id);
+    public Customer getCustomerById(String id);
 
     public List<Customer> getAllCustomers();
 
