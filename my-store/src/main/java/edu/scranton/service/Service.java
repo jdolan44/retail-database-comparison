@@ -1,0 +1,104 @@
+package edu.scranton.service;
+
+import java.util.List;
+
+import edu.scranton.service.interfaces.CustomerManager;
+import edu.scranton.service.interfaces.LineItemManager;
+import edu.scranton.service.interfaces.ProductManager;
+import edu.scranton.service.interfaces.PurchaseOrderManager;
+
+import edu.scranton.entity.Customer;
+import edu.scranton.entity.LineItem;
+import edu.scranton.entity.Product;
+import edu.scranton.entity.PurchaseOrder;
+
+public class Service {
+    private CustomerManager customerManager;
+    private ProductManager productManager;
+    private PurchaseOrderManager purchaseOrderManager;
+    private LineItemManager lineItemManager;
+
+    public Service(CustomerManager customerManager, ProductManager productManager,
+            PurchaseOrderManager purchaseOrderManager, LineItemManager lineItemManager) {
+        this.customerManager = customerManager;
+        this.productManager = productManager;
+        this.purchaseOrderManager = purchaseOrderManager;
+        this.lineItemManager = lineItemManager;
+    }
+
+    // Customer methods //
+    public void addCustomer(Customer customer) {
+        customerManager.addCustomer(customer);
+    }
+
+    public Customer getCustomerById(int id) {
+        return customerManager.getCustomerById(id);
+    }
+
+    public void updateCustomer(Customer customer) {
+        customerManager.updateCustomer(customer);
+    }
+
+    public void deleteCustomer(int id) {
+        customerManager.deleteCustomer(id);
+    }
+
+    // Product methods //
+    public void addProduct(Product product) {
+        productManager.addProduct(product);
+    }
+
+    public Product getProductById(int id) {
+        return productManager.getProductById(id);
+    }
+
+    public void updateProduct(Product product) {
+        productManager.updateProduct(product);
+    }
+
+    public void deleteProduct(int id) {
+        productManager.deleteProduct(id);
+    }
+
+    // PurchaseOrder methods //
+    public void addPurchaseOrder(PurchaseOrder purchaseOrder) {
+        purchaseOrderManager.addPurchaseOrder(purchaseOrder);
+    }
+
+    public PurchaseOrder getPurchaseOrderById(int id) {
+        return purchaseOrderManager.getPurchaseOrderById(id);
+    }
+
+    public List<PurchaseOrder> getPurchaseOrdersByCustomerId(int customerId) {
+        return purchaseOrderManager.getPurchaseOrdersByCustomerId(customerId);
+    }
+
+    public void updatePurchaseOrder(PurchaseOrder purchaseOrder) {
+        purchaseOrderManager.updatePurchaseOrder(purchaseOrder);
+    }
+
+    public void deletePurchaseOrder(int id) {
+        purchaseOrderManager.deletePurchaseOrder(id);
+    }
+
+    // LineItem methods //
+    public void addLineItem(LineItem lineItem) {
+        lineItemManager.addLineItem(lineItem);
+    }
+
+    public LineItem getLineItem(int purchaseOrderId, int lineNumber) {
+        return lineItemManager.getLineItem(purchaseOrderId, lineNumber);
+    }
+
+    public List<LineItem> getLineItemsForPurchaseOrder(int purchaseOrderId) {
+        return lineItemManager.getLineItemsForPurchaseOrder(purchaseOrderId);
+    }
+
+    public void updateLineItem(LineItem lineItem) {
+        lineItemManager.updateLineItem(lineItem);
+    }
+
+    public void deleteLineItem(int purchaseOrderId, int lineNumber) {
+        lineItemManager.deleteLineItem(purchaseOrderId, lineNumber);
+    }
+}
