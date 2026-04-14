@@ -9,7 +9,7 @@ import edu.scranton.entity.Product;
 
 public class ProductDaoImpl implements ProductDao {
 
-    private Driver driver;
+    private final Driver driver;
 
     public ProductDaoImpl(Driver driver) {
         this.driver = driver;

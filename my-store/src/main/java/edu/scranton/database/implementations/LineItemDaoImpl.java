@@ -9,7 +9,7 @@ import edu.scranton.entity.LineItem;
 
 public class LineItemDaoImpl implements LineItemDao {
 
-    private Driver driver;
+    private final Driver driver;
 
     public LineItemDaoImpl(Driver driver) {
         this.driver = driver;

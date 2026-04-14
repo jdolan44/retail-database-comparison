@@ -8,11 +8,11 @@ public interface CustomerManager {
 
     public void addCustomer(Customer customer);
 
-    public Customer getCustomerById(int id);
+    public Customer getCustomerById(String id);
 
     public List<Customer> getAllCustomers();
 
     public void updateCustomer(Customer customer);
 
-    public void deleteCustomer(int id);
+    public void deleteCustomer(String id);
 }

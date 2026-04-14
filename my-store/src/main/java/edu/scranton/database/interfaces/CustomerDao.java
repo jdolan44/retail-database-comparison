@@ -14,5 +14,5 @@ public interface CustomerDao {
 
     public void updateCustomer(Customer customer);
 
-    public void deleteCustomer(int id);
+    public void deleteCustomer(String id);
 }

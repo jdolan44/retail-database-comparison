@@ -6,17 +6,16 @@ import edu.scranton.database.interfaces.CustomerDao;
 import edu.scranton.database.interfaces.LineItemDao;
 import edu.scranton.database.interfaces.ProductDao;
 import edu.scranton.database.interfaces.PurchaseOrderDao;
-
 import edu.scranton.entity.Customer;
+import edu.scranton.entity.LineItem;
 import edu.scranton.entity.Product;
 import edu.scranton.entity.PurchaseOrder;
-import edu.scranton.entity.LineItem;
 
 public class Repository {
-    private CustomerDao customerDao;
-    private ProductDao productDao;
-    private PurchaseOrderDao purchaseOrderDao;
-    private LineItemDao lineItemDao;
+    private final CustomerDao customerDao;
+    private final ProductDao productDao;
+    private final PurchaseOrderDao purchaseOrderDao;
+    private final LineItemDao lineItemDao;
 
     public Repository(CustomerDao customerDao, ProductDao productDao, PurchaseOrderDao purchaseOrderDao,
             LineItemDao lineItemDao) {
@@ -31,7 +30,7 @@ public class Repository {
         customerDao.addCustomer(customer);
     }
 
-    public Customer getCustomerById(int id) {
+    public Customer getCustomerById(String id) {
         return customerDao.getCustomerById(id);
     }
 
@@ -43,7 +42,7 @@ public class Repository {
         customerDao.updateCustomer(customer);
     }
 
-    public void deleteCustomer(int id) {
+    public void deleteCustomer(String id) {
         customerDao.deleteCustomer(id);
     }
 

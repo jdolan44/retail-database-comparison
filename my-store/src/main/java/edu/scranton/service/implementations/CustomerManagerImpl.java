@@ -2,14 +2,12 @@ package edu.scranton.service.implementations;
 
 import java.util.List;
 
+import edu.scranton.database.Repository;
+import edu.scranton.entity.Customer;
 import edu.scranton.service.interfaces.CustomerManager;
 
-import edu.scranton.entity.Customer;
-
-import edu.scranton.database.Repository;
-
 public class CustomerManagerImpl implements CustomerManager {
-    private Repository repository;
+    private final Repository repository;
 
     public CustomerManagerImpl(Repository repository) {
         this.repository = repository;
@@ -21,7 +19,7 @@ public class CustomerManagerImpl implements CustomerManager {
     }
 
     @Override
-    public Customer getCustomerById(int id) {
+    public Customer getCustomerById(String id) {
         return repository.getCustomerById(id);
     }
 
@@ -36,7 +34,7 @@ public class CustomerManagerImpl implements CustomerManager {
     }
 
     @Override
-    public void deleteCustomer(int id) {
+    public void deleteCustomer(String id) {
         repository.deleteCustomer(id);
     }
 }

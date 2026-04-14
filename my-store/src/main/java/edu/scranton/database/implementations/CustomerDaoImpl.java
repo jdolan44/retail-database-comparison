@@ -15,7 +15,7 @@ import edu.scranton.entity.Customer;
 
 public class CustomerDaoImpl implements CustomerDao {
 
-    private Driver driver;
+    private final Driver driver;
 
     public CustomerDaoImpl(Driver driver) {
         this.driver = driver;

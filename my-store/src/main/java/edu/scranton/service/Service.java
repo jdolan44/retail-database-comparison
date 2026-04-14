@@ -2,21 +2,20 @@ package edu.scranton.service;
 
 import java.util.List;
 
+import edu.scranton.entity.Customer;
+import edu.scranton.entity.LineItem;
+import edu.scranton.entity.Product;
+import edu.scranton.entity.PurchaseOrder;
 import edu.scranton.service.interfaces.CustomerManager;
 import edu.scranton.service.interfaces.LineItemManager;
 import edu.scranton.service.interfaces.ProductManager;
 import edu.scranton.service.interfaces.PurchaseOrderManager;
 
-import edu.scranton.entity.Customer;
-import edu.scranton.entity.LineItem;
-import edu.scranton.entity.Product;
-import edu.scranton.entity.PurchaseOrder;
-
 public class Service {
-    private CustomerManager customerManager;
-    private ProductManager productManager;
-    private PurchaseOrderManager purchaseOrderManager;
-    private LineItemManager lineItemManager;
+    private final CustomerManager customerManager;
+    private final ProductManager productManager;
+    private final PurchaseOrderManager purchaseOrderManager;
+    private final LineItemManager lineItemManager;
 
     public Service(CustomerManager customerManager, ProductManager productManager,
             PurchaseOrderManager purchaseOrderManager, LineItemManager lineItemManager) {
@@ -31,7 +30,7 @@ public class Service {
         customerManager.addCustomer(customer);
     }
 
-    public Customer getCustomerById(int id) {
+    public Customer getCustomerById(String id) {
         return customerManager.getCustomerById(id);
     }
 
@@ -39,7 +38,7 @@ public class Service {
         customerManager.updateCustomer(customer);
     }
 
-    public void deleteCustomer(int id) {
+    public void deleteCustomer(String id) {
         customerManager.deleteCustomer(id);
     }
 

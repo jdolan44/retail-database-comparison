@@ -9,7 +9,7 @@ import edu.scranton.entity.PurchaseOrder;
 
 public class PurchaseOrderDaoImpl implements PurchaseOrderDao {
 
-    private Driver driver;
+    private final Driver driver;
 
     public PurchaseOrderDaoImpl(Driver driver) {
         this.driver = driver;
