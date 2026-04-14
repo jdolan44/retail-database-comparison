@@ -6,14 +6,13 @@ public class LineItem {
     private final String productId;
     private int quantity;
 
-    public LineItem(String product, int quantity) {
-        this.orderId = null;
-        this.lineNumber = 0;
-        this.productId = product;
-        this.quantity = quantity;
-    }
-
     public LineItem(String orderId, int lineNumber, String productId, int quantity) {
+        if (orderId == null || productId == null) {
+            throw new IllegalArgumentException("orderId and productId must not be null");
+        }
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("quantity must be positive");
+        }
         this.orderId = orderId;
         this.lineNumber = lineNumber;
         this.productId = productId;
@@ -37,7 +36,14 @@ public class LineItem {
     }
 
     public void setQuantity(int newQuantity) {
+        if (newQuantity <= 0)
+            throw new IllegalArgumentException("quantity must be positive");
         this.quantity = newQuantity;
     }
 
+    @Override
+    public String toString() {
+        return "LineItem{orderId='" + orderId + "', lineNumber=" + lineNumber
+                + ", productId='" + productId + "', quantity=" + quantity + "}";
+    }
 }
