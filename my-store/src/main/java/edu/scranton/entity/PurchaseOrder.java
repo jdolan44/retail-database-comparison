@@ -1,34 +1,31 @@
 package edu.scranton.entity;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 public class PurchaseOrder {
-    private int id;
-    private int customerId;
+    private final String id;
+    private final String customerId;
     private LocalDateTime orderDate;
-    
-    public PurchaseOrder() {}
 
-    public PurchaseOrder(int id, int customerId, LocalDateTime orderDate) {
+    public PurchaseOrder(String customerId, LocalDateTime orderDate) {
+        this.id = UUID.randomUUID().toString();
+        this.customerId = customerId;
+        this.orderDate = orderDate;
+    }
+
+    public PurchaseOrder(String id, String customerId, LocalDateTime orderDate) {
         this.id = id;
         this.customerId = customerId;
         this.orderDate = orderDate;
     }
 
-    public int getId() {
+    public String getId() {
         return this.id;
     }
 
-    public void setId(int newId) {
-        this.id = newId;
-    }
-
-    public int getCustomerId() {
+    public String getCustomerId() {
         return this.customerId;
-    }
-
-    public void setCustomerId(int newCustomerId) {
-        this.customerId = newCustomerId;
     }
 
     public LocalDateTime getOrderDate() {
@@ -37,5 +34,10 @@ public class PurchaseOrder {
 
     public void setOrderDate(LocalDateTime newOrderDate) {
         this.orderDate = newOrderDate;
+    }
+
+    @Override
+    public String toString() {
+        return "PurchaseOrder{id='" + id + "', customerId='" + customerId + "', orderDate=" + orderDate + "}";
     }
 }

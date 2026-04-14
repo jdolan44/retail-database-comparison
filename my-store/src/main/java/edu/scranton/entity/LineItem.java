@@ -1,42 +1,35 @@
 package edu.scranton.entity;
 
 public class LineItem {
-    private int orderId;
-    private int lineNumber;
-    private int productId;
+    private final String orderId;
+    private final int lineNumber;
+    private final String productId;
     private int quantity;
 
-    public LineItem() {}
+    public LineItem(String product, int quantity) {
+        this.orderId = null;
+        this.lineNumber = 0;
+        this.productId = product;
+        this.quantity = quantity;
+    }
 
-    public LineItem(int orderId, int lineNumber, int productId, int quantity) {
+    public LineItem(String orderId, int lineNumber, String productId, int quantity) {
         this.orderId = orderId;
         this.lineNumber = lineNumber;
         this.productId = productId;
         this.quantity = quantity;
     }
 
-    public int getOrderId() {
+    public String getOrderId() {
         return this.orderId;
-    }
-
-    public void setOrderId(int newOrderId) {
-        this.orderId = newOrderId;
     }
 
     public int getLineNumber() {
         return this.lineNumber;
     }
 
-    public void setLineNumber(int newLineNumber) {
-        this.lineNumber = newLineNumber;
-    }
-
-    public int getProductId() {
+    public String getProductId() {
         return this.productId;
-    }
-
-    public void setProductId(int newProductId) {
-        this.productId = newProductId;
     }
 
     public int getQuantity() {
