@@ -4,6 +4,7 @@ import java.util.Scanner;
 
 import edu.scranton.entity.Customer;
 import edu.scranton.service.Service;
+import edu.scranton.ui.customer.views.AddCustomerView;
 
 public class AddCustomerPresenter {
     private Service service;

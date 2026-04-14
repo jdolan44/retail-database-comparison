@@ -1,4 +1,4 @@
-package edu.scranton.ui.customer;
+package edu.scranton.ui.customer.views;
 
 import java.util.Scanner;
 

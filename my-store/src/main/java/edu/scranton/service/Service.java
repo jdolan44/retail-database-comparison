@@ -34,6 +34,10 @@ public class Service {
         return customerManager.getCustomerById(id);
     }
 
+    public List<Customer> getAllCustomers() {
+        return customerManager.getAllCustomers();
+    }
+
     public void updateCustomer(Customer customer) {
         customerManager.updateCustomer(customer);
     }
