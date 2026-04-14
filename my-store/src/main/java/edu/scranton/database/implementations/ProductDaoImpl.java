@@ -1,8 +1,14 @@
 package edu.scranton.database.implementations;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.neo4j.driver.Driver;
+import org.neo4j.driver.Query;
+import org.neo4j.driver.Record;
+import org.neo4j.driver.Result;
+import org.neo4j.driver.Session;
+import static org.neo4j.driver.Values.parameters;
 
 import edu.scranton.database.interfaces.ProductDao;
 import edu.scranton.entity.Product;
@@ -17,31 +23,102 @@ public class ProductDaoImpl implements ProductDao {
 
     @Override
     public void addProduct(Product product) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'addProduct'");
+        try (Session session = driver.session()) {
+            session.executeWrite(tx -> {
+                Query query = new Query(
+            "CREATE (p:Product {id: $id, name: $name, description: $description, price: $price}) RETURN p.name",
+                    parameters("id", product.getId(), 
+                                "name", product.getName(), 
+                                "description", product.getDescription(),
+                                "price", product.getPrice()
+                    )
+                );
+                Result result = tx.run(query);
+                return result.single().get(0).asString();
+            });
+            System.out.println("Created Product: " + product.getName());
+        } catch (Exception e) {
+            System.out.println("FAILED executeWrite for adding Product: " + product.getName());
+        }
     }
 
     @Override
     public Product getProductById(int id) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getProductById'");
+       try (Session session = driver.session()) {
+            session.executeRead(tx -> {
+                Result result = tx.run("MATCH (p:Product {id: $id}) RETURN p.name",
+                        parameters("id", id));
+                if (result.hasNext()) {
+                    Record record = result.next();
+                    String objId = record.get("id").asString();
+                    String objName = record.get("name").asString();
+                    String objDescription = record.get("description").asString();
+                    double objPrice = record.get("price").asDouble();
+                    Product product = new Product(objId, objName, objDescription, objPrice);
+                    System.out.println("Product with ID " + record.get("id").asString());
+                    return product;
+                } else {
+                    System.out.println("Product not found.");
+                    return null;
+                }
+            });
+        } catch (Exception e) {
+            System.out.println("FAILED executeRead for finding Product: " + id);
+        }
+        return null;
     }
 
     @Override
     public List<Product> getAllProducts() {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getAllProducts'");
+        try (Session session = driver.session()) {
+            session.executeRead(tx -> {
+                Result result = tx.run("MATCH (p:Product) RETURN p");
+                List<Product> allProducts = new ArrayList<>();
+                while (result.hasNext()) {
+                    Record record = result.next();
+                    String objId = record.get("id").asString();
+                    String objName = record.get("name").asString();
+                    String objDescription = record.get("description").asString();
+                    double objPrice = record.get("price").asDouble();
+                    Product product = new Product(objId, objName, objDescription, objPrice);
+                    allProducts.add(product);
+                    System.out.println("Product with ID " + record.get("id").asString());
+                } 
+                System.out.println("End of list.");
+                return allProducts;
+            });
+        } catch (Exception e) {
+            System.out.println("FAILED executeRead for finding all Products.");
+        }
+        return null;
     }
 
     @Override
     public void updateProduct(Product product) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'updateProduct'");
+        try (Session session = driver.session()) {
+            session.executeWrite(tx -> tx.run(
+                "MATCH (p:Product {id: $id}) SET p = {name = $newName, description = $newDescription, price = $newPrice}",
+                parameters("id", product.getId(),
+                            "newName", product.getName(), 
+                            "newDescription", product.getDescription(),
+                            "newPrice", product.getPrice()
+                )
+            ).consume());
+            System.out.println("Updated name and address for: " + product.getId());
+        } catch (Exception e) {
+            System.out.println("FAILED executeWrite for update Product: " + product.getId());
+        }
     }
 
     @Override
     public void deleteProduct(int id) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'deleteProduct'");
+        try (Session session = driver.session()) {
+            session.executeWrite(tx -> tx.run("MATCH (p:Product {id: $id}) DETACH DELETE p",
+                parameters("id", id)
+            ).consume());
+            System.out.println("Deleted Product: " + id);
+        } catch (Exception e) {
+            System.out.println("FAILED executeWrite for delete Product: " + id);
+        }
     }
 }
