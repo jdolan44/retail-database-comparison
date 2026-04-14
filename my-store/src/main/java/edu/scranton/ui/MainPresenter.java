@@ -4,10 +4,14 @@ import java.util.Scanner;
 
 import edu.scranton.service.Service;
 
+import edu.scranton.ui.customer.AddCustomerPresenter;
+
 public class MainPresenter {
     private MainView mainView;
     private Service service;
     private Scanner scanner;
+
+    private AddCustomerPresenter addCustomerPresenter;
 
     public MainPresenter(Service service, Scanner scanner) {
         this.service = service;
@@ -30,6 +34,7 @@ public class MainPresenter {
                     // implement presenters for each menu option and call them here
                     // example:
                     // getListAllBloggersPresenter().begin();
+                    getAddCustomerPresenter().begin();
                     break;
                 case 2:
                     break;
@@ -66,4 +71,13 @@ public class MainPresenter {
         }
         return choice;
     }
+
+    // Lazy load the presenters
+    private AddCustomerPresenter getAddCustomerPresenter() {
+        if (addCustomerPresenter == null) {
+            addCustomerPresenter = new AddCustomerPresenter(service, scanner);
+        }
+        return addCustomerPresenter;
+    }
+
 }
