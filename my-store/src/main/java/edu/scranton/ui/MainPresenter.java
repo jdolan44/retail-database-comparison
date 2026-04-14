@@ -29,26 +29,23 @@ public class MainPresenter {
             int choice = getValidUserChoice();
 
             switch (choice) {
-                case 1:
-                    // implement presenters for each menu option and call them here
+                case 1 -> // implement presenters for each menu option and call them here
                     // example:
                     // getListAllBloggersPresenter().begin();
                     getAddCustomerPresenter().begin();
-                    break;
-                case 2:
-                    break;
-                case 3:
-                    break;
-                case 4:
-                    break;
-                case 5:
-                    break;
-                case 6:
+                case 2 -> {
+                }
+                case 3 -> {
+                }
+                case 4 -> {
+                }
+                case 5 -> {
+                }
+                case 6 -> {
                     terminate = true;
                     mainView.displayMessage("Exiting the application.");
-                    break;
-                default:
-                    mainView.displayMessage("Invalid choice, please try again.");
+                }
+                default -> mainView.displayMessage("Invalid choice, please try again.");
             }
         }
     }
