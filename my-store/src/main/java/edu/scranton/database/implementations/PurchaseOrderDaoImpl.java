@@ -2,11 +2,18 @@ package edu.scranton.database.implementations;
 
 import java.util.List;
 
-import edu.scranton.database.interfaces.PurchaseOrderDao;
+import org.neo4j.driver.Driver;
 
+import edu.scranton.database.interfaces.PurchaseOrderDao;
 import edu.scranton.entity.PurchaseOrder;
 
 public class PurchaseOrderDaoImpl implements PurchaseOrderDao {
+
+    private Driver driver;
+
+    public PurchaseOrderDaoImpl(Driver driver) {
+        this.driver = driver;
+    }
 
     @Override
     public void addPurchaseOrder(PurchaseOrder purchaseOrder) {

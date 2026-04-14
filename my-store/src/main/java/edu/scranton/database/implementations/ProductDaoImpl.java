@@ -2,11 +2,18 @@ package edu.scranton.database.implementations;
 
 import java.util.List;
 
-import edu.scranton.database.interfaces.ProductDao;
+import org.neo4j.driver.Driver;
 
+import edu.scranton.database.interfaces.ProductDao;
 import edu.scranton.entity.Product;
 
-public class ProductDaoImpl implements ProductDao{
+public class ProductDaoImpl implements ProductDao {
+
+    private Driver driver;
+
+    public ProductDaoImpl(Driver driver) {
+        this.driver = driver;
+    }
 
     @Override
     public void addProduct(Product product) {

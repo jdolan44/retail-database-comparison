@@ -2,11 +2,18 @@ package edu.scranton.database.implementations;
 
 import java.util.List;
 
-import edu.scranton.database.interfaces.LineItemDao;
+import org.neo4j.driver.Driver;
 
+import edu.scranton.database.interfaces.LineItemDao;
 import edu.scranton.entity.LineItem;
 
 public class LineItemDaoImpl implements LineItemDao {
+
+    private Driver driver;
+
+    public LineItemDaoImpl(Driver driver) {
+        this.driver = driver;
+    }
 
     @Override
     public void addLineItem(LineItem lineItem) {
