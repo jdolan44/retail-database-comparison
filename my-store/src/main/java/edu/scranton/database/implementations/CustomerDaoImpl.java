@@ -45,7 +45,7 @@ public class CustomerDaoImpl implements CustomerDao {
     public Customer getCustomerById(String id) {
        try (Session session = driver.session()) {
             session.executeRead(tx -> {
-                Result result = tx.run("MATCH (c:Customer {id: $id}) RETURN c.name AS name",
+                Result result = tx.run("MATCH (c:Customer {id: $id}) RETURN c.name",
                         parameters("id", id));
                 if (result.hasNext()) {
                     Record record = result.next();
@@ -53,7 +53,7 @@ public class CustomerDaoImpl implements CustomerDao {
                     String objName = record.get("name").asString();
                     String objAddress = record.get("address").asString();
                     Customer customer = new Customer(objID, objName, objAddress);
-                    System.out.println("Customer with ID " + record.get("name").asString());
+                    System.out.println("Customer with ID " + record.get("id").asString());
                     return customer;
                 } else {
                     System.out.println("Customer not found.");
@@ -74,10 +74,10 @@ public class CustomerDaoImpl implements CustomerDao {
                 List<Customer> allCustomers = new ArrayList<>();
                 while (result.hasNext()) {
                     Record record = result.next();
-                    String objID = record.get("id").asString();
+                    String objId = record.get("id").asString();
                     String objName = record.get("name").asString();
                     String objAddress = record.get("address").asString();
-                    Customer customer = new Customer(objID, objName, objAddress);
+                    Customer customer = new Customer(objId, objName, objAddress);
                     allCustomers.add(customer);
                     System.out.println("Customer with ID " + record.get("name").asString());
                 } 
