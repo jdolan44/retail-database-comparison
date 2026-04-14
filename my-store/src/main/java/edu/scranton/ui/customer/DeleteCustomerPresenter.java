@@ -1,0 +1,22 @@
+package edu.scranton.ui.customer;
+
+import java.util.Scanner;
+
+import edu.scranton.service.Service;
+import edu.scranton.ui.customer.views.DeleteCustomerView;
+
+public class DeleteCustomerPresenter {
+    Service service;
+    DeleteCustomerView deleteCustomerView;
+    
+    public DeleteCustomerPresenter(Service service, Scanner scanner) {
+        this.service = service;
+        this.deleteCustomerView = new DeleteCustomerView(scanner);
+    }
+
+    public void begin() {
+        String customerId = deleteCustomerView.getCustomerId();
+        service.deleteCustomer(customerId);
+        deleteCustomerView.displayMessage("Customer deleted successfully!");
+    }
+}
