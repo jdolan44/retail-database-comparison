@@ -68,11 +68,11 @@ public class Service {
         purchaseOrderManager.addPurchaseOrder(purchaseOrder);
     }
 
-    public PurchaseOrder getPurchaseOrderById(int id) {
+    public PurchaseOrder getPurchaseOrderById(String id) {
         return purchaseOrderManager.getPurchaseOrderById(id);
     }
 
-    public List<PurchaseOrder> getPurchaseOrdersByCustomerId(int customerId) {
+    public List<PurchaseOrder> getPurchaseOrdersByCustomerId(String customerId) {
         return purchaseOrderManager.getPurchaseOrdersByCustomerId(customerId);
     }
 
@@ -80,7 +80,7 @@ public class Service {
         purchaseOrderManager.updatePurchaseOrder(purchaseOrder);
     }
 
-    public void deletePurchaseOrder(int id) {
+    public void deletePurchaseOrder(String id) {
         purchaseOrderManager.deletePurchaseOrder(id);
     }
 

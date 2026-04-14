@@ -8,13 +8,13 @@ public interface PurchaseOrderManager {
 
     public void addPurchaseOrder(PurchaseOrder purchaseOrder);
 
-    public PurchaseOrder getPurchaseOrderById(int id);
+    public PurchaseOrder getPurchaseOrderById(String id);
 
     public List<PurchaseOrder> getAllPurchaseOrders();
 
-    public List<PurchaseOrder> getPurchaseOrdersByCustomerId(int customerId);
+    public List<PurchaseOrder> getPurchaseOrdersByCustomerId(String customerId);
 
     public void updatePurchaseOrder(PurchaseOrder purchaseOrder);
 
-    public void deletePurchaseOrder(int id);
+    public void deletePurchaseOrder(String id);
 }

@@ -2,14 +2,12 @@ package edu.scranton.service.implementations;
 
 import java.util.List;
 
+import edu.scranton.database.Repository;
+import edu.scranton.entity.PurchaseOrder;
 import edu.scranton.service.interfaces.PurchaseOrderManager;
 
-import edu.scranton.entity.PurchaseOrder;
-
-import edu.scranton.database.Repository;
-
 public class PurchaseOrderManagerImpl implements PurchaseOrderManager {
-    private Repository repository;
+    private final Repository repository;
 
     public PurchaseOrderManagerImpl(Repository repository) {
         this.repository = repository;
@@ -21,7 +19,7 @@ public class PurchaseOrderManagerImpl implements PurchaseOrderManager {
     }
 
     @Override
-    public PurchaseOrder getPurchaseOrderById(int id) {
+    public PurchaseOrder getPurchaseOrderById(String id) {
         return repository.getPurchaseOrderById(id);
     }
 
@@ -31,7 +29,7 @@ public class PurchaseOrderManagerImpl implements PurchaseOrderManager {
     }
 
     @Override
-    public List<PurchaseOrder> getPurchaseOrdersByCustomerId(int customerId) {
+    public List<PurchaseOrder> getPurchaseOrdersByCustomerId(String customerId) {
         return repository.getPurchaseOrdersByCustomerId(customerId);
     }
 
@@ -41,7 +39,7 @@ public class PurchaseOrderManagerImpl implements PurchaseOrderManager {
     }
 
     @Override
-    public void deletePurchaseOrder(int id) {
+    public void deletePurchaseOrder(String id) {
         repository.deletePurchaseOrder(id);
     }
 }
