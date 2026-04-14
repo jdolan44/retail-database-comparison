@@ -29,9 +29,10 @@ MATCH
   (o:PurchaseOrder {id: toInteger(row.orderId)}),
   (p:Product {id: toInteger(row.productId)})
 MERGE
-  (o)-[:HAS]->
-  (l:LineItem
-    {lineNumber: toInteger(row.lineNumber), quantity: toInteger(row.quantity)})-
-    [:CONTAINS]->
+  (o)-
+    [l:CONTAINS {
+        lineNumber: toInteger(row.lineNumber),
+        quantity: toInteger(row.quantity)
+      }]->
   (p)
 RETURN l;
