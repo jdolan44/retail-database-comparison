@@ -3,13 +3,12 @@ package edu.scranton.ui;
 import java.util.Scanner;
 
 import edu.scranton.service.Service;
-
 import edu.scranton.ui.customer.AddCustomerPresenter;
 
 public class MainPresenter {
-    private MainView mainView;
-    private Service service;
-    private Scanner scanner;
+    private final MainView mainView;
+    private final Service service;
+    private final Scanner scanner;
 
     private AddCustomerPresenter addCustomerPresenter;
 

@@ -3,7 +3,7 @@ package edu.scranton.ui;
 import java.util.Scanner;
 
 public class MainView {
-    private Scanner scanner;
+    private final Scanner scanner;
 
     public MainView(Scanner scanner) {
         this.scanner = scanner;
