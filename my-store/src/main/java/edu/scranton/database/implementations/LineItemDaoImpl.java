@@ -1,0 +1,40 @@
+package edu.scranton.database.implementations;
+
+import java.util.List;
+
+import edu.scranton.database.interfaces.LineItemDao;
+
+import edu.scranton.entity.LineItem;
+
+public class LineItemDaoImpl implements LineItemDao {
+
+    @Override
+    public void addLineItem(LineItem lineItem) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'addLineItem'");
+    }
+
+    @Override
+    public LineItem getLineItem(int purchaseOrderId, int lineNumber) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getLineItem'");
+    }
+
+    @Override
+    public List<LineItem> getLineItemsForPurchaseOrder(int purchaseOrderId) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getLineItemsForPurchaseOrder'");
+    }
+
+    @Override
+    public void updateLineItem(LineItem lineItem) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'updateLineItem'");
+    }
+
+    @Override
+    public void deleteLineItem(int purchaseOrderId, int lineNumber) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'deleteLineItem'");
+    }
+}

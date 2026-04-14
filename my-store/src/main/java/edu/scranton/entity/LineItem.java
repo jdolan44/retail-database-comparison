@@ -27,8 +27,8 @@ public class LineItem {
         return this.lineNumber;
     }
 
-    public void setLineNumber(int newLineNumebr) {
-        this.lineNumber = newLineNumebr;
+    public void setLineNumber(int newLineNumber) {
+        this.lineNumber = newLineNumber;
     }
 
     public int getProductId() {
