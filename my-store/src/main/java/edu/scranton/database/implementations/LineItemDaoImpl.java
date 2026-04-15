@@ -51,6 +51,19 @@ public class LineItemDaoImpl implements LineItemDao {
                 return result.single().get(0).asString();
             });
             System.out.println("Created relationship between LineItem " + lineItem.getOrderId() + ", line number " + lineItem.getLineNumber() + "and PurchaseOrder " + lineItem.getOrderId());
+            // connect it to the appropriate Product
+            session.executeWrite(tx -> {
+                Query query = new Query(
+                "MATCH (i:LineItem {orderId: $orderId, lineNumber: $lineNumber}), (p:Product {id: $productId}) CREATE (i)-[:CONTAINS]->(p);",
+                    parameters("orderId", lineItem.getOrderId(), 
+                                                "lineNumber", lineItem.getLineNumber(),
+                                                "productId", lineItem.getProductId()
+                    )
+                );
+                Result result = tx.run(query);
+                return result.single().get(0).asString();
+            });
+            System.out.println("Created relationship between LineItem " + lineItem.getOrderId() + ", line number " + lineItem.getLineNumber() + "and Product " + lineItem.getProductId());
         } catch (Exception e) {
             System.out.println("FAILED executeWrite for adding LineItem: Order " + lineItem.getOrderId() + ", line " + lineItem.getLineNumber());
         }
