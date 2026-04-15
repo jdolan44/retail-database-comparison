@@ -121,4 +121,12 @@ public class Service {
     public List<Customer> getCustomersWithMinDistinctPurchaseOrdersForProduct(String productId, int minOrders) {
         return analyticsManager.getCustomersWithMinDistinctPurchaseOrdersForProduct(productId, minOrders);
     }
+
+    public List<Product> getTopPurchasedProducts(int topN) {
+        return analyticsManager.getTopPurchasedProducts(topN);
+    }
+
+    public List<Customer> getTopSpendingCustomers(int topN) {
+        return analyticsManager.getTopSpendingCustomers(topN);
+    }
 }

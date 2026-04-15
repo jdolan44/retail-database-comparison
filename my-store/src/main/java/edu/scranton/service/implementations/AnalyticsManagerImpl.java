@@ -18,4 +18,14 @@ public class AnalyticsManagerImpl implements AnalyticsManager {
     public List<Customer> getCustomersWithMinDistinctPurchaseOrdersForProduct(String productId, int minOrders) {
         return repository.getCustomersWithMinDistinctPurchaseOrdersForProduct(productId, minOrders);
     }
+
+    @Override
+    public List<Product> getTopPurchasedProducts(int topN) {
+        return repository.getTopPurchasedProducts(topN);
+    }
+
+    @Override
+    public List<Customer> getTopSpendingCustomers(int topN) {
+        return repository.getTopSpendingCustomers(topN);
+    }
 }

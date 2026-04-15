@@ -120,4 +120,12 @@ public class Repository {
     public List<Customer> getCustomersWithMinDistinctPurchaseOrdersForProduct(String productId, int minOrders) {
         return analyticsDao.getCustomersWithMinDistinctPurchaseOrdersForProduct(productId, minOrders);
     }
+
+    public List<Product> getTopPurchasedProducts(int topN) {
+        return analyticsDao.getTopPurchasedProducts(topN);
+    }
+
+    public List<Customer> getTopSpendingCustomers(int topN) {
+        return analyticsDao.getTopSpendingCustomers(topN);
+    }
 }
