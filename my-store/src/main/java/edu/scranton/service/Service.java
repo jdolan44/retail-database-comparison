@@ -11,7 +11,9 @@ import edu.scranton.service.interfaces.CustomerManager;
 import edu.scranton.service.interfaces.LineItemManager;
 import edu.scranton.service.interfaces.ProductManager;
 import edu.scranton.service.interfaces.PurchaseOrderManager;
+import edu.scranton.transfer.CustomerProductOrderCount;
 import edu.scranton.transfer.CustomerSpending;
+import edu.scranton.transfer.ProductPurchaseCount;
 
 public class Service {
     private final CustomerManager customerManager;
@@ -119,11 +121,12 @@ public class Service {
     }
 
     // Analytics methods
-    public List<Customer> getCustomersWithMinDistinctPurchaseOrdersForProduct(String productId, int minOrders) {
+    public List<CustomerProductOrderCount> getCustomersWithMinDistinctPurchaseOrdersForProduct(String productId,
+            int minOrders) {
         return analyticsManager.getCustomersWithMinDistinctPurchaseOrdersForProduct(productId, minOrders);
     }
 
-    public List<Product> getTopPurchasedProducts(int topN) {
+    public List<ProductPurchaseCount> getTopPurchasedProducts(int topN) {
         return analyticsManager.getTopPurchasedProducts(topN);
     }
 

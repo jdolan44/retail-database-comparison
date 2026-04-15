@@ -3,8 +3,8 @@ package edu.scranton.ui.analytics;
 import java.util.List;
 import java.util.Scanner;
 
-import edu.scranton.entity.Product;
 import edu.scranton.service.Service;
+import edu.scranton.transfer.ProductPurchaseCount;
 import edu.scranton.ui.analytics.views.TopPurchasedProductsView;
 
 public class TopPurchasedProductsPresenter {
@@ -18,7 +18,7 @@ public class TopPurchasedProductsPresenter {
 
     public void begin() {
         int topN = view.readTopN();
-        List<Product> products = service.getTopPurchasedProducts(topN);
+        List<ProductPurchaseCount> products = service.getTopPurchasedProducts(topN);
         view.displayProducts(products);
     }
 }

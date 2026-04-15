@@ -11,9 +11,10 @@ import org.neo4j.driver.Record;
 
 import edu.scranton.database.interfaces.AnalyticsDao;
 import edu.scranton.entity.Customer;
-import edu.scranton.entity.LineItem;
-import edu.scranton.entity.Product;
+import edu.scranton.transfer.CustomerProductOrderCount;
 import edu.scranton.transfer.CustomerSpending;
+import edu.scranton.transfer.ProductPurchaseCount;
+
 import static org.neo4j.driver.Values.parameters;
 
 public class AnalyticsDaoImpl implements AnalyticsDao {
@@ -25,7 +26,7 @@ public class AnalyticsDaoImpl implements AnalyticsDao {
     }
 
     @Override
-    public List<Customer> getCustomersWithMinDistinctPurchaseOrdersForProduct(String productId, int minOrders) {
+    public List<CustomerProductOrderCount> getCustomerProductOrderCounts(String productId, int minOrders) {
         /*
          * MATCH
          * (c:Customer)-[:PLACES]->(o:PurchaseOrder)-[l:CONTAINS]->(p:Product{id:"3"})
@@ -37,7 +38,7 @@ public class AnalyticsDaoImpl implements AnalyticsDao {
     }
 
     @Override
-    public List<Product> getTopPurchasedProducts(int topN) {
+    public List<ProductPurchaseCount> getTopPurchasedProducts(int topN) {
         /*
          * MATCH ()-[l:CONTAINS]->(p:Product) return p.id, count(l) AS count
          * ORDER BY count DESC LIMIT $topN;

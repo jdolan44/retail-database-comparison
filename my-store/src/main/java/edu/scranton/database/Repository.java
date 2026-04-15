@@ -11,7 +11,9 @@ import edu.scranton.entity.Customer;
 import edu.scranton.entity.LineItem;
 import edu.scranton.entity.Product;
 import edu.scranton.entity.PurchaseOrder;
+import edu.scranton.transfer.CustomerProductOrderCount;
 import edu.scranton.transfer.CustomerSpending;
+import edu.scranton.transfer.ProductPurchaseCount;
 
 public class Repository {
     private final CustomerDao customerDao;
@@ -118,11 +120,12 @@ public class Repository {
     }
 
     // Analytics methods
-    public List<Customer> getCustomersWithMinDistinctPurchaseOrdersForProduct(String productId, int minOrders) {
-        return analyticsDao.getCustomersWithMinDistinctPurchaseOrdersForProduct(productId, minOrders);
+    public List<CustomerProductOrderCount> getCustomersWithMinDistinctPurchaseOrdersForProduct(String productId,
+            int minOrders) {
+        return analyticsDao.getCustomerProductOrderCounts(productId, minOrders);
     }
 
-    public List<Product> getTopPurchasedProducts(int topN) {
+    public List<ProductPurchaseCount> getTopPurchasedProducts(int topN) {
         return analyticsDao.getTopPurchasedProducts(topN);
     }
 

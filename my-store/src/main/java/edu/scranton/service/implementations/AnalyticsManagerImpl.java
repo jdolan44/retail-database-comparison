@@ -3,10 +3,10 @@ package edu.scranton.service.implementations;
 import java.util.List;
 
 import edu.scranton.database.Repository;
-import edu.scranton.entity.Customer;
-import edu.scranton.entity.Product;
 import edu.scranton.service.interfaces.AnalyticsManager;
+import edu.scranton.transfer.CustomerProductOrderCount;
 import edu.scranton.transfer.CustomerSpending;
+import edu.scranton.transfer.ProductPurchaseCount;
 
 public class AnalyticsManagerImpl implements AnalyticsManager {
 
@@ -17,12 +17,13 @@ public class AnalyticsManagerImpl implements AnalyticsManager {
     }
 
     @Override
-    public List<Customer> getCustomersWithMinDistinctPurchaseOrdersForProduct(String productId, int minOrders) {
+    public List<CustomerProductOrderCount> getCustomersWithMinDistinctPurchaseOrdersForProduct(String productId,
+            int minOrders) {
         return repository.getCustomersWithMinDistinctPurchaseOrdersForProduct(productId, minOrders);
     }
 
     @Override
-    public List<Product> getTopPurchasedProducts(int topN) {
+    public List<ProductPurchaseCount> getTopPurchasedProducts(int topN) {
         return repository.getTopPurchasedProducts(topN);
     }
 
