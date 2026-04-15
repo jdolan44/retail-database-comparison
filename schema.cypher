@@ -29,5 +29,11 @@ RETURN p;
 //load line items
 LOAD CSV WITH HEADERS FROM "https://docs.google.com/spreadsheets/d/e/2PACX-1vSjK1tYGgMTeJueo5ftda8ZXzG4n2k22lqwmITGHzOOTTdFIys-GbW5HNEcxG3tl3U-2L2U-xZf4-kT/pub?gid=1232720465&single=true&output=csv" AS row
 MATCH (o:PurchaseOrder {id: row.orderId}), (p:Product {id: row.productId})
-MERGE (o)-[l:CONTAINS {lineNumber: row.lineNumber, quantity: row.quantity}]->(p)
+MERGE
+  (o)-
+    [l:CONTAINS {
+        lineNumber: toInteger(row.lineNumber),
+        quantity: toInteger(row.quantity)
+      }]->
+  (p)
 RETURN l;
