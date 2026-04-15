@@ -27,12 +27,10 @@ public class CustomerDaoImpl implements CustomerDao {
         try (Session session = driver.session()) {
             session.executeWrite(tx -> {
                 Query query = new Query(
-                "CREATE (c:Customer {id: $id, name: $name, address: $address}) RETURN c.name",
-                    parameters("id", customer.getId(), 
-                                                "name", customer.getName(), 
-                                                "address", customer.getAddress()
-                    )
-                );
+                        "CREATE (c:Customer {id: $id, name: $name, address: $address}) RETURN c.name",
+                        parameters("id", customer.getId(),
+                                "name", customer.getName(),
+                                "address", customer.getAddress()));
                 Result result = tx.run(query);
                 return result.single().get(0).asString();
             });
@@ -44,9 +42,9 @@ public class CustomerDaoImpl implements CustomerDao {
 
     @Override
     public Customer getCustomerById(String id) {
-       try (Session session = driver.session()) {
-            session.executeRead(tx -> {
-                Result result = tx.run("MATCH (c:Customer {id: $id}) RETURN c.name",
+        try (Session session = driver.session()) {
+            return session.executeRead(tx -> {
+                Result result = tx.run("MATCH (c:Customer {id: $id}) RETURN c",
                         parameters("id", id));
                 if (result.hasNext()) {
                     Record record = result.next();
@@ -63,14 +61,14 @@ public class CustomerDaoImpl implements CustomerDao {
             });
         } catch (Exception e) {
             System.out.println("FAILED executeRead for finding Customer: " + id);
+            return null;
         }
-        return null;
     }
 
     @Override
     public List<Customer> getAllCustomers() {
         try (Session session = driver.session()) {
-            session.executeRead(tx -> {
+            return session.executeRead(tx -> {
                 Result result = tx.run("MATCH (c:Customer) RETURN c");
                 List<Customer> allCustomers = new ArrayList<>();
                 while (result.hasNext()) {
@@ -81,25 +79,25 @@ public class CustomerDaoImpl implements CustomerDao {
                     Customer customer = new Customer(objId, objName, objAddress);
                     allCustomers.add(customer);
                     System.out.println("Customer with ID " + record.get("name").asString());
-                } 
+                }
                 System.out.println("End of list.");
                 return allCustomers;
             });
         } catch (Exception e) {
             System.out.println("FAILED executeRead for finding all Customers.");
+            return null;
         }
-        return null;
     }
 
     @Override
     public void updateCustomer(Customer customer) {
         try (Session session = driver.session()) {
-            session.executeWrite(tx -> tx.run("MATCH (c:Customer {id: $id}) SET c = {name = $newName, address = $newAddress}",
-                parameters("id", customer.getId(),
-                            "newName", customer.getName(), 
-                            "newAddress", customer.getAddress()
-                )
-            ).consume());
+            session.executeWrite(
+                    tx -> tx.run("MATCH (c:Customer {id: $id}) SET c = {name = $newName, address = $newAddress}",
+                            parameters("id", customer.getId(),
+                                    "newName", customer.getName(),
+                                    "newAddress", customer.getAddress()))
+                            .consume());
             System.out.println("Updated Customer: " + customer.getId());
         } catch (Exception e) {
             System.out.println("FAILED executeWrite for update Customer: " + customer.getId());
@@ -110,8 +108,7 @@ public class CustomerDaoImpl implements CustomerDao {
     public void deleteCustomer(String id) {
         try (Session session = driver.session()) {
             session.executeWrite(tx -> tx.run("MATCH (c:Customer {id: $id}) DETACH DELETE c",
-                parameters("id", id)
-            ).consume());
+                    parameters("id", id)).consume());
             System.out.println("Deleted Customer: " + id);
         } catch (Exception e) {
             System.out.println("FAILED executeWrite for delete Customer: " + id);
