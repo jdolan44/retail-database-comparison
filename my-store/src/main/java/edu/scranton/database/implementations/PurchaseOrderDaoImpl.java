@@ -23,14 +23,13 @@ public class PurchaseOrderDaoImpl implements PurchaseOrderDao {
         this.driver = driver;
     }
 
-    // TODO customer id doesn't need to be stored with the order. see below query.
     @Override
     public boolean addPurchaseOrder(PurchaseOrder purchaseOrder) {
         try (Session session = driver.session()) {
             // create the node
             session.executeWrite(tx -> {
                 Query query = new Query(
-                        "CREATE (p:Purchase_Order {id: $id, customerId: $customerId, orderDate: $orderDate}) RETURN p.id",
+                        "MATCH (c:Customer {id: $customerId}) MERGE (c)-[:PLACES]->(p:PurchaseOrder {id: $id, orderDate: $orderDate}) RETURN p.id",
                         parameters("id", purchaseOrder.getId(),
                                 "customerId", purchaseOrder.getCustomerId(),
                                 "orderDate", purchaseOrder.getOrderDate()));
@@ -38,17 +37,6 @@ public class PurchaseOrderDaoImpl implements PurchaseOrderDao {
                 return result.single().get(0).asString();
             });
             System.out.println("Created PurchaseOrder: " + purchaseOrder.getId());
-            // connect it to the appropriate customerId
-            session.executeWrite(tx -> {
-                Query query = new Query(
-                        "MATCH (p:Purchase_Order {id: $orderId}), (c:Customer {id: $customerId}) CREATE (c)-[:MADE]->(p);",
-                        parameters("orderId", purchaseOrder.getId(),
-                                "customerId", purchaseOrder.getCustomerId()));
-                Result result = tx.run(query);
-                return result.single().get(0).asString();
-            });
-            System.out.println("Created relationship between PurchaseOrder " + purchaseOrder.getId() + "and Customer "
-                    + purchaseOrder.getCustomerId());
             return true;
         } catch (Exception e) {
             System.out.println("FAILED executeWrite for adding PurchaseOrder: " + purchaseOrder.getId());
@@ -56,7 +44,6 @@ public class PurchaseOrderDaoImpl implements PurchaseOrderDao {
         }
     }
 
-    // TODO fix datetime issue here.
     @Override
     public PurchaseOrder getPurchaseOrderById(String id) {
         try (Session session = driver.session()) {
@@ -68,7 +55,7 @@ public class PurchaseOrderDaoImpl implements PurchaseOrderDao {
                     Record record = result.next();
                     String objId = record.get("id").asString();
                     String objCustomerId = record.get("customerId").asString();
-                    LocalDateTime objOrderDate = LocalDateTime.now();// record.get("orderDate").asLocalDateTime();
+                    LocalDateTime objOrderDate = record.get("orderDate").asLocalDateTime();
                     PurchaseOrder purchaseOrder = new PurchaseOrder(objId, objCustomerId, objOrderDate);
                     System.out.println("PurchaseOrder with ID " + record.get("id").asString());
                     return purchaseOrder;
@@ -84,12 +71,12 @@ public class PurchaseOrderDaoImpl implements PurchaseOrderDao {
         }
     }
 
-    // TODO broken...
     @Override
     public List<PurchaseOrder> getAllPurchaseOrders() {
         try (Session session = driver.session()) {
-            session.executeRead(tx -> {
-                Result result = tx.run("MATCH (p:PurchaseOrder) RETURN p");
+            return session.executeRead(tx -> {
+                Result result = tx.run(
+                        "MATCH (c:Customer)-[:PLACES]->(p:PurchaseOrder) RETURN p.id AS id, c.id AS customerId, p.orderDate as orderDate");
                 List<PurchaseOrder> allOrders = new ArrayList<>();
                 while (result.hasNext()) {
                     Record record = result.next();
@@ -105,8 +92,8 @@ public class PurchaseOrderDaoImpl implements PurchaseOrderDao {
             });
         } catch (Exception e) {
             System.out.println("FAILED executeRead for finding all PurchaseOrders.");
+            return null;
         }
-        return null;
     }
 
     @Override
