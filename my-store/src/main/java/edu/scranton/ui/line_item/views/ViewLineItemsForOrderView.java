@@ -23,4 +23,8 @@ public class ViewLineItemsForOrderView {
             System.out.println(item);
         }
     }
+
+    public void displayMessage(String message) {
+        System.out.println(message);
+    }
 }

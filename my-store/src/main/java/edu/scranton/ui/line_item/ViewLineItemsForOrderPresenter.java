@@ -1,10 +1,10 @@
 package edu.scranton.ui.line_item;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Scanner;
 
 import edu.scranton.entity.LineItem;
+import edu.scranton.entity.PurchaseOrder;
 import edu.scranton.service.Service;
 import edu.scranton.ui.line_item.views.ViewLineItemsForOrderView;
 
@@ -19,10 +19,12 @@ public class ViewLineItemsForOrderPresenter {
 
     public void begin() {
         String orderId = viewLineItemsForOrderView.getPurchaseOrderId();
-        List<LineItem> items = service.getLineItemsForPurchaseOrder(orderId);
-        if (items == null) {
-            items = Collections.emptyList();
+        PurchaseOrder purchaseOrder = service.getPurchaseOrderById(orderId);
+        if (purchaseOrder == null) {
+            viewLineItemsForOrderView.displayMessage("Purchase order with ID " + orderId + " not found.");
+            return;
         }
-        viewLineItemsForOrderView.displayLineItems(items);
+        List<LineItem> lineItems = service.getLineItemsForPurchaseOrder(orderId);
+        viewLineItemsForOrderView.displayLineItems(lineItems);
     }
 }

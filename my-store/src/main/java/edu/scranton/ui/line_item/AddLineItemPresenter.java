@@ -19,18 +19,26 @@ public class AddLineItemPresenter {
 
     public void begin() {
         String orderId = addLineItemView.getPurchaseOrderId();
-        PurchaseOrder order = service.getPurchaseOrderById(orderId);
-        if (order == null) {
+        PurchaseOrder purchaseOrder = service.getPurchaseOrderById(orderId);
+        if (purchaseOrder == null) {
             addLineItemView.displayMessage("Purchase order with ID " + orderId + " not found.");
             return;
         }
         String productId = addLineItemView.getProductId();
+        if (service.getProductById(productId) == null) {
+            addLineItemView.displayMessage("Product with ID " + productId + " not found.");
+            return;
+        }
         int quantity = addLineItemView.getQuantity();
-        int lineNumber = nextLineNumber(orderId);
-
-        LineItem lineItem = new LineItem(orderId, lineNumber, productId, quantity);
-        service.addLineItem(lineItem);
-        addLineItemView.displayMessage("Line item added successfully at line number " + lineNumber + ".");
+        int nextAvailableLineNumber = nextLineNumber(orderId);
+        try {
+            LineItem lineItem = new LineItem(orderId, nextAvailableLineNumber, productId, quantity);
+            service.addLineItem(lineItem);
+            addLineItemView.displayMessage(
+                    "Line item added successfully at line number " + nextAvailableLineNumber + ".");
+        } catch (IllegalArgumentException illegalArgumentException) {
+            addLineItemView.displayMessage(illegalArgumentException.getMessage());
+        }
     }
 
     private int nextLineNumber(String orderId) {
@@ -38,6 +46,13 @@ public class AddLineItemPresenter {
         if (existing == null || existing.isEmpty()) {
             return 1;
         }
-        return existing.stream().mapToInt(LineItem::getLineNumber).max().orElse(0) + 1;
+        int maxLineNumber = 0;
+        for (LineItem existingLineItem : existing) {
+            int currentLineNumber = existingLineItem.getLineNumber();
+            if (currentLineNumber > maxLineNumber) {
+                maxLineNumber = currentLineNumber;
+            }
+        }
+        return maxLineNumber + 1;
     }
 }

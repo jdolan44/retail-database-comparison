@@ -23,12 +23,12 @@ public class AddLineItemView {
         System.out.print("Enter quantity: ");
         while (true) {
             try {
-                int q = Integer.parseInt(scanner.nextLine());
-                if (q > 0) {
-                    return q;
+                int parsedQuantity = Integer.parseInt(scanner.nextLine());
+                if (parsedQuantity > 0) {
+                    return parsedQuantity;
                 }
                 System.out.print("Quantity must be positive. Enter quantity: ");
-            } catch (NumberFormatException e) {
+            } catch (NumberFormatException numberFormatException) {
                 System.out.print("Invalid input. Enter a whole number for quantity: ");
             }
         }

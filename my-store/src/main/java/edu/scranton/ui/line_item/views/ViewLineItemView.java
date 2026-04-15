@@ -21,7 +21,7 @@ public class ViewLineItemView {
         while (true) {
             try {
                 return Integer.parseInt(scanner.nextLine());
-            } catch (NumberFormatException e) {
+            } catch (NumberFormatException numberFormatException) {
                 System.out.print("Invalid input. Enter a whole number for line number: ");
             }
         }
