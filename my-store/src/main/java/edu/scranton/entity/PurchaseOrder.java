@@ -10,14 +10,28 @@ public class PurchaseOrder {
 
     public PurchaseOrder(String customerId, LocalDateTime orderDate) {
         this.id = UUID.randomUUID().toString();
-        this.customerId = customerId;
-        this.orderDate = orderDate;
+        this.customerId = requireNonBlank(customerId, "customerId");
+        this.orderDate = requireNonNull(orderDate, "orderDate");
     }
 
     public PurchaseOrder(String id, String customerId, LocalDateTime orderDate) {
-        this.id = id;
-        this.customerId = customerId;
-        this.orderDate = orderDate;
+        this.id = requireNonBlank(id, "id");
+        this.customerId = requireNonBlank(customerId, "customerId");
+        this.orderDate = requireNonNull(orderDate, "orderDate");
+    }
+
+    private static String requireNonBlank(String value, String fieldName) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(fieldName + " must not be null or blank");
+        }
+        return value.trim();
+    }
+
+    private static LocalDateTime requireNonNull(LocalDateTime value, String fieldName) {
+        if (value == null) {
+            throw new IllegalArgumentException(fieldName + " must not be null");
+        }
+        return value;
     }
 
     public String getId() {
@@ -33,7 +47,7 @@ public class PurchaseOrder {
     }
 
     public void setOrderDate(LocalDateTime newOrderDate) {
-        this.orderDate = newOrderDate;
+        this.orderDate = requireNonNull(newOrderDate, "orderDate");
     }
 
     @Override

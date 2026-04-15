@@ -18,15 +18,20 @@ public class UpdateLineItemPresenter {
     public void begin() {
         String orderId = updateLineItemView.getPurchaseOrderId();
         int lineNumber = updateLineItemView.getLineNumber();
-        LineItem existing = service.getLineItem(orderId, lineNumber);
-        if (existing == null) {
+        LineItem existingLineItem = service.getLineItem(orderId, lineNumber);
+        if (existingLineItem == null) {
             updateLineItemView.displayMessage(
                     "Line item not found for order " + orderId + " and line number " + lineNumber + ".");
             return;
         }
-        int newQty = updateLineItemView.getNewQuantity();
-        LineItem updated = new LineItem(orderId, lineNumber, existing.getProductId(), newQty);
-        service.updateLineItem(updated);
-        updateLineItemView.displayMessage("Line item updated successfully.");
+        int newQuantity = updateLineItemView.getNewQuantity();
+        try {
+            LineItem updatedLineItem = new LineItem(
+                    orderId, lineNumber, existingLineItem.getProductId(), newQuantity);
+            service.updateLineItem(updatedLineItem);
+            updateLineItemView.displayMessage("Line item updated successfully.");
+        } catch (IllegalArgumentException illegalArgumentException) {
+            updateLineItemView.displayMessage(illegalArgumentException.getMessage());
+        }
     }
 }

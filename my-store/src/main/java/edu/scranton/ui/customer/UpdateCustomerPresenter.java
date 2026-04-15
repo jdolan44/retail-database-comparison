@@ -17,11 +17,19 @@ public class UpdateCustomerPresenter {
 
     public void begin() {
         String customerId = updateCustomerView.getCustomerId();
+        Customer existing = service.getCustomerById(customerId);
+        if (existing == null) {
+            updateCustomerView.displayMessage("Customer with ID " + customerId + " not found.");
+            return;
+        }
         String newName = updateCustomerView.getNewName();
         String newAddress = updateCustomerView.getNewAddress();
-        Customer newCustomerData = new Customer(customerId, newName, newAddress);
-
-        service.updateCustomer(newCustomerData);
-        updateCustomerView.displayMessage("Customer updated successfully.");
+        try {
+            Customer newCustomerData = new Customer(customerId, newName, newAddress);
+            service.updateCustomer(newCustomerData);
+            updateCustomerView.displayMessage("Customer updated successfully.");
+        } catch (IllegalArgumentException e) {
+            updateCustomerView.displayMessage(e.getMessage());
+        }
     }
 }

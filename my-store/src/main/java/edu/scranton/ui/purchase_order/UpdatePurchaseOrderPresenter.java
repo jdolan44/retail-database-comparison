@@ -22,8 +22,13 @@ public class UpdatePurchaseOrderPresenter {
             updatePurchaseOrderView.displayMessage("Purchase order with ID " + id + " not found.");
             return;
         }
-        PurchaseOrder updated = new PurchaseOrder(id, existing.getCustomerId(), updatePurchaseOrderView.getNewOrderDate());
-        service.updatePurchaseOrder(updated);
-        updatePurchaseOrderView.displayMessage("Purchase order updated successfully.");
+        try {
+            PurchaseOrder updated = new PurchaseOrder(
+                    id, existing.getCustomerId(), updatePurchaseOrderView.getNewOrderDate());
+            service.updatePurchaseOrder(updated);
+            updatePurchaseOrderView.displayMessage("Purchase order updated successfully.");
+        } catch (IllegalArgumentException e) {
+            updatePurchaseOrderView.displayMessage(e.getMessage());
+        }
     }
 }

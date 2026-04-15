@@ -19,7 +19,7 @@ public class UpdateLineItemView {
         while (true) {
             try {
                 return Integer.parseInt(scanner.nextLine());
-            } catch (NumberFormatException e) {
+            } catch (NumberFormatException numberFormatException) {
                 System.out.print("Invalid input. Enter a whole number for line number: ");
             }
         }
@@ -29,12 +29,12 @@ public class UpdateLineItemView {
         System.out.print("Enter the new quantity: ");
         while (true) {
             try {
-                int q = Integer.parseInt(scanner.nextLine());
-                if (q > 0) {
-                    return q;
+                int parsedQuantity = Integer.parseInt(scanner.nextLine());
+                if (parsedQuantity > 0) {
+                    return parsedQuantity;
                 }
                 System.out.print("Quantity must be positive. Enter new quantity: ");
-            } catch (NumberFormatException e) {
+            } catch (NumberFormatException numberFormatException) {
                 System.out.print("Invalid input. Enter a whole number for quantity: ");
             }
         }

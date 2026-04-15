@@ -9,14 +9,21 @@ public class Customer {
 
     public Customer(String name, String address) {
         this.id = UUID.randomUUID().toString();
-        this.name = name;
-        this.address = address;
+        this.name = requireNonBlank(name, "name");
+        this.address = requireNonBlank(address, "address");
     }
 
     public Customer(String id, String name, String address) {
-        this.id = id;
-        this.name = name;
-        this.address = address;
+        this.id = requireNonBlank(id, "id");
+        this.name = requireNonBlank(name, "name");
+        this.address = requireNonBlank(address, "address");
+    }
+
+    private static String requireNonBlank(String value, String fieldName) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(fieldName + " must not be null or blank");
+        }
+        return value.trim();
     }
 
     public String getId() {
@@ -32,11 +39,11 @@ public class Customer {
     }
 
     public void setName(String newName) {
-        this.name = newName;
+        this.name = requireNonBlank(newName, "name");
     }
 
     public void setAddress(String newAddress) {
-        this.address = newAddress;
+        this.address = requireNonBlank(newAddress, "address");
     }
 
     @Override

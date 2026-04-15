@@ -2,6 +2,7 @@ package edu.scranton.ui.line_item;
 
 import java.util.Scanner;
 
+import edu.scranton.entity.LineItem;
 import edu.scranton.service.Service;
 import edu.scranton.ui.line_item.views.DeleteLineItemView;
 
@@ -17,6 +18,12 @@ public class DeleteLineItemPresenter {
     public void begin() {
         String orderId = deleteLineItemView.getPurchaseOrderId();
         int lineNumber = deleteLineItemView.getLineNumber();
+        LineItem existingLineItem = service.getLineItem(orderId, lineNumber);
+        if (existingLineItem == null) {
+            deleteLineItemView.displayMessage(
+                    "Line item not found for order " + orderId + " and line number " + lineNumber + ".");
+            return;
+        }
         service.deleteLineItem(orderId, lineNumber);
         deleteLineItemView.displayMessage("Line item deleted successfully!");
     }

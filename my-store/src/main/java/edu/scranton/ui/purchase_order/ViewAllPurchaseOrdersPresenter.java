@@ -1,6 +1,5 @@
 package edu.scranton.ui.purchase_order;
 
-import java.util.Collections;
 import java.util.List;
 
 import edu.scranton.entity.PurchaseOrder;
@@ -18,9 +17,6 @@ public class ViewAllPurchaseOrdersPresenter {
 
     public void begin() {
         List<PurchaseOrder> orders = service.getAllPurchaseOrders();
-        if (orders == null) {
-            orders = Collections.emptyList();
-        }
         viewAllPurchaseOrdersView.displayPurchaseOrders(orders);
     }
 }
