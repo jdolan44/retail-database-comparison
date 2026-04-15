@@ -14,8 +14,8 @@ public class ProductManagerImpl implements ProductManager {
     }
 
     @Override
-    public void addProduct(Product product) {
-        repository.addProduct(product);
+    public boolean addProduct(Product product) {
+        return repository.addProduct(product);
     }
 
     @Override
@@ -29,12 +29,12 @@ public class ProductManagerImpl implements ProductManager {
     }
 
     @Override
-    public void updateProduct(Product product) {
-        repository.updateProduct(product);
+    public boolean updateProduct(Product product) {
+        return repository.updateProduct(product);
     }
 
     @Override
-    public void deleteProduct(String id) {
-        repository.deleteProduct(id);
+    public boolean deleteProduct(String id) {
+        return repository.deleteProduct(id);
     }
 }

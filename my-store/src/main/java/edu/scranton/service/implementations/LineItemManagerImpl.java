@@ -14,8 +14,8 @@ public class LineItemManagerImpl implements LineItemManager {
     }
 
     @Override
-    public void addLineItem(LineItem lineItem) {
-        repository.addLineItem(lineItem);
+    public boolean addLineItem(LineItem lineItem) {
+        return repository.addLineItem(lineItem);
     }
 
     @Override
@@ -29,12 +29,12 @@ public class LineItemManagerImpl implements LineItemManager {
     }
 
     @Override
-    public void updateLineItem(LineItem lineItem) {
-        repository.updateLineItem(lineItem);
+    public boolean updateLineItem(LineItem lineItem) {
+        return repository.updateLineItem(lineItem);
     }
 
     @Override
-    public void deleteLineItem(String purchaseOrderId, int lineNumber) {
-        repository.deleteLineItem(purchaseOrderId, lineNumber);
+    public boolean deleteLineItem(String purchaseOrderId, int lineNumber) {
+        return repository.deleteLineItem(purchaseOrderId, lineNumber);
     }
 }

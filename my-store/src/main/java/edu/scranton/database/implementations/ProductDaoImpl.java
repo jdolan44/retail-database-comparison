@@ -23,7 +23,7 @@ public class ProductDaoImpl implements ProductDao {
     }
 
     @Override
-    public void addProduct(Product product) {
+    public boolean addProduct(Product product) {
         try (Session session = driver.session()) {
             session.executeWrite(tx -> {
                 Query query = new Query(
@@ -38,8 +38,10 @@ public class ProductDaoImpl implements ProductDao {
                 return result.single().get(0).asString();
             });
             System.out.println("Created Product: " + product.getName());
+            return true;
         } catch (Exception e) {
             System.out.println("FAILED executeWrite for adding Product: " + product.getName());
+            return false;
         }
     }
 
@@ -95,7 +97,7 @@ public class ProductDaoImpl implements ProductDao {
     }
 
     @Override
-    public void updateProduct(Product product) {
+    public boolean updateProduct(Product product) {
         try (Session session = driver.session()) {
             session.executeWrite(tx -> tx.run(
                 "MATCH (p:Product {id: $id}) SET p = {name = $newName, description = $newDescription, price = $newPrice}",
@@ -106,20 +108,24 @@ public class ProductDaoImpl implements ProductDao {
                 )
             ).consume());
             System.out.println("Updated Product: " + product.getId());
+            return true;
         } catch (Exception e) {
             System.out.println("FAILED executeWrite for update Product: " + product.getId());
+            return false;
         }
     }
 
     @Override
-    public void deleteProduct(String id) {
+    public boolean deleteProduct(String id) {
         try (Session session = driver.session()) {
             session.executeWrite(tx -> tx.run("MATCH (p:Product {id: $id}) DETACH DELETE p",
                 parameters("id", id)
             ).consume());
             System.out.println("Deleted Product: " + id);
+            return true;
         } catch (Exception e) {
             System.out.println("FAILED executeWrite for delete Product: " + id);
+            return false;
         }
     }
 }

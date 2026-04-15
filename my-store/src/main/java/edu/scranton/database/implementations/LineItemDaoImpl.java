@@ -23,7 +23,7 @@ public class LineItemDaoImpl implements LineItemDao {
     }
 
     @Override
-    public void addLineItem(LineItem lineItem) {
+    public boolean addLineItem(LineItem lineItem) {
         try (Session session = driver.session()) {
             // create the node
             session.executeWrite(tx -> {
@@ -65,8 +65,10 @@ public class LineItemDaoImpl implements LineItemDao {
                 return result.single().get(0).asString();
             });
             System.out.println("Created relationship between LineItem " + lineItem.getOrderId() + ", line number " + lineItem.getLineNumber() + "and Product " + lineItem.getProductId());
+            return true;
         } catch (Exception e) {
             System.out.println("FAILED executeWrite for adding LineItem: Order " + lineItem.getOrderId() + ", line " + lineItem.getLineNumber());
+            return false;
         }
     }
 
@@ -124,7 +126,7 @@ public class LineItemDaoImpl implements LineItemDao {
     }
 
     @Override
-    public void updateLineItem(LineItem lineItem) {
+    public boolean updateLineItem(LineItem lineItem) {
         try (Session session = driver.session()) {
             session.executeWrite(tx -> tx.run(
                 "MATCH (i:LineItem {orderId: $orderId, lineNumber: $lineNumber}) SET i = {quantity = $newQuantity}",
@@ -134,20 +136,24 @@ public class LineItemDaoImpl implements LineItemDao {
                 )
             ).consume());
             System.out.println("Updated LineItem: Order " + lineItem.getOrderId() + ", line " + lineItem.getLineNumber());
+            return true;
         } catch (Exception e) {
             System.out.println("FAILED executeWrite for update LineItem: Order " + lineItem.getOrderId() + ", line " + lineItem.getLineNumber());
+            return false;
         }
     }
 
     @Override
-    public void deleteLineItem(String purchaseOrderId, int lineNumber) {
+    public boolean deleteLineItem(String purchaseOrderId, int lineNumber) {
         try (Session session = driver.session()) {
             session.executeWrite(tx -> tx.run("MATCH (i:LineItem {orderId: $orderId, lineNumber: $lineNumber}) DETACH DELETE i",
                 parameters("orderId", purchaseOrderId, "lineNumber", lineNumber)
             ).consume());
             System.out.println("Deleted LineItem: Order " + purchaseOrderId + ", line " + lineNumber);
+            return true;
         } catch (Exception e) {
             System.out.println("FAILED executeWrite for delete LineItem: Order " + purchaseOrderId + ", line " + lineNumber);
+            return false;
         }
     }
 }
