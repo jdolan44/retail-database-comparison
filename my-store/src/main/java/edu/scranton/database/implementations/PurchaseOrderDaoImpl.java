@@ -9,6 +9,7 @@ import org.neo4j.driver.Query;
 import org.neo4j.driver.Record;
 import org.neo4j.driver.Result;
 import org.neo4j.driver.Session;
+import org.neo4j.driver.types.Node;
 
 import static org.neo4j.driver.Values.parameters;
 
@@ -99,33 +100,33 @@ public class PurchaseOrderDaoImpl implements PurchaseOrderDao {
     @Override
     public List<PurchaseOrder> getPurchaseOrdersByCustomerId(String customerId) {
         try (Session session = driver.session()) {
-            session.executeRead(tx -> {
-                Result result = tx.run("MATCH (p:PurchaseOrder {customerId: $customerId}) RETURN p.id",
+            return session.executeRead(tx -> {
+                Result result = tx.run("MATCH (c:Customer{id:$customerId})-[:PLACES]->(p:PurchaseOrder) RETURN p",
                         parameters("customerId", customerId));
                 List<PurchaseOrder> allOrders = new ArrayList<>();
                 while (result.hasNext()) {
                     Record record = result.next();
-                    String objId = record.get("id").asString();
-                    String objCustomerId = record.get("customerId").asString();
-                    LocalDateTime objOrderDate = record.get("orderDate").asLocalDateTime();
-                    PurchaseOrder purchaseOrder = new PurchaseOrder(objId, objCustomerId, objOrderDate);
+                    Node p = record.get("c").asNode();
+                    String objId = p.get("id").asString();
+                    LocalDateTime objOrderDate = p.get("orderDate").asLocalDateTime();
+                    PurchaseOrder purchaseOrder = new PurchaseOrder(objId, customerId, objOrderDate);
                     allOrders.add(purchaseOrder);
-                    System.out.println("PurchaseOrder with ID " + record.get("id").asString());
+                    System.out.println("PurchaseOrder with ID " + objId);
                 }
                 System.out.println("End of list.");
                 return allOrders;
             });
         } catch (Exception e) {
             System.out.println("FAILED executeRead for finding PurchaseOrder with customerId: " + customerId);
+            return null;
         }
-        return null;
     }
 
     @Override
     public boolean updatePurchaseOrder(PurchaseOrder purchaseOrder) {
         try (Session session = driver.session()) {
             session.executeWrite(tx -> tx.run(
-                    "MATCH (p:PurchaseOrder {id: $id}) SET p = {orderDate = $newOrderDate}",
+                    "MATCH (p:PurchaseOrder {id: $id}) SET p.orderDate = $newOrderDate",
                     parameters("id", purchaseOrder.getId(),
                             "newOrderDate", purchaseOrder.getOrderDate()))
                     .consume());
