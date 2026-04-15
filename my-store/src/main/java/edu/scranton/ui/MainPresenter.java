@@ -4,11 +4,25 @@ import java.util.Scanner;
 
 import edu.scranton.service.Service;
 import edu.scranton.ui.customer.AddCustomerPresenter;
-import edu.scranton.ui.customer.ViewCustomerPresenter;
-import edu.scranton.ui.customer.ViewAllCustomersPresenter;
-import edu.scranton.ui.customer.UpdateCustomerPresenter;
 import edu.scranton.ui.customer.DeleteCustomerPresenter;
-import edu.scranton.ui.product.*;
+import edu.scranton.ui.customer.UpdateCustomerPresenter;
+import edu.scranton.ui.customer.ViewAllCustomersPresenter;
+import edu.scranton.ui.customer.ViewCustomerPresenter;
+import edu.scranton.ui.lineitem.AddLineItemPresenter;
+import edu.scranton.ui.lineitem.DeleteLineItemPresenter;
+import edu.scranton.ui.lineitem.UpdateLineItemPresenter;
+import edu.scranton.ui.lineitem.ViewLineItemPresenter;
+import edu.scranton.ui.lineitem.ViewLineItemsForOrderPresenter;
+import edu.scranton.ui.product.AddProductPresenter;
+import edu.scranton.ui.product.DeleteProductPresenter;
+import edu.scranton.ui.product.UpdateProductPresenter;
+import edu.scranton.ui.product.ViewAllProductsPresenter;
+import edu.scranton.ui.product.ViewProductPresenter;
+import edu.scranton.ui.purchaseorder.AddPurchaseOrderPresenter;
+import edu.scranton.ui.purchaseorder.DeletePurchaseOrderPresenter;
+import edu.scranton.ui.purchaseorder.UpdatePurchaseOrderPresenter;
+import edu.scranton.ui.purchaseorder.ViewAllPurchaseOrdersPresenter;
+import edu.scranton.ui.purchaseorder.ViewPurchaseOrderPresenter;
 
 public class MainPresenter {
     private final MainView mainView;
@@ -25,6 +39,16 @@ public class MainPresenter {
     private ViewAllProductsPresenter viewAllProductsPresenter;
     private UpdateProductPresenter updateProductPresenter;
     private DeleteProductPresenter deleteProductPresenter;
+    private AddPurchaseOrderPresenter addPurchaseOrderPresenter;
+    private ViewPurchaseOrderPresenter viewPurchaseOrderPresenter;
+    private ViewAllPurchaseOrdersPresenter viewAllPurchaseOrdersPresenter;
+    private UpdatePurchaseOrderPresenter updatePurchaseOrderPresenter;
+    private DeletePurchaseOrderPresenter deletePurchaseOrderPresenter;
+    private AddLineItemPresenter addLineItemPresenter;
+    private ViewLineItemPresenter viewLineItemPresenter;
+    private ViewLineItemsForOrderPresenter viewLineItemsForOrderPresenter;
+    private UpdateLineItemPresenter updateLineItemPresenter;
+    private DeleteLineItemPresenter deleteLineItemPresenter;
 
     public MainPresenter(Service service, Scanner scanner) {
         this.service = service;
@@ -73,6 +97,36 @@ public class MainPresenter {
                     getDeleteProductPresenter().begin();
                 }
                 case 11 -> {
+                    getAddPurchaseOrderPresenter().begin();
+                }
+                case 12 -> {
+                    getViewPurchaseOrderPresenter().begin();
+                }
+                case 13 -> {
+                    getViewAllPurchaseOrdersPresenter().begin();
+                }
+                case 14 -> {
+                    getUpdatePurchaseOrderPresenter().begin();
+                }
+                case 15 -> {
+                    getDeletePurchaseOrderPresenter().begin();
+                }
+                case 16 -> {
+                    getAddLineItemPresenter().begin();
+                }
+                case 17 -> {
+                    getViewLineItemPresenter().begin();
+                }
+                case 18 -> {
+                    getViewLineItemsForOrderPresenter().begin();
+                }
+                case 19 -> {
+                    getUpdateLineItemPresenter().begin();
+                }
+                case 20 -> {
+                    getDeleteLineItemPresenter().begin();
+                }
+                case 21 -> {
                     terminate = true;
                     mainView.displayMessage("Exiting the application.");
                 }
@@ -81,19 +135,19 @@ public class MainPresenter {
         }
     }
 
-     private int getValidUserChoice() {
+    private int getValidUserChoice() {
         int choice;
         while (true) {
             try {
                 choice = mainView.getUserChoice();
-                if (choice >= 1 && choice <= 11) {
+                if (choice >= 1 && choice <= 21) {
                     break;
                 } else {
-                    mainView.displayMessage("Invalid input! Please enter a number between 1 and 6.");
+                    mainView.displayMessage("Invalid input! Please enter a number between 1 and 21.");
                 }
             } catch (Exception e) {
-                mainView.displayMessage("Invalid input! Please enter a number between 1 and 6.");
-                scanner.nextLine(); 
+                mainView.displayMessage("Invalid input! Please enter a number between 1 and 21.");
+                scanner.nextLine();
             }
         }
         return choice;
@@ -168,5 +222,75 @@ public class MainPresenter {
             deleteProductPresenter = new DeleteProductPresenter(service, scanner);
         }
         return deleteProductPresenter;
+    }
+
+    private AddPurchaseOrderPresenter getAddPurchaseOrderPresenter() {
+        if (addPurchaseOrderPresenter == null) {
+            addPurchaseOrderPresenter = new AddPurchaseOrderPresenter(service, scanner);
+        }
+        return addPurchaseOrderPresenter;
+    }
+
+    private ViewPurchaseOrderPresenter getViewPurchaseOrderPresenter() {
+        if (viewPurchaseOrderPresenter == null) {
+            viewPurchaseOrderPresenter = new ViewPurchaseOrderPresenter(service, scanner);
+        }
+        return viewPurchaseOrderPresenter;
+    }
+
+    private ViewAllPurchaseOrdersPresenter getViewAllPurchaseOrdersPresenter() {
+        if (viewAllPurchaseOrdersPresenter == null) {
+            viewAllPurchaseOrdersPresenter = new ViewAllPurchaseOrdersPresenter(service);
+        }
+        return viewAllPurchaseOrdersPresenter;
+    }
+
+    private UpdatePurchaseOrderPresenter getUpdatePurchaseOrderPresenter() {
+        if (updatePurchaseOrderPresenter == null) {
+            updatePurchaseOrderPresenter = new UpdatePurchaseOrderPresenter(service, scanner);
+        }
+        return updatePurchaseOrderPresenter;
+    }
+
+    private DeletePurchaseOrderPresenter getDeletePurchaseOrderPresenter() {
+        if (deletePurchaseOrderPresenter == null) {
+            deletePurchaseOrderPresenter = new DeletePurchaseOrderPresenter(service, scanner);
+        }
+        return deletePurchaseOrderPresenter;
+    }
+
+    private AddLineItemPresenter getAddLineItemPresenter() {
+        if (addLineItemPresenter == null) {
+            addLineItemPresenter = new AddLineItemPresenter(service, scanner);
+        }
+        return addLineItemPresenter;
+    }
+
+    private ViewLineItemPresenter getViewLineItemPresenter() {
+        if (viewLineItemPresenter == null) {
+            viewLineItemPresenter = new ViewLineItemPresenter(service, scanner);
+        }
+        return viewLineItemPresenter;
+    }
+
+    private ViewLineItemsForOrderPresenter getViewLineItemsForOrderPresenter() {
+        if (viewLineItemsForOrderPresenter == null) {
+            viewLineItemsForOrderPresenter = new ViewLineItemsForOrderPresenter(service, scanner);
+        }
+        return viewLineItemsForOrderPresenter;
+    }
+
+    private UpdateLineItemPresenter getUpdateLineItemPresenter() {
+        if (updateLineItemPresenter == null) {
+            updateLineItemPresenter = new UpdateLineItemPresenter(service, scanner);
+        }
+        return updateLineItemPresenter;
+    }
+
+    private DeleteLineItemPresenter getDeleteLineItemPresenter() {
+        if (deleteLineItemPresenter == null) {
+            deleteLineItemPresenter = new DeleteLineItemPresenter(service, scanner);
+        }
+        return deleteLineItemPresenter;
     }
 }

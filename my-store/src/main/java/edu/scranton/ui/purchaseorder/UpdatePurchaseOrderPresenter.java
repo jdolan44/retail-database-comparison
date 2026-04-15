@@ -1,0 +1,29 @@
+package edu.scranton.ui.purchaseorder;
+
+import java.util.Scanner;
+
+import edu.scranton.entity.PurchaseOrder;
+import edu.scranton.service.Service;
+import edu.scranton.ui.purchaseorder.views.UpdatePurchaseOrderView;
+
+public class UpdatePurchaseOrderPresenter {
+    private final Service service;
+    private final UpdatePurchaseOrderView updatePurchaseOrderView;
+
+    public UpdatePurchaseOrderPresenter(Service service, Scanner scanner) {
+        this.service = service;
+        this.updatePurchaseOrderView = new UpdatePurchaseOrderView(scanner);
+    }
+
+    public void begin() {
+        String id = updatePurchaseOrderView.getPurchaseOrderId();
+        PurchaseOrder existing = service.getPurchaseOrderById(id);
+        if (existing == null) {
+            updatePurchaseOrderView.displayMessage("Purchase order with ID " + id + " not found.");
+            return;
+        }
+        PurchaseOrder updated = new PurchaseOrder(id, existing.getCustomerId(), updatePurchaseOrderView.getNewOrderDate());
+        service.updatePurchaseOrder(updated);
+        updatePurchaseOrderView.displayMessage("Purchase order updated successfully.");
+    }
+}

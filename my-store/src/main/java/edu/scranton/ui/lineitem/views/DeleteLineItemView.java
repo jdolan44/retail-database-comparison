@@ -1,0 +1,31 @@
+package edu.scranton.ui.lineitem.views;
+
+import java.util.Scanner;
+
+public class DeleteLineItemView {
+    private final Scanner scanner;
+
+    public DeleteLineItemView(Scanner scanner) {
+        this.scanner = scanner;
+    }
+
+    public String getPurchaseOrderId() {
+        System.out.print("Enter purchase order ID: ");
+        return scanner.nextLine();
+    }
+
+    public int getLineNumber() {
+        System.out.print("Enter line number: ");
+        while (true) {
+            try {
+                return Integer.parseInt(scanner.nextLine());
+            } catch (NumberFormatException e) {
+                System.out.print("Invalid input. Enter a whole number for line number: ");
+            }
+        }
+    }
+
+    public void displayMessage(String message) {
+        System.out.println(message);
+    }
+}

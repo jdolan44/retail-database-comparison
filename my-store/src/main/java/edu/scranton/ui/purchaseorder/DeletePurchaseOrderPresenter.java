@@ -1,0 +1,22 @@
+package edu.scranton.ui.purchaseorder;
+
+import java.util.Scanner;
+
+import edu.scranton.service.Service;
+import edu.scranton.ui.purchaseorder.views.DeletePurchaseOrderView;
+
+public class DeletePurchaseOrderPresenter {
+    private final Service service;
+    private final DeletePurchaseOrderView deletePurchaseOrderView;
+
+    public DeletePurchaseOrderPresenter(Service service, Scanner scanner) {
+        this.service = service;
+        this.deletePurchaseOrderView = new DeletePurchaseOrderView(scanner);
+    }
+
+    public void begin() {
+        String id = deletePurchaseOrderView.getPurchaseOrderId();
+        service.deletePurchaseOrder(id);
+        deletePurchaseOrderView.displayMessage("Purchase order deleted successfully!");
+    }
+}

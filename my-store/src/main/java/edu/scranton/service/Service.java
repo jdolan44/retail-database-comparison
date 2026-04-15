@@ -25,7 +25,7 @@ public class Service {
         this.lineItemManager = lineItemManager;
     }
 
-    // Customer methods //
+    // Customer methods
     public void addCustomer(Customer customer) {
         customerManager.addCustomer(customer);
     }
@@ -46,7 +46,7 @@ public class Service {
         customerManager.deleteCustomer(id);
     }
 
-    // Product methods //
+    // Product methods
     public void addProduct(Product product) {
         productManager.addProduct(product);
     }
@@ -67,13 +67,17 @@ public class Service {
         productManager.deleteProduct(id);
     }
 
-    // PurchaseOrder methods //
+    // PurchaseOrder methods
     public void addPurchaseOrder(PurchaseOrder purchaseOrder) {
         purchaseOrderManager.addPurchaseOrder(purchaseOrder);
     }
 
     public PurchaseOrder getPurchaseOrderById(String id) {
         return purchaseOrderManager.getPurchaseOrderById(id);
+    }
+
+    public List<PurchaseOrder> getAllPurchaseOrders() {
+        return purchaseOrderManager.getAllPurchaseOrders();
     }
 
     public List<PurchaseOrder> getPurchaseOrdersByCustomerId(String customerId) {
@@ -88,7 +92,7 @@ public class Service {
         purchaseOrderManager.deletePurchaseOrder(id);
     }
 
-    // LineItem methods //
+    // LineItem methods
     public void addLineItem(LineItem lineItem) {
         lineItemManager.addLineItem(lineItem);
     }
