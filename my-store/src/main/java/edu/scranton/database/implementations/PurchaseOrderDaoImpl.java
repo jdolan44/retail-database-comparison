@@ -41,7 +41,7 @@ public class PurchaseOrderDaoImpl implements PurchaseOrderDao {
             // connect it to the appropriate customerId
             session.executeWrite(tx -> {
                 Query query = new Query(
-                "MATCH (p:Purchase_Order {id: $orderId}), (c:Customer {id: $customerId) CREATE (c)-[:MADE]->(p);",
+                "MATCH (p:Purchase_Order {id: $orderId}), (c:Customer {id: $customerId}) CREATE (c)-[:MADE]->(p);",
                     parameters("orderId", purchaseOrder.getId(), 
                                                 "customerId", purchaseOrder.getCustomerId()
                     )
