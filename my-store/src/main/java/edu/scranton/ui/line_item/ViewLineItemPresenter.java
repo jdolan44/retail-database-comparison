@@ -1,10 +1,10 @@
-package edu.scranton.ui.lineitem;
+package edu.scranton.ui.line_item;
 
 import java.util.Scanner;
 
 import edu.scranton.entity.LineItem;
 import edu.scranton.service.Service;
-import edu.scranton.ui.lineitem.views.ViewLineItemView;
+import edu.scranton.ui.line_item.views.ViewLineItemView;
 
 public class ViewLineItemPresenter {
     private final Service service;

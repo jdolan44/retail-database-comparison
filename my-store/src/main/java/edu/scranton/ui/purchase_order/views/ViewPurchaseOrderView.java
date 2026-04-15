@@ -1,4 +1,4 @@
-package edu.scranton.ui.purchaseorder.views;
+package edu.scranton.ui.purchase_order.views;
 
 import java.util.Scanner;
 

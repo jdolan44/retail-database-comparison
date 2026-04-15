@@ -1,4 +1,4 @@
-package edu.scranton.ui.lineitem.views;
+package edu.scranton.ui.line_item.views;
 
 import java.util.Scanner;
 

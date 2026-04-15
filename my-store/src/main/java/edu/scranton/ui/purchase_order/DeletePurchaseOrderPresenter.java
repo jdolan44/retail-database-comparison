@@ -1,9 +1,9 @@
-package edu.scranton.ui.purchaseorder;
+package edu.scranton.ui.purchase_order;
 
 import java.util.Scanner;
 
 import edu.scranton.service.Service;
-import edu.scranton.ui.purchaseorder.views.DeletePurchaseOrderView;
+import edu.scranton.ui.purchase_order.views.DeletePurchaseOrderView;
 
 public class DeletePurchaseOrderPresenter {
     private final Service service;

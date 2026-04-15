@@ -1,4 +1,4 @@
-package edu.scranton.ui.lineitem;
+package edu.scranton.ui.line_item;
 
 import java.util.Collections;
 import java.util.List;
@@ -6,7 +6,7 @@ import java.util.Scanner;
 
 import edu.scranton.entity.LineItem;
 import edu.scranton.service.Service;
-import edu.scranton.ui.lineitem.views.ViewLineItemsForOrderView;
+import edu.scranton.ui.line_item.views.ViewLineItemsForOrderView;
 
 public class ViewLineItemsForOrderPresenter {
     private final Service service;

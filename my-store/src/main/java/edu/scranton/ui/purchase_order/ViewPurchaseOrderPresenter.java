@@ -1,10 +1,10 @@
-package edu.scranton.ui.purchaseorder;
+package edu.scranton.ui.purchase_order;
 
 import java.util.Scanner;
 
 import edu.scranton.entity.PurchaseOrder;
 import edu.scranton.service.Service;
-import edu.scranton.ui.purchaseorder.views.ViewPurchaseOrderView;
+import edu.scranton.ui.purchase_order.views.ViewPurchaseOrderView;
 
 public class ViewPurchaseOrderPresenter {
     private final Service service;

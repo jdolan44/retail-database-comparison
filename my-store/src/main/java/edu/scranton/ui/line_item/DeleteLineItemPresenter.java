@@ -1,9 +1,9 @@
-package edu.scranton.ui.lineitem;
+package edu.scranton.ui.line_item;
 
 import java.util.Scanner;
 
 import edu.scranton.service.Service;
-import edu.scranton.ui.lineitem.views.DeleteLineItemView;
+import edu.scranton.ui.line_item.views.DeleteLineItemView;
 
 public class DeleteLineItemPresenter {
     private final Service service;
