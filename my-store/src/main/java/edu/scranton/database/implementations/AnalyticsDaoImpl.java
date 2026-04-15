@@ -117,11 +117,9 @@ public class AnalyticsDaoImpl implements AnalyticsDao {
                     double spending = record.get("total").asDouble();
                     topCustomerslist.add(new CustomerSpending(customer, spending));
                 }
-                System.out.println("End of list.");
                 return topCustomerslist;
             });
         } catch (Exception e) {
-            System.out.println("FAILED executeRead for finding top spending customers.");
             return null;
         }
     }

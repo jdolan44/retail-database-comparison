@@ -34,10 +34,8 @@ public class CustomerDaoImpl implements CustomerDao {
                 Result result = tx.run(query);
                 return result.single().get(0).asString();
             });
-            System.out.println("Created Customer: " + customer.getName());
             return true;
         } catch (Exception e) {
-            System.out.println("FAILED executeWrite for adding Customer: " + customer.getName());
             return false;
         }
     }
@@ -54,16 +52,12 @@ public class CustomerDaoImpl implements CustomerDao {
                     String objID = node.get("id").asString();
                     String objName = node.get("name").asString();
                     String objAddress = node.get("address").asString();
-                    Customer customer = new Customer(objID, objName, objAddress);
-                    System.out.println("Customer with ID " + objID);
-                    return customer;
+                    return new Customer(objID, objName, objAddress);
                 } else {
-                    System.out.println("Customer not found.");
                     return null;
                 }
             });
         } catch (Exception e) {
-            System.out.println("FAILED executeRead for finding Customer: " + id);
             return null;
         }
     }
@@ -80,15 +74,11 @@ public class CustomerDaoImpl implements CustomerDao {
                     String objId = node.get("id").asString();
                     String objName = node.get("name").asString();
                     String objAddress = node.get("address").asString();
-                    Customer customer = new Customer(objId, objName, objAddress);
-                    allCustomers.add(customer);
-                    System.out.println("Customer: " + objName + " (" + objId + ")");
+                    allCustomers.add(new Customer(objId, objName, objAddress));
                 }
-                System.out.println("End of list.");
                 return allCustomers;
             });
         } catch (Exception e) {
-            System.out.println("FAILED executeRead for finding all Customers.");
             return null;
         }
     }
@@ -102,10 +92,8 @@ public class CustomerDaoImpl implements CustomerDao {
                                     "newName", customer.getName(),
                                     "newAddress", customer.getAddress()))
                             .consume());
-            System.out.println("Updated Customer: " + customer.getId());
             return true;
         } catch (Exception e) {
-            System.out.println("FAILED executeWrite for update Customer: " + customer.getId());
             return false;
         }
     }
@@ -115,10 +103,8 @@ public class CustomerDaoImpl implements CustomerDao {
         try (Session session = driver.session()) {
             session.executeWrite(tx -> tx.run("MATCH (c:Customer {id: $id}) DETACH DELETE c",
                     parameters("id", id)).consume());
-            System.out.println("Deleted Customer: " + id);
             return true;
         } catch (Exception e) {
-            System.out.println("FAILED executeWrite for delete Customer: " + id);
             return false;
         }
     }

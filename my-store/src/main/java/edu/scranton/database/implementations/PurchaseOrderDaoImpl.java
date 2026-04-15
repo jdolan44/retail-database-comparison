@@ -37,10 +37,8 @@ public class PurchaseOrderDaoImpl implements PurchaseOrderDao {
                 Result result = tx.run(query);
                 return result.single().get(0).asString();
             });
-            System.out.println("Created PurchaseOrder: " + purchaseOrder.getId());
             return true;
         } catch (Exception e) {
-            System.out.println("FAILED executeWrite for adding PurchaseOrder: " + purchaseOrder.getId());
             return false;
         }
     }
@@ -57,17 +55,12 @@ public class PurchaseOrderDaoImpl implements PurchaseOrderDao {
                     String objId = record.get("id").asString();
                     String objCustomerId = record.get("customerId").asString();
                     LocalDateTime objOrderDate = record.get("orderDate").asLocalDateTime();
-                    PurchaseOrder purchaseOrder = new PurchaseOrder(objId, objCustomerId, objOrderDate);
-                    System.out.println("PurchaseOrder with ID " + record.get("id").asString());
-                    return purchaseOrder;
+                    return new PurchaseOrder(objId, objCustomerId, objOrderDate);
                 } else {
-                    System.out.println("PurchaseOrder not found.");
                     return null;
                 }
             });
         } catch (Exception e) {
-            System.out.println("FAILED executeRead for finding PurchaseOrder: " + id);
-            e.printStackTrace();
             return null;
         }
     }
@@ -84,15 +77,11 @@ public class PurchaseOrderDaoImpl implements PurchaseOrderDao {
                     String objId = record.get("id").asString();
                     String objCustomerId = record.get("customerId").asString();
                     LocalDateTime objOrderDate = record.get("orderDate").asLocalDateTime();
-                    PurchaseOrder purchaseOrder = new PurchaseOrder(objId, objCustomerId, objOrderDate);
-                    allOrders.add(purchaseOrder);
-                    System.out.println("PurchaseOrder with ID " + record.get("id").asString());
+                    allOrders.add(new PurchaseOrder(objId, objCustomerId, objOrderDate));
                 }
-                System.out.println("End of list.");
                 return allOrders;
             });
         } catch (Exception e) {
-            System.out.println("FAILED executeRead for finding all PurchaseOrders.");
             return null;
         }
     }
@@ -106,18 +95,14 @@ public class PurchaseOrderDaoImpl implements PurchaseOrderDao {
                 List<PurchaseOrder> allOrders = new ArrayList<>();
                 while (result.hasNext()) {
                     Record record = result.next();
-                    Node p = record.get("c").asNode();
+                    Node p = record.get("p").asNode();
                     String objId = p.get("id").asString();
                     LocalDateTime objOrderDate = p.get("orderDate").asLocalDateTime();
-                    PurchaseOrder purchaseOrder = new PurchaseOrder(objId, customerId, objOrderDate);
-                    allOrders.add(purchaseOrder);
-                    System.out.println("PurchaseOrder with ID " + objId);
+                    allOrders.add(new PurchaseOrder(objId, customerId, objOrderDate));
                 }
-                System.out.println("End of list.");
                 return allOrders;
             });
         } catch (Exception e) {
-            System.out.println("FAILED executeRead for finding PurchaseOrder with customerId: " + customerId);
             return null;
         }
     }
@@ -130,10 +115,8 @@ public class PurchaseOrderDaoImpl implements PurchaseOrderDao {
                     parameters("id", purchaseOrder.getId(),
                             "newOrderDate", purchaseOrder.getOrderDate()))
                     .consume());
-            System.out.println("Updated PurchaseOrder: " + purchaseOrder.getId());
             return true;
         } catch (Exception e) {
-            System.out.println("FAILED executeWrite for update PurchaseOrder: " + purchaseOrder.getId());
             return false;
         }
     }
@@ -143,10 +126,8 @@ public class PurchaseOrderDaoImpl implements PurchaseOrderDao {
         try (Session session = driver.session()) {
             session.executeWrite(tx -> tx.run("MATCH (p:PurchaseOrder {id: $id}) DETACH DELETE p",
                     parameters("id", id)).consume());
-            System.out.println("Deleted PurchaseOrder: " + id);
             return true;
         } catch (Exception e) {
-            System.out.println("FAILED executeWrite for delete PurchaseOrder: " + id);
             return false;
         }
     }

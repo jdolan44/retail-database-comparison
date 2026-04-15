@@ -40,13 +40,8 @@ public class LineItemDaoImpl implements LineItemDao {
                 Result result = tx.run(query);
                 return result.toString(); // doesn't matter what this return value is?
             });
-            System.out.println("Created LineItem: Order " + lineItem.getOrderId() + ", line "
-                    + lineItem.getLineNumber());
             return true;
         } catch (Exception e) {
-            System.out.println("FAILED executeWrite for adding LineItem: Order " + lineItem.getOrderId() + ", line "
-                    + lineItem.getLineNumber());
-            e.printStackTrace();
             return false;
         }
     }
@@ -65,13 +60,10 @@ public class LineItemDaoImpl implements LineItemDao {
                     LineItem lineItem = new LineItem(purchaseOrderId, lineNumber, objProductId, objQuantity);
                     return lineItem;
                 } else {
-                    System.out.println("LineItem not found.");
                     return null;
                 }
             });
         } catch (Exception e) {
-            System.out.println("FAILED executeRead for finding LineItem: Order " + purchaseOrderId + ", line number "
-                    + lineNumber);
             return null;
         }
     }
@@ -89,16 +81,11 @@ public class LineItemDaoImpl implements LineItemDao {
                     int objLineNumber = record.get("lineNumber").asInt();
                     String objProductId = record.get("productId").asString();
                     int objQuantity = record.get("quantity").asInt();
-                    LineItem lineItem = new LineItem(purchaseOrderId, objLineNumber, objProductId, objQuantity);
-                    allLineItems.add(lineItem);
-                    System.out.println("LineItem: OrderID " + record.get("id").asString() + ", line number "
-                            + record.get("lineNumber").asInt());
+                    allLineItems.add(new LineItem(purchaseOrderId, objLineNumber, objProductId, objQuantity));
                 }
-                System.out.println("End of list.");
                 return allLineItems;
             });
         } catch (Exception e) {
-            System.out.println("FAILED executeRead for finding LineItems with orderId: " + purchaseOrderId);
             return null;
         }
     }
@@ -112,12 +99,8 @@ public class LineItemDaoImpl implements LineItemDao {
                             "lineNumber", lineItem.getLineNumber(),
                             "newQuantity", lineItem.getQuantity()))
                     .consume());
-            System.out.println(
-                    "Updated LineItem: Order " + lineItem.getOrderId() + ", line " + lineItem.getLineNumber());
             return true;
         } catch (Exception e) {
-            System.out.println("FAILED executeWrite for update LineItem: Order " + lineItem.getOrderId() + ", line "
-                    + lineItem.getLineNumber());
             return false;
         }
     }
@@ -129,11 +112,8 @@ public class LineItemDaoImpl implements LineItemDao {
                     tx -> tx.run(
                             "MATCH (o:PurchaseOrder {id: $orderId})-[l:CONTAINS{lineNumber: $lineNumber}]->() DELETE l",
                             parameters("orderId", purchaseOrderId, "lineNumber", lineNumber)).consume());
-            System.out.println("Deleted LineItem: Order " + purchaseOrderId + ", line " + lineNumber);
             return true;
         } catch (Exception e) {
-            System.out.println(
-                    "FAILED executeWrite for delete LineItem: Order " + purchaseOrderId + ", line " + lineNumber);
             return false;
         }
     }

@@ -37,10 +37,8 @@ public class ProductDaoImpl implements ProductDao {
                 Result result = tx.run(query);
                 return result.single().get(0).asString();
             });
-            System.out.println("Created Product: " + product.getName());
             return true;
         } catch (Exception e) {
-            System.out.println("FAILED executeWrite for adding Product: " + product.getName());
             return false;
         }
     }
@@ -58,16 +56,12 @@ public class ProductDaoImpl implements ProductDao {
                     String objName = node.get("name").asString();
                     String objDescription = node.get("description").asString();
                     double objPrice = node.get("price").asDouble();
-                    Product product = new Product(objId, objName, objDescription, objPrice);
-                    System.out.println("Product with ID " + objId);
-                    return product;
+                    return new Product(objId, objName, objDescription, objPrice);
                 } else {
-                    System.out.println("Product not found.");
                     return null;
                 }
             });
         } catch (Exception e) {
-            System.out.println("FAILED executeRead for finding Product: " + id);
             return null;
         }
     }
@@ -85,15 +79,11 @@ public class ProductDaoImpl implements ProductDao {
                     String objName = node.get("name").asString();
                     String objDescription = node.get("description").asString();
                     double objPrice = node.get("price").asDouble();
-                    Product product = new Product(objId, objName, objDescription, objPrice);
-                    allProducts.add(product);
-                    System.out.println("Product with ID " + node.get("id").asString());
-                } 
-                System.out.println("End of list.");
+                    allProducts.add(new Product(objId, objName, objDescription, objPrice));
+                }
                 return allProducts;
             });
         } catch (Exception e) {
-            System.out.println("FAILED executeRead for finding all Products.");
             return null;
         }
     }
@@ -109,10 +99,8 @@ public class ProductDaoImpl implements ProductDao {
                             "newPrice", product.getPrice()
                 )
             ).consume());
-            System.out.println("Updated Product: " + product.getId());
             return true;
         } catch (Exception e) {
-            System.out.println("FAILED executeWrite for update Product: " + product.getId());
             return false;
         }
     }
@@ -123,10 +111,8 @@ public class ProductDaoImpl implements ProductDao {
             session.executeWrite(tx -> tx.run("MATCH (p:Product {id: $id}) DETACH DELETE p",
                 parameters("id", id)
             ).consume());
-            System.out.println("Deleted Product: " + id);
             return true;
         } catch (Exception e) {
-            System.out.println("FAILED executeWrite for delete Product: " + id);
             return false;
         }
     }
