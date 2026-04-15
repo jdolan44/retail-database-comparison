@@ -1,51 +1,45 @@
 package edu.scranton.ui.line_item;
 
-import java.util.List;
+import java.util.Optional;
 import java.util.Scanner;
 
 import edu.scranton.entity.LineItem;
 import edu.scranton.service.Service;
 import edu.scranton.ui.line_item.views.AddLineItemView;
+import edu.scranton.ui.purchase_order.PurchaseOrderIdPrompt;
 
 public class AddLineItemPresenter {
     private final Service service;
+    private final Scanner scanner;
     private final AddLineItemView addLineItemView;
 
     public AddLineItemPresenter(Service service, Scanner scanner) {
         this.service = service;
+        this.scanner = scanner;
         this.addLineItemView = new AddLineItemView(scanner);
     }
 
     public void begin() {
-        String orderId = addLineItemView.getPurchaseOrderId();
-        String productId = addLineItemView.getProductId();
+        Optional<String> orderId = PurchaseOrderIdPrompt.readExistingPurchaseOrderId(service, scanner, true);
+        if (orderId.isEmpty()) {
+            addLineItemView.displayMessage("Cancelled.");
+            return;
+        }
+        Optional<String> productId = ProductIdPrompt.readExistingProductId(service, scanner, true);
+        if (productId.isEmpty()) {
+            addLineItemView.displayMessage("Cancelled.");
+            return;
+        }
         int quantity = addLineItemView.getQuantity();
-        int nextAvailableLineNumber = nextLineNumber(orderId);
         try {
-            LineItem lineItem = new LineItem(orderId, nextAvailableLineNumber, productId, quantity);
-            if (service.addLineItem(lineItem)) {
-                addLineItemView.displayMessage(
-                        "Line item added successfully at line number " + nextAvailableLineNumber + ".");
+            Optional<LineItem> saved = service.addLineItemToOrder(orderId.get(), productId.get(), quantity);
+            if (saved.isPresent()) {
+                addLineItemView.displayMessage("Line item added successfully at line number " + saved.get().getLineNumber() + ".");
             } else {
                 addLineItemView.displayMessage("Line item could not be saved.");
             }
         } catch (IllegalArgumentException illegalArgumentException) {
             addLineItemView.displayMessage(illegalArgumentException.getMessage());
         }
-    }
-
-    private int nextLineNumber(String orderId) {
-        List<LineItem> existing = service.getLineItemsForPurchaseOrder(orderId);
-        if (existing == null || existing.isEmpty()) {
-            return 1;
-        }
-        int maxLineNumber = 0;
-        for (LineItem existingLineItem : existing) {
-            int currentLineNumber = existingLineItem.getLineNumber();
-            if (currentLineNumber > maxLineNumber) {
-                maxLineNumber = currentLineNumber;
-            }
-        }
-        return maxLineNumber + 1;
     }
 }

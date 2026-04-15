@@ -9,11 +9,6 @@ public class UpdateLineItemView {
         this.scanner = scanner;
     }
 
-    public String getPurchaseOrderId() {
-        System.out.print("Enter purchase order ID: ");
-        return scanner.nextLine();
-    }
-
     public int getLineNumber() {
         System.out.print("Enter line number: ");
         while (true) {
