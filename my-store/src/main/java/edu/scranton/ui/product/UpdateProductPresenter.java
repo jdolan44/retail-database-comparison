@@ -1,0 +1,28 @@
+package edu.scranton.ui.product;
+
+import java.util.Scanner;
+
+import edu.scranton.entity.Product;
+import edu.scranton.service.Service;
+import edu.scranton.ui.product.views.UpdateProductView;
+
+public class UpdateProductPresenter {
+    Service service;
+    UpdateProductView updateProductView;
+
+    public UpdateProductPresenter(Service service, Scanner scanner) {
+        this.service = service;
+        this.updateProductView = new UpdateProductView(scanner);
+    }
+
+    public void begin() {
+        String productId = updateProductView.getProductId();
+        String newName = updateProductView.getNewName();
+        String newDescription = updateProductView.getNewDescription();
+        double newPrice = updateProductView.getNewPrice();
+
+        Product newProductData = new Product(productId, newName, newDescription, newPrice);
+        service.updateProduct(newProductData);
+        updateProductView.displayMessage("Product updated successfully.");
+    }
+}

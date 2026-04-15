@@ -55,6 +55,10 @@ public class Service {
         return productManager.getProductById(id);
     }
 
+    public List<Product> getAllProducts() {
+        return productManager.getAllProducts();
+    }
+
     public void updateProduct(Product product) {
         productManager.updateProduct(product);
     }
