@@ -4,6 +4,7 @@ import java.util.List;
 
 import edu.scranton.database.Repository;
 import edu.scranton.entity.Customer;
+import edu.scranton.entity.Product;
 import edu.scranton.service.interfaces.AnalyticsManager;
 
 public class AnalyticsManagerImpl implements AnalyticsManager {

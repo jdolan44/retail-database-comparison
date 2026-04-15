@@ -3,6 +3,7 @@ package edu.scranton.service.interfaces;
 import java.util.List;
 
 import edu.scranton.entity.Customer;
+import edu.scranton.entity.Product;
 
 public interface AnalyticsManager {
 

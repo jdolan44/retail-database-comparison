@@ -3,6 +3,7 @@ package edu.scranton.ui;
 import java.util.Scanner;
 
 import edu.scranton.service.Service;
+import edu.scranton.ui.menu.AnalyticsMenuPresenter;
 import edu.scranton.ui.menu.CustomerMenuPresenter;
 import edu.scranton.ui.menu.LineItemMenuPresenter;
 import edu.scranton.ui.menu.ProductMenuPresenter;
@@ -17,6 +18,7 @@ public class MainPresenter {
     private ProductMenuPresenter productMenuPresenter;
     private PurchaseOrderMenuPresenter purchaseOrderMenuPresenter;
     private LineItemMenuPresenter lineItemMenuPresenter;
+    private AnalyticsMenuPresenter analyticsMenuPresenter;
 
     public MainPresenter(Service service, Scanner scanner) {
         this.service = service;
@@ -34,7 +36,8 @@ public class MainPresenter {
                 case 2 -> getProductMenuPresenter().begin();
                 case 3 -> getPurchaseOrderMenuPresenter().begin();
                 case 4 -> getLineItemMenuPresenter().begin();
-                case 5 -> {
+                case 5 -> getAnalyticsMenuPresenter().begin();
+                case 6 -> {
                     terminate = true;
                     mainView.displayMessage("Exiting the application.");
                 }
@@ -68,5 +71,12 @@ public class MainPresenter {
             lineItemMenuPresenter = new LineItemMenuPresenter(service, scanner);
         }
         return lineItemMenuPresenter;
+    }
+
+    private AnalyticsMenuPresenter getAnalyticsMenuPresenter() {
+        if (analyticsMenuPresenter == null) {
+            analyticsMenuPresenter = new AnalyticsMenuPresenter(service, scanner);
+        }
+        return analyticsMenuPresenter;
     }
 }
