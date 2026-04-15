@@ -15,22 +15,23 @@ public class PurchaseOrderMenuView {
         System.out.println("1: Add purchase order");
         System.out.println("2: View purchase order by ID");
         System.out.println("3: View all purchase orders");
-        System.out.println("4: Update purchase order");
-        System.out.println("5: Delete purchase order");
-        System.out.println("6: Back to main menu");
+        System.out.println("4: View purchase orders for a customer");
+        System.out.println("5: Update purchase order");
+        System.out.println("6: Delete purchase order");
+        System.out.println("7: Back to main menu");
     }
 
     public int readMenuChoice() {
         while (true) {
             try {
-                System.out.print("Enter your choice (1-6): ");
+                System.out.print("Enter your choice (1-7): ");
                 int choice = scanner.nextInt();
                 scanner.nextLine();
                 System.out.println();
-                if (choice >= 1 && choice <= 6) {
+                if (choice >= 1 && choice <= 7) {
                     return choice;
                 }
-                System.out.println("Invalid choice. Please enter 1 through 6.");
+                System.out.println("Invalid choice. Please enter 1 through 7.");
             } catch (InputMismatchException e) {
                 System.out.println("Invalid input. Please enter a whole number.");
                 scanner.nextLine();

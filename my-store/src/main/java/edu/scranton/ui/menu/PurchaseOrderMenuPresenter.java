@@ -9,6 +9,7 @@ import edu.scranton.ui.purchase_order.DeletePurchaseOrderPresenter;
 import edu.scranton.ui.purchase_order.UpdatePurchaseOrderPresenter;
 import edu.scranton.ui.purchase_order.ViewAllPurchaseOrdersPresenter;
 import edu.scranton.ui.purchase_order.ViewPurchaseOrderPresenter;
+import edu.scranton.ui.purchase_order.ViewPurchaseOrdersByCustomerPresenter;
 
 public class PurchaseOrderMenuPresenter {
     private final PurchaseOrderMenuView purchaseOrderMenuView;
@@ -18,6 +19,7 @@ public class PurchaseOrderMenuPresenter {
     private AddPurchaseOrderPresenter addPurchaseOrderPresenter;
     private ViewPurchaseOrderPresenter viewPurchaseOrderPresenter;
     private ViewAllPurchaseOrdersPresenter viewAllPurchaseOrdersPresenter;
+    private ViewPurchaseOrdersByCustomerPresenter viewPurchaseOrdersByCustomerPresenter;
     private UpdatePurchaseOrderPresenter updatePurchaseOrderPresenter;
     private DeletePurchaseOrderPresenter deletePurchaseOrderPresenter;
 
@@ -31,15 +33,16 @@ public class PurchaseOrderMenuPresenter {
         while (true) {
             purchaseOrderMenuView.displayMenu();
             int choice = purchaseOrderMenuView.readMenuChoice();
-            if (choice == 6) {
+            if (choice == 7) {
                 return;
             }
             switch (choice) {
                 case 1 -> getAddPurchaseOrderPresenter().begin();
                 case 2 -> getViewPurchaseOrderPresenter().begin();
                 case 3 -> getViewAllPurchaseOrdersPresenter().begin();
-                case 4 -> getUpdatePurchaseOrderPresenter().begin();
-                case 5 -> getDeletePurchaseOrderPresenter().begin();
+                case 4 -> getViewPurchaseOrdersByCustomerPresenter().begin();
+                case 5 -> getUpdatePurchaseOrderPresenter().begin();
+                case 6 -> getDeletePurchaseOrderPresenter().begin();
             }
         }
     }
@@ -63,6 +66,13 @@ public class PurchaseOrderMenuPresenter {
             viewAllPurchaseOrdersPresenter = new ViewAllPurchaseOrdersPresenter(service);
         }
         return viewAllPurchaseOrdersPresenter;
+    }
+
+    private ViewPurchaseOrdersByCustomerPresenter getViewPurchaseOrdersByCustomerPresenter() {
+        if (viewPurchaseOrdersByCustomerPresenter == null) {
+            viewPurchaseOrdersByCustomerPresenter = new ViewPurchaseOrdersByCustomerPresenter(service, scanner);
+        }
+        return viewPurchaseOrdersByCustomerPresenter;
     }
 
     private UpdatePurchaseOrderPresenter getUpdatePurchaseOrderPresenter() {
