@@ -24,6 +24,7 @@ public class LineItemDaoImpl implements LineItemDao {
     @Override
     public void addLineItem(LineItem lineItem) {
         try (Session session = driver.session()) {
+            // create the node
             session.executeWrite(tx -> {
                 Query query = new Query(
             "CREATE (i:LineItem {orderId: $orderId, lineNumber: $lineNumber, productId: $productId, quantity: $quantity}) RETURN i.orderId, i.lineNumber",
@@ -37,6 +38,19 @@ public class LineItemDaoImpl implements LineItemDao {
                 return result.single().get(0).asString();
             });
             System.out.println("Created LineItem: Order " + lineItem.getOrderId() + ", line " + lineItem.getLineNumber());
+            // connect it to the appropriate PurchaseOrder
+            session.executeWrite(tx -> {
+                Query query = new Query(
+                "MATCH (i:LineItem {orderId: $orderId, lineNumber: $lineNumber}), (p:PurchaseOrder {id: $id}) CREATE (p)-[:HAS]->(i);",
+                    parameters("orderId", lineItem.getOrderId(), 
+                                                "lineNumber", lineItem.getLineNumber(),
+                                                "id", lineItem.getOrderId()
+                    )
+                );
+                Result result = tx.run(query);
+                return result.single().get(0).asString();
+            });
+            System.out.println("Created relationship between LineItem " + lineItem.getOrderId() + ", line number " + lineItem.getLineNumber() + "and PurchaseOrder " + lineItem.getOrderId());
         } catch (Exception e) {
             System.out.println("FAILED executeWrite for adding LineItem: Order " + lineItem.getOrderId() + ", line " + lineItem.getLineNumber());
         }
