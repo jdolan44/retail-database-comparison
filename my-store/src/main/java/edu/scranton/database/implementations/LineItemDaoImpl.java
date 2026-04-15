@@ -27,7 +27,7 @@ public class LineItemDaoImpl implements LineItemDao {
         String queryString = """
                 MATCH (p:Product {id: $productId}), (o:PurchaseOrder {id: $orderId})
                 MERGE (o)-[l:CONTAINS {lineNumber: $lineNumber, quantity: $quantity}]->(p)
-                RETURN l.lineNumber
+                RETURN l;
                 """;
         try (Session session = driver.session()) {
             session.executeWrite(tx -> {
@@ -38,7 +38,7 @@ public class LineItemDaoImpl implements LineItemDao {
                                 "productId", lineItem.getProductId(),
                                 "quantity", lineItem.getQuantity()));
                 Result result = tx.run(query);
-                return result.single().get(0).asString();
+                return result.toString(); // doesn't matter what this return value is?
             });
             System.out.println("Created LineItem: Order " + lineItem.getOrderId() + ", line "
                     + lineItem.getLineNumber());
@@ -46,6 +46,7 @@ public class LineItemDaoImpl implements LineItemDao {
         } catch (Exception e) {
             System.out.println("FAILED executeWrite for adding LineItem: Order " + lineItem.getOrderId() + ", line "
                     + lineItem.getLineNumber());
+            e.printStackTrace();
             return false;
         }
     }
