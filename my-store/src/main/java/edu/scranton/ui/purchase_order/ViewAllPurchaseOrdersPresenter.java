@@ -4,6 +4,7 @@ import java.util.List;
 
 import edu.scranton.entity.PurchaseOrder;
 import edu.scranton.service.Service;
+import edu.scranton.ui.PromptDialogs;
 import edu.scranton.ui.purchase_order.views.ViewAllPurchaseOrdersView;
 
 public class ViewAllPurchaseOrdersPresenter {
@@ -16,7 +17,13 @@ public class ViewAllPurchaseOrdersPresenter {
     }
 
     public void begin() {
+        PromptDialogs.section("All purchase orders");
         List<PurchaseOrder> orders = service.getAllPurchaseOrders();
-        viewAllPurchaseOrdersView.displayPurchaseOrders(orders);
+        if (orders == null || orders.isEmpty()) {
+            System.out.println("(No purchase orders.)");
+            return;
+        }
+        PromptDialogs.subheading("Rows");
+        viewAllPurchaseOrdersView.displayRows(orders);
     }
 }

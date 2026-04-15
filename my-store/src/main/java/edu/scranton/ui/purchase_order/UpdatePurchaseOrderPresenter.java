@@ -4,6 +4,7 @@ import java.util.Scanner;
 
 import edu.scranton.entity.PurchaseOrder;
 import edu.scranton.service.Service;
+import edu.scranton.ui.PromptDialogs;
 import edu.scranton.ui.purchase_order.views.UpdatePurchaseOrderView;
 
 public class UpdatePurchaseOrderPresenter {
@@ -17,6 +18,14 @@ public class UpdatePurchaseOrderPresenter {
 
     public void begin() {
         String id = updatePurchaseOrderView.getPurchaseOrderId();
+        if (PromptDialogs.isCancel(id)) {
+            updatePurchaseOrderView.displayMessage("Cancelled.");
+            return;
+        }
+        if (id.isBlank()) {
+            updatePurchaseOrderView.displayMessage("Purchase order ID cannot be blank.");
+            return;
+        }
         PurchaseOrder existing = service.getPurchaseOrderById(id);
         if (existing == null) {
             updatePurchaseOrderView.displayMessage("Purchase order with ID " + id + " not found.");

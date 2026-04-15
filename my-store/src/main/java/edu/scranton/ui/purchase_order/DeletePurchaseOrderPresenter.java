@@ -3,6 +3,7 @@ package edu.scranton.ui.purchase_order;
 import java.util.Scanner;
 
 import edu.scranton.service.Service;
+import edu.scranton.ui.PromptDialogs;
 import edu.scranton.ui.purchase_order.views.DeletePurchaseOrderView;
 
 public class DeletePurchaseOrderPresenter {
@@ -16,6 +17,14 @@ public class DeletePurchaseOrderPresenter {
 
     public void begin() {
         String id = deletePurchaseOrderView.getPurchaseOrderId();
+        if (PromptDialogs.isCancel(id)) {
+            deletePurchaseOrderView.displayMessage("Cancelled.");
+            return;
+        }
+        if (id.isBlank()) {
+            deletePurchaseOrderView.displayMessage("Purchase order ID cannot be blank.");
+            return;
+        }
         if (service.getPurchaseOrderById(id) == null) {
             deletePurchaseOrderView.displayMessage("Purchase order with ID " + id + " not found.");
             return;

@@ -6,10 +6,7 @@ import edu.scranton.entity.PurchaseOrder;
 
 public class ViewAllPurchaseOrdersView {
 
-    public ViewAllPurchaseOrdersView() { }
-
-    public void displayPurchaseOrders(List<PurchaseOrder> purchaseOrders) {
-        System.out.println("All Purchase Orders:");
+    public void displayRows(List<PurchaseOrder> purchaseOrders) {
         for (PurchaseOrder order : purchaseOrders) {
             System.out.println(order);
         }

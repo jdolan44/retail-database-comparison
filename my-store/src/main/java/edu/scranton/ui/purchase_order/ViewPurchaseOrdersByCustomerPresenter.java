@@ -6,6 +6,7 @@ import java.util.Scanner;
 import edu.scranton.entity.Customer;
 import edu.scranton.entity.PurchaseOrder;
 import edu.scranton.service.Service;
+import edu.scranton.ui.PromptDialogs;
 import edu.scranton.ui.purchase_order.views.ViewPurchaseOrdersByCustomerView;
 
 public class ViewPurchaseOrdersByCustomerPresenter {
@@ -18,13 +19,27 @@ public class ViewPurchaseOrdersByCustomerPresenter {
     }
 
     public void begin() {
+        PromptDialogs.section("Purchase orders by customer");
         String customerId = view.getCustomerId();
+        if (PromptDialogs.isCancel(customerId)) {
+            view.displayMessage("Cancelled.");
+            return;
+        }
+        if (customerId.isBlank()) {
+            view.displayMessage("Customer ID cannot be blank.");
+            return;
+        }
         Customer customer = service.getCustomerById(customerId);
         if (customer == null) {
             view.displayMessage("Customer with ID " + customerId + " not found.");
             return;
         }
         List<PurchaseOrder> orders = service.getPurchaseOrdersByCustomerId(customerId);
-        view.displayPurchaseOrders(customerId, orders);
+        if (orders == null || orders.isEmpty()) {
+            view.displayMessage("(No purchase orders for this customer.)");
+            return;
+        }
+        PromptDialogs.subheading("Rows");
+        view.displayRows(orders);
     }
 }
