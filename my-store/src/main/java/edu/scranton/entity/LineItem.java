@@ -7,15 +7,21 @@ public class LineItem {
     private int quantity;
 
     public LineItem(String orderId, int lineNumber, String productId, int quantity) {
-        if (orderId == null || productId == null) {
-            throw new IllegalArgumentException("orderId and productId must not be null");
+        if (orderId == null || orderId.isBlank()) {
+            throw new IllegalArgumentException("orderId must not be null or blank");
+        }
+        if (productId == null || productId.isBlank()) {
+            throw new IllegalArgumentException("productId must not be null or blank");
+        }
+        if (lineNumber <= 0) {
+            throw new IllegalArgumentException("lineNumber must be positive");
         }
         if (quantity <= 0) {
             throw new IllegalArgumentException("quantity must be positive");
         }
-        this.orderId = orderId;
+        this.orderId = orderId.trim();
         this.lineNumber = lineNumber;
-        this.productId = productId;
+        this.productId = productId.trim();
         this.quantity = quantity;
     }
 

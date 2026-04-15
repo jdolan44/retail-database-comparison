@@ -10,16 +10,37 @@ public class Product {
 
     public Product(String name, String description, double price) {
         this.id = UUID.randomUUID().toString();
-        this.name = name;
-        this.description = description;
-        this.price = price;
+        this.name = requireNonBlank(name, "name");
+        this.description = normalizeDescription(description);
+        this.price = requireNonNegativePrice(price);
     }
 
     public Product(String id, String name, String description, double price) {
-        this.id = id;
-        this.name = name;
-        this.description = description;
-        this.price = price;
+        this.id = requireNonBlank(id, "id");
+        this.name = requireNonBlank(name, "name");
+        this.description = normalizeDescription(description);
+        this.price = requireNonNegativePrice(price);
+    }
+
+    private static String requireNonBlank(String value, String fieldName) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(fieldName + " must not be null or blank");
+        }
+        return value.trim();
+    }
+
+    private static String normalizeDescription(String description) {
+        if (description == null) {
+            return "";
+        }
+        return description.trim();
+    }
+
+    private static double requireNonNegativePrice(double price) {
+        if (Double.isNaN(price) || price < 0) {
+            throw new IllegalArgumentException("price must be a non-negative number");
+        }
+        return price;
     }
 
     public String getId() {
@@ -39,15 +60,15 @@ public class Product {
     }
 
     public void setName(String newName) {
-        this.name = newName;
+        this.name = requireNonBlank(newName, "name");
     }
 
     public void setDescription(String newDesc) {
-        this.description = newDesc;
+        this.description = normalizeDescription(newDesc);
     }
 
     public void setPrice(double newPrice) {
-        this.price = newPrice;
+        this.price = requireNonNegativePrice(newPrice);
     }
 
     @Override
