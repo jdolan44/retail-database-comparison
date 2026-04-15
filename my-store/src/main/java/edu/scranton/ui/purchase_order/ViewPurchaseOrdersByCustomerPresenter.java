@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Scanner;
 
 import edu.scranton.entity.Customer;
+import edu.scranton.entity.LineItem;
 import edu.scranton.entity.PurchaseOrder;
 import edu.scranton.service.Service;
 import edu.scranton.ui.PromptDialogs;
@@ -39,7 +40,10 @@ public class ViewPurchaseOrdersByCustomerPresenter {
             view.displayMessage("(No purchase orders for this customer.)");
             return;
         }
-        PromptDialogs.subheading("Rows");
-        view.displayRows(orders);
+        PromptDialogs.subheading("Orders and line items");
+        for (PurchaseOrder order : orders) {
+            List<LineItem> lineItems = service.getLineItemsForPurchaseOrder(order.getId());
+            view.displayOrderWithLineItems(order, lineItems);
+        }
     }
 }
