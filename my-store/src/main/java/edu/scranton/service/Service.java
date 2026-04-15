@@ -6,6 +6,7 @@ import edu.scranton.entity.Customer;
 import edu.scranton.entity.LineItem;
 import edu.scranton.entity.Product;
 import edu.scranton.entity.PurchaseOrder;
+import edu.scranton.service.interfaces.AnalyticsManager;
 import edu.scranton.service.interfaces.CustomerManager;
 import edu.scranton.service.interfaces.LineItemManager;
 import edu.scranton.service.interfaces.ProductManager;
@@ -16,13 +17,16 @@ public class Service {
     private final ProductManager productManager;
     private final PurchaseOrderManager purchaseOrderManager;
     private final LineItemManager lineItemManager;
+    private final AnalyticsManager analyticsManager;
 
     public Service(CustomerManager customerManager, ProductManager productManager,
-            PurchaseOrderManager purchaseOrderManager, LineItemManager lineItemManager) {
+            PurchaseOrderManager purchaseOrderManager, LineItemManager lineItemManager,
+            AnalyticsManager analyticsManager) {
         this.customerManager = customerManager;
         this.productManager = productManager;
         this.purchaseOrderManager = purchaseOrderManager;
         this.lineItemManager = lineItemManager;
+        this.analyticsManager = analyticsManager;
     }
 
     // Customer methods
@@ -111,5 +115,10 @@ public class Service {
 
     public boolean deleteLineItem(String purchaseOrderId, int lineNumber) {
         return lineItemManager.deleteLineItem(purchaseOrderId, lineNumber);
+    }
+
+    // Analytics methods
+    public List<Customer> getCustomersWithMinDistinctPurchaseOrdersForProduct(String productId, int minOrders) {
+        return analyticsManager.getCustomersWithMinDistinctPurchaseOrdersForProduct(productId, minOrders);
     }
 }

@@ -10,11 +10,13 @@ import org.neo4j.driver.exceptions.Neo4jException;
 import org.neo4j.driver.exceptions.ServiceUnavailableException;
 
 import edu.scranton.database.Repository;
+import edu.scranton.database.implementations.AnalyticsDaoImpl;
 import edu.scranton.database.implementations.CustomerDaoImpl;
 import edu.scranton.database.implementations.LineItemDaoImpl;
 import edu.scranton.database.implementations.ProductDaoImpl;
 import edu.scranton.database.implementations.PurchaseOrderDaoImpl;
 import edu.scranton.service.Service;
+import edu.scranton.service.implementations.AnalyticsManagerImpl;
 import edu.scranton.service.implementations.CustomerManagerImpl;
 import edu.scranton.service.implementations.LineItemManagerImpl;
 import edu.scranton.service.implementations.ProductManagerImpl;
@@ -44,13 +46,15 @@ public class MyStore {
                     new CustomerDaoImpl(db),
                     new ProductDaoImpl(db),
                     new PurchaseOrderDaoImpl(db),
-                    new LineItemDaoImpl(db));
+                    new LineItemDaoImpl(db),
+                    new AnalyticsDaoImpl(db));
 
             Service service = new Service(
                     new CustomerManagerImpl(repo),
                     new ProductManagerImpl(repo),
                     new PurchaseOrderManagerImpl(repo),
-                    new LineItemManagerImpl(repo));
+                    new LineItemManagerImpl(repo),
+                    new AnalyticsManagerImpl(repo));
 
             new MainPresenter(service, scanner).begin();
 

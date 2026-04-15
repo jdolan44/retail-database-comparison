@@ -2,6 +2,7 @@ package edu.scranton.database;
 
 import java.util.List;
 
+import edu.scranton.database.interfaces.AnalyticsDao;
 import edu.scranton.database.interfaces.CustomerDao;
 import edu.scranton.database.interfaces.LineItemDao;
 import edu.scranton.database.interfaces.ProductDao;
@@ -16,13 +17,15 @@ public class Repository {
     private final ProductDao productDao;
     private final PurchaseOrderDao purchaseOrderDao;
     private final LineItemDao lineItemDao;
+    private final AnalyticsDao analyticsDao;
 
     public Repository(CustomerDao customerDao, ProductDao productDao, PurchaseOrderDao purchaseOrderDao,
-            LineItemDao lineItemDao) {
+            LineItemDao lineItemDao, AnalyticsDao analyticsDao) {
         this.customerDao = customerDao;
         this.productDao = productDao;
         this.purchaseOrderDao = purchaseOrderDao;
         this.lineItemDao = lineItemDao;
+        this.analyticsDao = analyticsDao;
     }
 
     // Customer methods
@@ -111,5 +114,10 @@ public class Repository {
 
     public boolean deleteLineItem(String purchaseOrderId, int lineNumber) {
         return lineItemDao.deleteLineItem(purchaseOrderId, lineNumber);
+    }
+
+    // Analytics methods
+    public List<Customer> getCustomersWithMinDistinctPurchaseOrdersForProduct(String productId, int minOrders) {
+        return analyticsDao.getCustomersWithMinDistinctPurchaseOrdersForProduct(productId, minOrders);
     }
 }
