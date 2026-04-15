@@ -97,11 +97,11 @@ public class Repository {
         lineItemDao.addLineItem(lineItem);
     }
 
-    public LineItem getLineItem(int purchaseOrderId, int lineNumber) {
+    public LineItem getLineItem(String purchaseOrderId, int lineNumber) {
         return lineItemDao.getLineItem(purchaseOrderId, lineNumber);
     }
 
-    public List<LineItem> getLineItemsForPurchaseOrder(int purchaseOrderId) {
+    public List<LineItem> getLineItemsForPurchaseOrder(String purchaseOrderId) {
         return lineItemDao.getLineItemsForPurchaseOrder(purchaseOrderId);
     }
 
@@ -109,7 +109,7 @@ public class Repository {
         lineItemDao.updateLineItem(lineItem);
     }
 
-    public void deleteLineItem(int purchaseOrderId, int lineNumber) {
+    public void deleteLineItem(String purchaseOrderId, int lineNumber) {
         lineItemDao.deleteLineItem(purchaseOrderId, lineNumber);
     }
 }

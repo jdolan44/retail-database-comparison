@@ -89,11 +89,11 @@ public class Service {
         lineItemManager.addLineItem(lineItem);
     }
 
-    public LineItem getLineItem(int purchaseOrderId, int lineNumber) {
+    public LineItem getLineItem(String purchaseOrderId, int lineNumber) {
         return lineItemManager.getLineItem(purchaseOrderId, lineNumber);
     }
 
-    public List<LineItem> getLineItemsForPurchaseOrder(int purchaseOrderId) {
+    public List<LineItem> getLineItemsForPurchaseOrder(String purchaseOrderId) {
         return lineItemManager.getLineItemsForPurchaseOrder(purchaseOrderId);
     }
 
@@ -101,7 +101,7 @@ public class Service {
         lineItemManager.updateLineItem(lineItem);
     }
 
-    public void deleteLineItem(int purchaseOrderId, int lineNumber) {
+    public void deleteLineItem(String purchaseOrderId, int lineNumber) {
         lineItemManager.deleteLineItem(purchaseOrderId, lineNumber);
     }
 }

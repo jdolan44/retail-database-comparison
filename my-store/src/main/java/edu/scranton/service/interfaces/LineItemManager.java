@@ -8,11 +8,11 @@ public interface LineItemManager {
 
     public void addLineItem(LineItem lineItem);
 
-    public LineItem getLineItem(int purchaseOrderId, int lineNumber);
+    public LineItem getLineItem(String purchaseOrderId, int lineNumber);
 
-    public List<LineItem> getLineItemsForPurchaseOrder(int purchaseOrderId);
+    public List<LineItem> getLineItemsForPurchaseOrder(String purchaseOrderId);
 
     public void updateLineItem(LineItem lineItem);
 
-    public void deleteLineItem(int purchaseOrderId, int lineNumber);
+    public void deleteLineItem(String purchaseOrderId, int lineNumber);
 }

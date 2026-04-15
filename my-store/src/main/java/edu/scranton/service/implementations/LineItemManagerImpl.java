@@ -2,14 +2,12 @@ package edu.scranton.service.implementations;
 
 import java.util.List;
 
+import edu.scranton.database.Repository;
+import edu.scranton.entity.LineItem;
 import edu.scranton.service.interfaces.LineItemManager;
 
-import edu.scranton.entity.LineItem;
-
-import edu.scranton.database.Repository;
-
 public class LineItemManagerImpl implements LineItemManager {
-    private Repository repository;
+    private final Repository repository;
 
     public LineItemManagerImpl(Repository repository) {
         this.repository = repository;
@@ -21,12 +19,12 @@ public class LineItemManagerImpl implements LineItemManager {
     }
 
     @Override
-    public LineItem getLineItem(int purchaseOrderId, int lineNumber) {
+    public LineItem getLineItem(String purchaseOrderId, int lineNumber) {
         return repository.getLineItem(purchaseOrderId, lineNumber);
     }
 
     @Override
-    public List<LineItem> getLineItemsForPurchaseOrder(int purchaseOrderId) {
+    public List<LineItem> getLineItemsForPurchaseOrder(String purchaseOrderId) {
         return repository.getLineItemsForPurchaseOrder(purchaseOrderId);
     }
 
@@ -36,7 +34,7 @@ public class LineItemManagerImpl implements LineItemManager {
     }
 
     @Override
-    public void deleteLineItem(int purchaseOrderId, int lineNumber) {
+    public void deleteLineItem(String purchaseOrderId, int lineNumber) {
         repository.deleteLineItem(purchaseOrderId, lineNumber);
     }
 }

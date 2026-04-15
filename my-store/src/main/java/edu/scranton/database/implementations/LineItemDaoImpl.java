@@ -22,13 +22,13 @@ public class LineItemDaoImpl implements LineItemDao {
     }
 
     @Override
-    public LineItem getLineItem(int purchaseOrderId, int lineNumber) {
+    public LineItem getLineItem(String purchaseOrderId, int lineNumber) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'getLineItem'");
     }
 
     @Override
-    public List<LineItem> getLineItemsForPurchaseOrder(int purchaseOrderId) {
+    public List<LineItem> getLineItemsForPurchaseOrder(String purchaseOrderId) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'getLineItemsForPurchaseOrder'");
     }
@@ -40,7 +40,7 @@ public class LineItemDaoImpl implements LineItemDao {
     }
 
     @Override
-    public void deleteLineItem(int purchaseOrderId, int lineNumber) {
+    public void deleteLineItem(String purchaseOrderId, int lineNumber) {
         // TODO Auto-generated method stub
         throw new UnsupportedOperationException("Unimplemented method 'deleteLineItem'");
     }
