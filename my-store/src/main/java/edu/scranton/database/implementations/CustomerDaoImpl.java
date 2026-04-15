@@ -8,6 +8,7 @@ import org.neo4j.driver.Query;
 import org.neo4j.driver.Record;
 import org.neo4j.driver.Result;
 import org.neo4j.driver.Session;
+import org.neo4j.driver.types.Node;
 
 import static org.neo4j.driver.Values.parameters;
 
@@ -50,11 +51,12 @@ public class CustomerDaoImpl implements CustomerDao {
                         parameters("id", id));
                 if (result.hasNext()) {
                     Record record = result.next();
-                    String objID = record.get("id").asString();
-                    String objName = record.get("name").asString();
-                    String objAddress = record.get("address").asString();
+                    Node node = record.get("c").asNode();
+                    String objID = node.get("id").asString();
+                    String objName = node.get("name").asString();
+                    String objAddress = node.get("address").asString();
                     Customer customer = new Customer(objID, objName, objAddress);
-                    System.out.println("Customer with ID " + record.get("id").asString());
+                    System.out.println("Customer with ID " + objID);
                     return customer;
                 } else {
                     System.out.println("Customer not found.");
@@ -75,12 +77,13 @@ public class CustomerDaoImpl implements CustomerDao {
                 List<Customer> allCustomers = new ArrayList<>();
                 while (result.hasNext()) {
                     Record record = result.next();
-                    String objId = record.get("id").asString();
-                    String objName = record.get("name").asString();
-                    String objAddress = record.get("address").asString();
+                    Node node = record.get("c").asNode();
+                    String objId = node.get("id").asString();
+                    String objName = node.get("name").asString();
+                    String objAddress = node.get("address").asString();
                     Customer customer = new Customer(objId, objName, objAddress);
                     allCustomers.add(customer);
-                    System.out.println("Customer with ID " + record.get("name").asString());
+                    System.out.println("Customer: " + objName + " (" + objId + ")");
                 }
                 System.out.println("End of list.");
                 return allCustomers;
