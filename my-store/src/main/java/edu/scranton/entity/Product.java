@@ -9,10 +9,7 @@ public class Product {
     private double price;
 
     public Product(String name, String description, double price) {
-        this.id = UUID.randomUUID().toString();
-        this.name = requireNonBlank(name, "name");
-        this.description = normalizeDescription(description);
-        this.price = requireNonNegativePrice(price);
+        this(UUID.randomUUID().toString(), name, description, price);
     }
 
     public Product(String id, String name, String description, double price) {
@@ -73,6 +70,6 @@ public class Product {
 
     @Override
     public String toString() {
-        return "Product{id='" + id + "', name='" + name + "', price=" + price + "}";
+        return "Product{id='" + id + "', name='" + name + "', description='" + description + "' price=" + price + "}";
     }
 }
