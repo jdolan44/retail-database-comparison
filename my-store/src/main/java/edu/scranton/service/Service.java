@@ -1,6 +1,7 @@
 package edu.scranton.service;
 
 import java.util.List;
+import java.util.Optional;
 
 import edu.scranton.entity.Customer;
 import edu.scranton.entity.LineItem;
@@ -100,6 +101,10 @@ public class Service {
     }
 
     // LineItem methods
+    public Optional<LineItem> addLineItemToOrder(String purchaseOrderId, String productId, int quantity) {
+        return lineItemManager.addLineItemToOrder(purchaseOrderId, productId, quantity);
+    }
+
     public boolean addLineItem(LineItem lineItem) {
         return lineItemManager.addLineItem(lineItem);
     }
