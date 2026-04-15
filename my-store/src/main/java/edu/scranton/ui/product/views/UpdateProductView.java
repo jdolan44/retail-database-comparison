@@ -2,6 +2,8 @@ package edu.scranton.ui.product.views;
 
 import java.util.Scanner;
 
+import edu.scranton.ui.PromptDialogs;
+
 public class UpdateProductView {
     private final Scanner scanner;
 
@@ -10,7 +12,7 @@ public class UpdateProductView {
     }
 
     public String getProductId() {
-        System.out.print("Enter the ID of the product to update: ");
+        System.out.print("Enter the ID of the product to update" + PromptDialogs.CANCEL_ID_HINT);
         return scanner.nextLine();
     }
 

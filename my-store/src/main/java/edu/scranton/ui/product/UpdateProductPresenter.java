@@ -4,6 +4,7 @@ import java.util.Scanner;
 
 import edu.scranton.entity.Product;
 import edu.scranton.service.Service;
+import edu.scranton.ui.PromptDialogs;
 import edu.scranton.ui.product.views.UpdateProductView;
 
 public class UpdateProductPresenter {
@@ -17,6 +18,14 @@ public class UpdateProductPresenter {
 
     public void begin() {
         String productId = updateProductView.getProductId();
+        if (PromptDialogs.isCancel(productId)) {
+            updateProductView.displayMessage("Cancelled.");
+            return;
+        }
+        if (productId.isBlank()) {
+            updateProductView.displayMessage("Product ID cannot be blank.");
+            return;
+        }
         if (service.getProductById(productId) == null) {
             updateProductView.displayMessage("Product with ID " + productId + " not found.");
             return;

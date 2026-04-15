@@ -6,10 +6,7 @@ import edu.scranton.entity.Product;
 
 public class ViewAllProductsView {
 
-    public ViewAllProductsView() { }
-
-    public void displayProducts(List<Product> products) {
-        System.out.println("All Products:");
+    public void displayRows(List<Product> products) {
         for (Product product : products) {
             System.out.println(product);
         }

@@ -4,6 +4,7 @@ import java.util.List;
 
 import edu.scranton.entity.Product;
 import edu.scranton.service.Service;
+import edu.scranton.ui.PromptDialogs;
 import edu.scranton.ui.product.views.ViewAllProductsView;
 
 public class ViewAllProductsPresenter {
@@ -16,7 +17,13 @@ public class ViewAllProductsPresenter {
     }
 
     public void begin() {
+        PromptDialogs.section("All products");
         List<Product> products = service.getAllProducts();
-        viewAllProductsView.displayProducts(products);
+        if (products == null || products.isEmpty()) {
+            System.out.println("(No products.)");
+            return;
+        }
+        PromptDialogs.subheading("Rows");
+        viewAllProductsView.displayRows(products);
     }
 }
