@@ -6,6 +6,7 @@ import edu.scranton.database.Repository;
 import edu.scranton.entity.Customer;
 import edu.scranton.entity.Product;
 import edu.scranton.service.interfaces.AnalyticsManager;
+import edu.scranton.transfer.CustomerSpending;
 
 public class AnalyticsManagerImpl implements AnalyticsManager {
 
@@ -26,7 +27,7 @@ public class AnalyticsManagerImpl implements AnalyticsManager {
     }
 
     @Override
-    public List<Customer> getTopSpendingCustomers(int topN) {
+    public List<CustomerSpending> getTopSpendingCustomers(int topN) {
         return repository.getTopSpendingCustomers(topN);
     }
 }

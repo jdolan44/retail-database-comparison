@@ -11,6 +11,7 @@ import edu.scranton.entity.Customer;
 import edu.scranton.entity.LineItem;
 import edu.scranton.entity.Product;
 import edu.scranton.entity.PurchaseOrder;
+import edu.scranton.transfer.CustomerSpending;
 
 public class Repository {
     private final CustomerDao customerDao;
@@ -125,7 +126,7 @@ public class Repository {
         return analyticsDao.getTopPurchasedProducts(topN);
     }
 
-    public List<Customer> getTopSpendingCustomers(int topN) {
+    public List<CustomerSpending> getTopSpendingCustomers(int topN) {
         return analyticsDao.getTopSpendingCustomers(topN);
     }
 }

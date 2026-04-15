@@ -11,6 +11,7 @@ import edu.scranton.service.interfaces.CustomerManager;
 import edu.scranton.service.interfaces.LineItemManager;
 import edu.scranton.service.interfaces.ProductManager;
 import edu.scranton.service.interfaces.PurchaseOrderManager;
+import edu.scranton.transfer.CustomerSpending;
 
 public class Service {
     private final CustomerManager customerManager;
@@ -126,7 +127,7 @@ public class Service {
         return analyticsManager.getTopPurchasedProducts(topN);
     }
 
-    public List<Customer> getTopSpendingCustomers(int topN) {
+    public List<CustomerSpending> getTopSpendingCustomers(int topN) {
         return analyticsManager.getTopSpendingCustomers(topN);
     }
 }
