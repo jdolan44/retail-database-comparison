@@ -4,7 +4,6 @@ import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Scanner;
 
-import edu.scranton.entity.Customer;
 import edu.scranton.transfer.CustomerSpending;
 
 public class TopSpendingCustomersView {

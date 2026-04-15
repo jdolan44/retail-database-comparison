@@ -4,7 +4,7 @@ import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Scanner;
 
-import edu.scranton.entity.Product;
+import edu.scranton.transfer.ProductPurchaseCount;
 
 public class TopPurchasedProductsView {
     private final Scanner scanner;
@@ -31,14 +31,14 @@ public class TopPurchasedProductsView {
         }
     }
 
-    public void displayProducts(List<Product> products) {
+    public void displayProducts(List<ProductPurchaseCount> products) {
         if (products.isEmpty()) {
             System.out.println("No products to show.");
             return;
         }
         System.out.println("Top purchased products:");
-        for (Product product : products) {
-            System.out.println(product);
+        for (ProductPurchaseCount product : products) {
+            System.out.println(product.product() + " " + product.purchaseCount());
         }
     }
 }

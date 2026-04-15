@@ -3,7 +3,6 @@ package edu.scranton.ui.analytics;
 import java.util.List;
 import java.util.Scanner;
 
-import edu.scranton.entity.Customer;
 import edu.scranton.service.Service;
 import edu.scranton.transfer.CustomerSpending;
 import edu.scranton.ui.analytics.views.TopSpendingCustomersView;

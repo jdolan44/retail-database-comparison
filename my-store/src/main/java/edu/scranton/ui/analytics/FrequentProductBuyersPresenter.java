@@ -3,8 +3,8 @@ package edu.scranton.ui.analytics;
 import java.util.List;
 import java.util.Scanner;
 
-import edu.scranton.entity.Customer;
 import edu.scranton.service.Service;
+import edu.scranton.transfer.CustomerProductOrderCount;
 import edu.scranton.ui.analytics.views.FrequentProductBuyersView;
 
 public class FrequentProductBuyersPresenter {
@@ -23,8 +23,11 @@ public class FrequentProductBuyersPresenter {
             return;
         }
         int minOrders = view.readMinDistinctOrders();
-        List<Customer> customers = service.getCustomersWithMinDistinctPurchaseOrdersForProduct(productId,
+        List<CustomerProductOrderCount> customers = service.getCustomersWithMinDistinctPurchaseOrdersForProduct(
+                productId,
                 minOrders);
-        view.displayCustomers(customers);
+        for (CustomerProductOrderCount cp : customers) {
+            System.out.println(cp.customer() + " " + cp.productOrderCount());
+        }
     }
 }
