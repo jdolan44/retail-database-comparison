@@ -8,9 +8,8 @@ import org.neo4j.driver.Query;
 import org.neo4j.driver.Record;
 import org.neo4j.driver.Result;
 import org.neo4j.driver.Session;
-import org.neo4j.driver.types.Node;
-
 import static org.neo4j.driver.Values.parameters;
+import org.neo4j.driver.types.Node;
 
 import edu.scranton.database.interfaces.CustomerDao;
 import edu.scranton.entity.Customer;
@@ -98,7 +97,7 @@ public class CustomerDaoImpl implements CustomerDao {
     public boolean updateCustomer(Customer customer) {
         try (Session session = driver.session()) {
             session.executeWrite(
-                    tx -> tx.run("MATCH (c:Customer {id: $id}) SET c = {name = $newName, address = $newAddress}",
+                    tx -> tx.run("MATCH (c:Customer {id: $id}) SET c = {id: $id, name: $newName, address: $newAddress}",
                             parameters("id", customer.getId(),
                                     "newName", customer.getName(),
                                     "newAddress", customer.getAddress()))
