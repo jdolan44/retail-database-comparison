@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Scanner;
 
 import edu.scranton.entity.LineItem;
-import edu.scranton.entity.PurchaseOrder;
 import edu.scranton.service.Service;
 import edu.scranton.ui.line_item.views.AddLineItemView;
 
@@ -19,16 +18,7 @@ public class AddLineItemPresenter {
 
     public void begin() {
         String orderId = addLineItemView.getPurchaseOrderId();
-        PurchaseOrder purchaseOrder = service.getPurchaseOrderById(orderId);
-        if (purchaseOrder == null) {
-            addLineItemView.displayMessage("Purchase order with ID " + orderId + " not found.");
-            return;
-        }
         String productId = addLineItemView.getProductId();
-        if (service.getProductById(productId) == null) {
-            addLineItemView.displayMessage("Product with ID " + productId + " not found.");
-            return;
-        }
         int quantity = addLineItemView.getQuantity();
         int nextAvailableLineNumber = nextLineNumber(orderId);
         try {
