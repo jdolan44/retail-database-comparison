@@ -4,6 +4,7 @@ import java.util.Scanner;
 
 import edu.scranton.entity.Customer;
 import edu.scranton.service.Service;
+import edu.scranton.ui.PromptDialogs;
 import edu.scranton.ui.customer.views.UpdateCustomerView;
 
 public class UpdateCustomerPresenter {
@@ -17,6 +18,14 @@ public class UpdateCustomerPresenter {
 
     public void begin() {
         String customerId = updateCustomerView.getCustomerId();
+        if (PromptDialogs.isCancel(customerId)) {
+            updateCustomerView.displayMessage("Cancelled.");
+            return;
+        }
+        if (customerId.isBlank()) {
+            updateCustomerView.displayMessage("Customer ID cannot be blank.");
+            return;
+        }
         Customer existing = service.getCustomerById(customerId);
         if (existing == null) {
             updateCustomerView.displayMessage("Customer with ID " + customerId + " not found.");

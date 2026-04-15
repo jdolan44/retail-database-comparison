@@ -6,10 +6,7 @@ import edu.scranton.entity.Customer;
 
 public class ViewAllCustomersView {
 
-    public ViewAllCustomersView() { }
-
-    public void displayCustomers(List<Customer> customers) {
-        System.out.println("All Customers:");
+    public void displayRows(List<Customer> customers) {
         for (Customer customer : customers) {
             System.out.println(customer);
         }

@@ -3,6 +3,7 @@ package edu.scranton.ui.customer.views;
 import java.util.Scanner;
 
 import edu.scranton.entity.Customer;
+import edu.scranton.ui.PromptDialogs;
 
 public class ViewCustomerView {
     private final Scanner scanner;
@@ -12,7 +13,7 @@ public class ViewCustomerView {
     }
 
     public String getCustomerId() {
-        System.out.print("Enter the ID of the customer you want to view: ");
+        System.out.print("Enter the ID of the customer you want to view" + PromptDialogs.CANCEL_ID_HINT);
         return scanner.nextLine();
     }
 

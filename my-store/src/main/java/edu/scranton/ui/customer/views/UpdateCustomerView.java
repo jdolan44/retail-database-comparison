@@ -2,6 +2,8 @@ package edu.scranton.ui.customer.views;
 
 import java.util.Scanner;
 
+import edu.scranton.ui.PromptDialogs;
+
 public class UpdateCustomerView {
     private final Scanner scanner;
 
@@ -10,7 +12,7 @@ public class UpdateCustomerView {
     }
 
     public String getCustomerId() {
-        System.out.print("Enter the ID of the customer to update: ");
+        System.out.print("Enter the ID of the customer to update" + PromptDialogs.CANCEL_ID_HINT);
         return scanner.nextLine();
     }
 
