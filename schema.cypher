@@ -22,7 +22,8 @@ LOAD CSV WITH HEADERS FROM "https://docs.google.com/spreadsheets/d/e/2PACX-1vSjK
 MATCH (c:Customer {id: row.customerId})
 MERGE
   (c)-[:PLACES]->
-  (p:PurchaseOrder {id: toString(linenumber() - 1), orderDate: row.orderDate})
+  (p:PurchaseOrder
+    {id: toString(linenumber() - 1), orderDate: localdatetime(row.orderDate)})
 RETURN p;
 
 //load line items
