@@ -5,6 +5,7 @@ import java.util.Scanner;
 
 import edu.scranton.entity.Customer;
 import edu.scranton.service.Service;
+import edu.scranton.transfer.CustomerSpending;
 import edu.scranton.ui.analytics.views.TopSpendingCustomersView;
 
 public class TopSpendingCustomersPresenter {
@@ -18,7 +19,7 @@ public class TopSpendingCustomersPresenter {
 
     public void begin() {
         int topN = view.readTopN();
-        List<Customer> customers = service.getTopSpendingCustomers(topN);
+        List<CustomerSpending> customers = service.getTopSpendingCustomers(topN);
         view.displayCustomers(customers);
     }
 }

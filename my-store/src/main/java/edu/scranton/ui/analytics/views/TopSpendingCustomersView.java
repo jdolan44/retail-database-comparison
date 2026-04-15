@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Scanner;
 
 import edu.scranton.entity.Customer;
+import edu.scranton.transfer.CustomerSpending;
 
 public class TopSpendingCustomersView {
     private final Scanner scanner;
@@ -31,14 +32,14 @@ public class TopSpendingCustomersView {
         }
     }
 
-    public void displayCustomers(List<Customer> customers) {
+    public void displayCustomers(List<CustomerSpending> customers) {
         if (customers.isEmpty()) {
             System.out.println("No customers to show.");
             return;
         }
         System.out.println("Top spending customers:");
-        for (Customer customer : customers) {
-            System.out.println(customer);
+        for (CustomerSpending cs : customers) {
+            System.out.println(cs.customer() + " " + cs.spending());
         }
     }
 }
