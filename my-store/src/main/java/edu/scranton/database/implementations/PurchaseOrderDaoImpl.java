@@ -23,6 +23,7 @@ public class PurchaseOrderDaoImpl implements PurchaseOrderDao {
         this.driver = driver;
     }
 
+    // TODO customer id doesn't need to be stored with the order. see below query.
     @Override
     public boolean addPurchaseOrder(PurchaseOrder purchaseOrder) {
         try (Session session = driver.session()) {
