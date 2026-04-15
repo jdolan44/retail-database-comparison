@@ -16,6 +16,10 @@ public class DeleteCustomerPresenter {
 
     public void begin() {
         String customerId = deleteCustomerView.getCustomerId();
+        if (service.getCustomerById(customerId) == null) {
+            deleteCustomerView.displayMessage("Customer with ID " + customerId + " not found.");
+            return;
+        }
         service.deleteCustomer(customerId);
         deleteCustomerView.displayMessage("Customer deleted successfully!");
     }

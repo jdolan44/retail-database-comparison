@@ -17,12 +17,19 @@ public class UpdateProductPresenter {
 
     public void begin() {
         String productId = updateProductView.getProductId();
+        if (service.getProductById(productId) == null) {
+            updateProductView.displayMessage("Product with ID " + productId + " not found.");
+            return;
+        }
         String newName = updateProductView.getNewName();
         String newDescription = updateProductView.getNewDescription();
         double newPrice = updateProductView.getNewPrice();
-
-        Product newProductData = new Product(productId, newName, newDescription, newPrice);
-        service.updateProduct(newProductData);
-        updateProductView.displayMessage("Product updated successfully.");
+        try {
+            Product newProductData = new Product(productId, newName, newDescription, newPrice);
+            service.updateProduct(newProductData);
+            updateProductView.displayMessage("Product updated successfully.");
+        } catch (IllegalArgumentException e) {
+            updateProductView.displayMessage(e.getMessage());
+        }
     }
 }

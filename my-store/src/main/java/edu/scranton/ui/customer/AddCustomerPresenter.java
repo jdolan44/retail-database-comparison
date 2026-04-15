@@ -18,8 +18,12 @@ public class AddCustomerPresenter {
     public void begin() {
         String name = addCustomerView.getName();
         String address = addCustomerView.getAddress();
-        Customer customer = new Customer(name, address);
-        service.addCustomer(customer);
-        addCustomerView.displayMessage("Customer added successfully!");
+        try {
+            Customer customer = new Customer(name, address);
+            service.addCustomer(customer);
+            addCustomerView.displayMessage("Customer added successfully!");
+        } catch (IllegalArgumentException e) {
+            addCustomerView.displayMessage(e.getMessage());
+        }
     }
 }

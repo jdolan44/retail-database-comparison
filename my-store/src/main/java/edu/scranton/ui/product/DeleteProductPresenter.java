@@ -16,6 +16,10 @@ public class DeleteProductPresenter {
 
     public void begin() {
         String productId = deleteProductView.getProductId();
+        if (service.getProductById(productId) == null) {
+            deleteProductView.displayMessage("Product with ID " + productId + " not found.");
+            return;
+        }
         service.deleteProduct(productId);
         deleteProductView.displayMessage("Product deleted successfully!");
     }

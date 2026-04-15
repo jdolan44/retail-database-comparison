@@ -16,6 +16,10 @@ public class DeletePurchaseOrderPresenter {
 
     public void begin() {
         String id = deletePurchaseOrderView.getPurchaseOrderId();
+        if (service.getPurchaseOrderById(id) == null) {
+            deletePurchaseOrderView.displayMessage("Purchase order with ID " + id + " not found.");
+            return;
+        }
         service.deletePurchaseOrder(id);
         deletePurchaseOrderView.displayMessage("Purchase order deleted successfully!");
     }

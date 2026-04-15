@@ -19,8 +19,12 @@ public class AddProductPresenter {
         String name = addProductView.getName();
         String description = addProductView.getDescription();
         double price = addProductView.getPrice();
-        Product product = new Product(name, description, price);
-        service.addProduct(product);
-        addProductView.displayMessage("Product added successfully!");
+        try {
+            Product product = new Product(name, description, price);
+            service.addProduct(product);
+            addProductView.displayMessage("Product added successfully!");
+        } catch (IllegalArgumentException e) {
+            addProductView.displayMessage(e.getMessage());
+        }
     }
 }
