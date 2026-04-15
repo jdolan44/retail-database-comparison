@@ -26,8 +26,11 @@ public class UpdateProductPresenter {
         double newPrice = updateProductView.getNewPrice();
         try {
             Product newProductData = new Product(productId, newName, newDescription, newPrice);
-            service.updateProduct(newProductData);
-            updateProductView.displayMessage("Product updated successfully.");
+            if (service.updateProduct(newProductData)) {
+                updateProductView.displayMessage("Product updated successfully.");
+            } else {
+                updateProductView.displayMessage("Product could not be updated.");
+            }
         } catch (IllegalArgumentException e) {
             updateProductView.displayMessage(e.getMessage());
         }

@@ -33,9 +33,12 @@ public class AddLineItemPresenter {
         int nextAvailableLineNumber = nextLineNumber(orderId);
         try {
             LineItem lineItem = new LineItem(orderId, nextAvailableLineNumber, productId, quantity);
-            service.addLineItem(lineItem);
-            addLineItemView.displayMessage(
-                    "Line item added successfully at line number " + nextAvailableLineNumber + ".");
+            if (service.addLineItem(lineItem)) {
+                addLineItemView.displayMessage(
+                        "Line item added successfully at line number " + nextAvailableLineNumber + ".");
+            } else {
+                addLineItemView.displayMessage("Line item could not be saved.");
+            }
         } catch (IllegalArgumentException illegalArgumentException) {
             addLineItemView.displayMessage(illegalArgumentException.getMessage());
         }

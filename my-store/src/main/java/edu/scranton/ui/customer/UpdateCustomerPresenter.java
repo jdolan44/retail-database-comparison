@@ -26,8 +26,11 @@ public class UpdateCustomerPresenter {
         String newAddress = updateCustomerView.getNewAddress();
         try {
             Customer newCustomerData = new Customer(customerId, newName, newAddress);
-            service.updateCustomer(newCustomerData);
-            updateCustomerView.displayMessage("Customer updated successfully.");
+            if (service.updateCustomer(newCustomerData)) {
+                updateCustomerView.displayMessage("Customer updated successfully.");
+            } else {
+                updateCustomerView.displayMessage("Customer could not be updated.");
+            }
         } catch (IllegalArgumentException e) {
             updateCustomerView.displayMessage(e.getMessage());
         }

@@ -25,9 +25,12 @@ public class AddPurchaseOrderPresenter {
         }
         try {
             PurchaseOrder purchaseOrder = new PurchaseOrder(customerId, addPurchaseOrderView.getOrderDate());
-            service.addPurchaseOrder(purchaseOrder);
-            addPurchaseOrderView.displayMessage(
-                    "Purchase order added successfully! New order ID: " + purchaseOrder.getId());
+            if (service.addPurchaseOrder(purchaseOrder)) {
+                addPurchaseOrderView.displayMessage(
+                        "Purchase order added successfully! New order ID: " + purchaseOrder.getId());
+            } else {
+                addPurchaseOrderView.displayMessage("Purchase order could not be saved.");
+            }
         } catch (IllegalArgumentException e) {
             addPurchaseOrderView.displayMessage(e.getMessage());
         }

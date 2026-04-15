@@ -20,7 +20,10 @@ public class DeletePurchaseOrderPresenter {
             deletePurchaseOrderView.displayMessage("Purchase order with ID " + id + " not found.");
             return;
         }
-        service.deletePurchaseOrder(id);
-        deletePurchaseOrderView.displayMessage("Purchase order deleted successfully!");
+        if (service.deletePurchaseOrder(id)) {
+            deletePurchaseOrderView.displayMessage("Purchase order deleted successfully!");
+        } else {
+            deletePurchaseOrderView.displayMessage("Purchase order could not be deleted.");
+        }
     }
 }

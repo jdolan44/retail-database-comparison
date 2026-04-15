@@ -24,7 +24,7 @@ public class PurchaseOrderDaoImpl implements PurchaseOrderDao {
     }
 
     @Override
-    public void addPurchaseOrder(PurchaseOrder purchaseOrder) {
+    public boolean addPurchaseOrder(PurchaseOrder purchaseOrder) {
         try (Session session = driver.session()) {
             // create the node
             session.executeWrite(tx -> {
@@ -51,8 +51,10 @@ public class PurchaseOrderDaoImpl implements PurchaseOrderDao {
                 return result.single().get(0).asString();
             });
             System.out.println("Created relationship between PurchaseOrder " + purchaseOrder.getId() + "and Customer " + purchaseOrder.getCustomerId());
+            return true;
         } catch (Exception e) {
             System.out.println("FAILED executeWrite for adding PurchaseOrder: " + purchaseOrder.getId());
+            return false;
         }
     }
 
@@ -131,7 +133,7 @@ public class PurchaseOrderDaoImpl implements PurchaseOrderDao {
     }
 
     @Override
-    public void updatePurchaseOrder(PurchaseOrder purchaseOrder) {
+    public boolean updatePurchaseOrder(PurchaseOrder purchaseOrder) {
         try (Session session = driver.session()) {
             session.executeWrite(tx -> tx.run(
                 "MATCH (p:PurchaseOrder {id: $id}) SET p = {orderDate = $newOrderDate}",
@@ -140,20 +142,24 @@ public class PurchaseOrderDaoImpl implements PurchaseOrderDao {
                 )
             ).consume());
             System.out.println("Updated PurchaseOrder: " + purchaseOrder.getId());
+            return true;
         } catch (Exception e) {
             System.out.println("FAILED executeWrite for update PurchaseOrder: " + purchaseOrder.getId());
+            return false;
         }
     }
 
     @Override
-    public void deletePurchaseOrder(String id) {
+    public boolean deletePurchaseOrder(String id) {
         try (Session session = driver.session()) {
             session.executeWrite(tx -> tx.run("MATCH (p:PurchaseOrder {id: $id}) DETACH DELETE p",
                 parameters("id", id)
             ).consume());
             System.out.println("Deleted PurchaseOrder: " + id);
+            return true;
         } catch (Exception e) {
             System.out.println("FAILED executeWrite for delete PurchaseOrder: " + id);
+            return false;
         }
     }
 }

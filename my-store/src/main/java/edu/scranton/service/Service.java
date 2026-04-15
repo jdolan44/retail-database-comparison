@@ -26,8 +26,8 @@ public class Service {
     }
 
     // Customer methods
-    public void addCustomer(Customer customer) {
-        customerManager.addCustomer(customer);
+    public boolean addCustomer(Customer customer) {
+        return customerManager.addCustomer(customer);
     }
 
     public Customer getCustomerById(String id) {
@@ -38,17 +38,17 @@ public class Service {
         return customerManager.getAllCustomers();
     }
 
-    public void updateCustomer(Customer customer) {
-        customerManager.updateCustomer(customer);
+    public boolean updateCustomer(Customer customer) {
+        return customerManager.updateCustomer(customer);
     }
 
-    public void deleteCustomer(String id) {
-        customerManager.deleteCustomer(id);
+    public boolean deleteCustomer(String id) {
+        return customerManager.deleteCustomer(id);
     }
 
     // Product methods
-    public void addProduct(Product product) {
-        productManager.addProduct(product);
+    public boolean addProduct(Product product) {
+        return productManager.addProduct(product);
     }
 
     public Product getProductById(String id) {
@@ -59,17 +59,17 @@ public class Service {
         return productManager.getAllProducts();
     }
 
-    public void updateProduct(Product product) {
-        productManager.updateProduct(product);
+    public boolean updateProduct(Product product) {
+        return productManager.updateProduct(product);
     }
 
-    public void deleteProduct(String id) {
-        productManager.deleteProduct(id);
+    public boolean deleteProduct(String id) {
+        return productManager.deleteProduct(id);
     }
 
     // PurchaseOrder methods
-    public void addPurchaseOrder(PurchaseOrder purchaseOrder) {
-        purchaseOrderManager.addPurchaseOrder(purchaseOrder);
+    public boolean addPurchaseOrder(PurchaseOrder purchaseOrder) {
+        return purchaseOrderManager.addPurchaseOrder(purchaseOrder);
     }
 
     public PurchaseOrder getPurchaseOrderById(String id) {
@@ -84,17 +84,17 @@ public class Service {
         return purchaseOrderManager.getPurchaseOrdersByCustomerId(customerId);
     }
 
-    public void updatePurchaseOrder(PurchaseOrder purchaseOrder) {
-        purchaseOrderManager.updatePurchaseOrder(purchaseOrder);
+    public boolean updatePurchaseOrder(PurchaseOrder purchaseOrder) {
+        return purchaseOrderManager.updatePurchaseOrder(purchaseOrder);
     }
 
-    public void deletePurchaseOrder(String id) {
-        purchaseOrderManager.deletePurchaseOrder(id);
+    public boolean deletePurchaseOrder(String id) {
+        return purchaseOrderManager.deletePurchaseOrder(id);
     }
 
     // LineItem methods
-    public void addLineItem(LineItem lineItem) {
-        lineItemManager.addLineItem(lineItem);
+    public boolean addLineItem(LineItem lineItem) {
+        return lineItemManager.addLineItem(lineItem);
     }
 
     public LineItem getLineItem(String purchaseOrderId, int lineNumber) {
@@ -105,11 +105,11 @@ public class Service {
         return lineItemManager.getLineItemsForPurchaseOrder(purchaseOrderId);
     }
 
-    public void updateLineItem(LineItem lineItem) {
-        lineItemManager.updateLineItem(lineItem);
+    public boolean updateLineItem(LineItem lineItem) {
+        return lineItemManager.updateLineItem(lineItem);
     }
 
-    public void deleteLineItem(String purchaseOrderId, int lineNumber) {
-        lineItemManager.deleteLineItem(purchaseOrderId, lineNumber);
+    public boolean deleteLineItem(String purchaseOrderId, int lineNumber) {
+        return lineItemManager.deleteLineItem(purchaseOrderId, lineNumber);
     }
 }

@@ -23,7 +23,7 @@ public class CustomerDaoImpl implements CustomerDao {
     }
 
     @Override
-    public void addCustomer(Customer customer) {
+    public boolean addCustomer(Customer customer) {
         try (Session session = driver.session()) {
             session.executeWrite(tx -> {
                 Query query = new Query(
@@ -35,8 +35,10 @@ public class CustomerDaoImpl implements CustomerDao {
                 return result.single().get(0).asString();
             });
             System.out.println("Created Customer: " + customer.getName());
+            return true;
         } catch (Exception e) {
             System.out.println("FAILED executeWrite for adding Customer: " + customer.getName());
+            return false;
         }
     }
 
@@ -90,7 +92,7 @@ public class CustomerDaoImpl implements CustomerDao {
     }
 
     @Override
-    public void updateCustomer(Customer customer) {
+    public boolean updateCustomer(Customer customer) {
         try (Session session = driver.session()) {
             session.executeWrite(
                     tx -> tx.run("MATCH (c:Customer {id: $id}) SET c = {name = $newName, address = $newAddress}",
@@ -99,19 +101,23 @@ public class CustomerDaoImpl implements CustomerDao {
                                     "newAddress", customer.getAddress()))
                             .consume());
             System.out.println("Updated Customer: " + customer.getId());
+            return true;
         } catch (Exception e) {
             System.out.println("FAILED executeWrite for update Customer: " + customer.getId());
+            return false;
         }
     }
 
     @Override
-    public void deleteCustomer(String id) {
+    public boolean deleteCustomer(String id) {
         try (Session session = driver.session()) {
             session.executeWrite(tx -> tx.run("MATCH (c:Customer {id: $id}) DETACH DELETE c",
                     parameters("id", id)).consume());
             System.out.println("Deleted Customer: " + id);
+            return true;
         } catch (Exception e) {
             System.out.println("FAILED executeWrite for delete Customer: " + id);
+            return false;
         }
     }
 }

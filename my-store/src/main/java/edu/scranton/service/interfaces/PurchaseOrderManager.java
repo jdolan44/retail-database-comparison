@@ -6,7 +6,7 @@ import edu.scranton.entity.PurchaseOrder;
 
 public interface PurchaseOrderManager {
 
-    public void addPurchaseOrder(PurchaseOrder purchaseOrder);
+    public boolean addPurchaseOrder(PurchaseOrder purchaseOrder);
 
     public PurchaseOrder getPurchaseOrderById(String id);
 
@@ -14,7 +14,7 @@ public interface PurchaseOrderManager {
 
     public List<PurchaseOrder> getPurchaseOrdersByCustomerId(String customerId);
 
-    public void updatePurchaseOrder(PurchaseOrder purchaseOrder);
+    public boolean updatePurchaseOrder(PurchaseOrder purchaseOrder);
 
-    public void deletePurchaseOrder(String id);
+    public boolean deletePurchaseOrder(String id);
 }

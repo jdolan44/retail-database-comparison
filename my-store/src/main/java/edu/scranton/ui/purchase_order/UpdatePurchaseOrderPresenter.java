@@ -25,8 +25,11 @@ public class UpdatePurchaseOrderPresenter {
         try {
             PurchaseOrder updated = new PurchaseOrder(
                     id, existing.getCustomerId(), updatePurchaseOrderView.getNewOrderDate());
-            service.updatePurchaseOrder(updated);
-            updatePurchaseOrderView.displayMessage("Purchase order updated successfully.");
+            if (service.updatePurchaseOrder(updated)) {
+                updatePurchaseOrderView.displayMessage("Purchase order updated successfully.");
+            } else {
+                updatePurchaseOrderView.displayMessage("Purchase order could not be updated.");
+            }
         } catch (IllegalArgumentException e) {
             updatePurchaseOrderView.displayMessage(e.getMessage());
         }

@@ -23,7 +23,7 @@ public class LineItemDaoImpl implements LineItemDao {
     }
 
     @Override
-    public void addLineItem(LineItem lineItem) {
+    public boolean addLineItem(LineItem lineItem) {
         String queryString = """
                 MATCH (p:Product {id: $productId}), (o:PurchaseOrder {id: $orderId})
                 MERGE (o)-[l:CONTAINS {lineNumber: $lineNumber, quantity: $quantity}]->(p)
@@ -40,11 +40,13 @@ public class LineItemDaoImpl implements LineItemDao {
                 Result result = tx.run(query);
                 return result.single().get(0).asString();
             });
-            System.out
-                    .println("Created LineItem: Order " + lineItem.getOrderId() + ", line " + lineItem.getLineNumber());
+            System.out.println("Created LineItem: Order " + lineItem.getOrderId() + ", line "
+                    + lineItem.getLineNumber());
+            return true;
         } catch (Exception e) {
             System.out.println("FAILED executeWrite for adding LineItem: Order " + lineItem.getOrderId() + ", line "
                     + lineItem.getLineNumber());
+            return false;
         }
     }
 
@@ -105,7 +107,7 @@ public class LineItemDaoImpl implements LineItemDao {
     }
 
     @Override
-    public void updateLineItem(LineItem lineItem) {
+    public boolean updateLineItem(LineItem lineItem) {
         try (Session session = driver.session()) {
             session.executeWrite(tx -> tx.run(
                     "MATCH (i:LineItem {orderId: $orderId, lineNumber: $lineNumber}) SET i = {quantity = $newQuantity}",
@@ -113,24 +115,28 @@ public class LineItemDaoImpl implements LineItemDao {
                             "lineNumber", lineItem.getLineNumber(),
                             "newQuantity", lineItem.getQuantity()))
                     .consume());
-            System.out
-                    .println("Updated LineItem: Order " + lineItem.getOrderId() + ", line " + lineItem.getLineNumber());
+            System.out.println(
+                    "Updated LineItem: Order " + lineItem.getOrderId() + ", line " + lineItem.getLineNumber());
+            return true;
         } catch (Exception e) {
             System.out.println("FAILED executeWrite for update LineItem: Order " + lineItem.getOrderId() + ", line "
                     + lineItem.getLineNumber());
+            return false;
         }
     }
 
     @Override
-    public void deleteLineItem(String purchaseOrderId, int lineNumber) {
+    public boolean deleteLineItem(String purchaseOrderId, int lineNumber) {
         try (Session session = driver.session()) {
             session.executeWrite(
                     tx -> tx.run("MATCH (i:LineItem {orderId: $orderId, lineNumber: $lineNumber}) DETACH DELETE i",
                             parameters("orderId", purchaseOrderId, "lineNumber", lineNumber)).consume());
             System.out.println("Deleted LineItem: Order " + purchaseOrderId + ", line " + lineNumber);
+            return true;
         } catch (Exception e) {
             System.out.println(
                     "FAILED executeWrite for delete LineItem: Order " + purchaseOrderId + ", line " + lineNumber);
+            return false;
         }
     }
 }

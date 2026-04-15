@@ -26,8 +26,8 @@ public class Repository {
     }
 
     // Customer methods
-    public void addCustomer(Customer customer) {
-        customerDao.addCustomer(customer);
+    public boolean addCustomer(Customer customer) {
+        return customerDao.addCustomer(customer);
     }
 
     public Customer getCustomerById(String id) {
@@ -38,17 +38,17 @@ public class Repository {
         return customerDao.getAllCustomers();
     }
 
-    public void updateCustomer(Customer customer) {
-        customerDao.updateCustomer(customer);
+    public boolean updateCustomer(Customer customer) {
+        return customerDao.updateCustomer(customer);
     }
 
-    public void deleteCustomer(String id) {
-        customerDao.deleteCustomer(id);
+    public boolean deleteCustomer(String id) {
+        return customerDao.deleteCustomer(id);
     }
 
     // Product methods
-    public void addProduct(Product product) {
-        productDao.addProduct(product);
+    public boolean addProduct(Product product) {
+        return productDao.addProduct(product);
     }
 
     public Product getProductById(String id) {
@@ -59,17 +59,17 @@ public class Repository {
         return productDao.getAllProducts();
     }
 
-    public void updateProduct(Product product) {
-        productDao.updateProduct(product);
+    public boolean updateProduct(Product product) {
+        return productDao.updateProduct(product);
     }
 
-    public void deleteProduct(String id) {
-        productDao.deleteProduct(id);
+    public boolean deleteProduct(String id) {
+        return productDao.deleteProduct(id);
     }
 
     // PurchaseOrder methods
-    public void addPurchaseOrder(PurchaseOrder purchaseOrder) {
-        purchaseOrderDao.addPurchaseOrder(purchaseOrder);
+    public boolean addPurchaseOrder(PurchaseOrder purchaseOrder) {
+        return purchaseOrderDao.addPurchaseOrder(purchaseOrder);
     }
 
     public PurchaseOrder getPurchaseOrderById(String id) {
@@ -84,17 +84,17 @@ public class Repository {
         return purchaseOrderDao.getPurchaseOrdersByCustomerId(customerId);
     }
 
-    public void updatePurchaseOrder(PurchaseOrder purchaseOrder) {
-        purchaseOrderDao.updatePurchaseOrder(purchaseOrder);
+    public boolean updatePurchaseOrder(PurchaseOrder purchaseOrder) {
+        return purchaseOrderDao.updatePurchaseOrder(purchaseOrder);
     }
 
-    public void deletePurchaseOrder(String id) {
-        purchaseOrderDao.deletePurchaseOrder(id);
+    public boolean deletePurchaseOrder(String id) {
+        return purchaseOrderDao.deletePurchaseOrder(id);
     }
 
     // LineItem methods
-    public void addLineItem(LineItem lineItem) {
-        lineItemDao.addLineItem(lineItem);
+    public boolean addLineItem(LineItem lineItem) {
+        return lineItemDao.addLineItem(lineItem);
     }
 
     public LineItem getLineItem(String purchaseOrderId, int lineNumber) {
@@ -105,11 +105,11 @@ public class Repository {
         return lineItemDao.getLineItemsForPurchaseOrder(purchaseOrderId);
     }
 
-    public void updateLineItem(LineItem lineItem) {
-        lineItemDao.updateLineItem(lineItem);
+    public boolean updateLineItem(LineItem lineItem) {
+        return lineItemDao.updateLineItem(lineItem);
     }
 
-    public void deleteLineItem(String purchaseOrderId, int lineNumber) {
-        lineItemDao.deleteLineItem(purchaseOrderId, lineNumber);
+    public boolean deleteLineItem(String purchaseOrderId, int lineNumber) {
+        return lineItemDao.deleteLineItem(purchaseOrderId, lineNumber);
     }
 }

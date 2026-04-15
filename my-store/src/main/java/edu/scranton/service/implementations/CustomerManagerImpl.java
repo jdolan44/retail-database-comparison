@@ -14,8 +14,8 @@ public class CustomerManagerImpl implements CustomerManager {
     }
 
     @Override
-    public void addCustomer(Customer customer) {
-        repository.addCustomer(customer);
+    public boolean addCustomer(Customer customer) {
+        return repository.addCustomer(customer);
     }
 
     @Override
@@ -29,12 +29,12 @@ public class CustomerManagerImpl implements CustomerManager {
     }
 
     @Override
-    public void updateCustomer(Customer customer) {
-        repository.updateCustomer(customer);
+    public boolean updateCustomer(Customer customer) {
+        return repository.updateCustomer(customer);
     }
 
     @Override
-    public void deleteCustomer(String id) {
-        repository.deleteCustomer(id);
+    public boolean deleteCustomer(String id) {
+        return repository.deleteCustomer(id);
     }
 }

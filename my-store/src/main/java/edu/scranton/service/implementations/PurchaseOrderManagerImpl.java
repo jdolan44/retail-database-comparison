@@ -14,8 +14,8 @@ public class PurchaseOrderManagerImpl implements PurchaseOrderManager {
     }
 
     @Override
-    public void addPurchaseOrder(PurchaseOrder purchaseOrder) {
-        repository.addPurchaseOrder(purchaseOrder);
+    public boolean addPurchaseOrder(PurchaseOrder purchaseOrder) {
+        return repository.addPurchaseOrder(purchaseOrder);
     }
 
     @Override
@@ -34,12 +34,12 @@ public class PurchaseOrderManagerImpl implements PurchaseOrderManager {
     }
 
     @Override
-    public void updatePurchaseOrder(PurchaseOrder purchaseOrder) {
-        repository.updatePurchaseOrder(purchaseOrder);
+    public boolean updatePurchaseOrder(PurchaseOrder purchaseOrder) {
+        return repository.updatePurchaseOrder(purchaseOrder);
     }
 
     @Override
-    public void deletePurchaseOrder(String id) {
-        repository.deletePurchaseOrder(id);
+    public boolean deletePurchaseOrder(String id) {
+        return repository.deletePurchaseOrder(id);
     }
 }
