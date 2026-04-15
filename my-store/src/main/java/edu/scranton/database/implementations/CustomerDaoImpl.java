@@ -99,7 +99,7 @@ public class CustomerDaoImpl implements CustomerDao {
                             "newAddress", customer.getAddress()
                 )
             ).consume());
-            System.out.println("Updated name and address for: " + customer.getId());
+            System.out.println("Updated Customer: " + customer.getId());
         } catch (Exception e) {
             System.out.println("FAILED executeWrite for update Customer: " + customer.getId());
         }

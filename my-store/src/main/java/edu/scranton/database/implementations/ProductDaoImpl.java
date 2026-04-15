@@ -104,7 +104,7 @@ public class ProductDaoImpl implements ProductDao {
                             "newPrice", product.getPrice()
                 )
             ).consume());
-            System.out.println("Updated name and address for: " + product.getId());
+            System.out.println("Updated Product: " + product.getId());
         } catch (Exception e) {
             System.out.println("FAILED executeWrite for update Product: " + product.getId());
         }

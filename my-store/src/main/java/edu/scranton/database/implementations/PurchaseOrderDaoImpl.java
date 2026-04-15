@@ -125,9 +125,9 @@ public class PurchaseOrderDaoImpl implements PurchaseOrderDao {
                             "newOrderDate", purchaseOrder.getOrderDate()
                 )
             ).consume());
-            System.out.println("Updated name and address for: " + purchaseOrder.getId());
+            System.out.println("Updated PurchaseOrder: " + purchaseOrder.getId());
         } catch (Exception e) {
-            System.out.println("FAILED executeWrite for update Product: " + purchaseOrder.getId());
+            System.out.println("FAILED executeWrite for update PurchaseOrder: " + purchaseOrder.getId());
         }
     }
 
