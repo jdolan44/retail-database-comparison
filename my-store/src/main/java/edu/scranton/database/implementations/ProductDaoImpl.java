@@ -8,8 +8,8 @@ import org.neo4j.driver.Query;
 import org.neo4j.driver.Record;
 import org.neo4j.driver.Result;
 import org.neo4j.driver.Session;
-
 import static org.neo4j.driver.Values.parameters;
+import org.neo4j.driver.types.Node;
 
 import edu.scranton.database.interfaces.ProductDao;
 import edu.scranton.entity.Product;
@@ -48,17 +48,18 @@ public class ProductDaoImpl implements ProductDao {
     @Override
     public Product getProductById(String id) {
        try (Session session = driver.session()) {
-            session.executeRead(tx -> {
-                Result result = tx.run("MATCH (p:Product {id: $id}) RETURN p.name",
+            return session.executeRead(tx -> {
+                Result result = tx.run("MATCH (p:Product {id: $id}) RETURN p",
                         parameters("id", id));
                 if (result.hasNext()) {
                     Record record = result.next();
-                    String objId = record.get("id").asString();
-                    String objName = record.get("name").asString();
-                    String objDescription = record.get("description").asString();
-                    double objPrice = record.get("price").asDouble();
+                    Node node = record.get("p").asNode();
+                    String objId = node.get("id").asString();
+                    String objName = node.get("name").asString();
+                    String objDescription = node.get("description").asString();
+                    double objPrice = node.get("price").asDouble();
                     Product product = new Product(objId, objName, objDescription, objPrice);
-                    System.out.println("Product with ID " + record.get("id").asString());
+                    System.out.println("Product with ID " + objId);
                     return product;
                 } else {
                     System.out.println("Product not found.");
@@ -67,40 +68,41 @@ public class ProductDaoImpl implements ProductDao {
             });
         } catch (Exception e) {
             System.out.println("FAILED executeRead for finding Product: " + id);
+            return null;
         }
-        return null;
     }
 
     @Override
     public List<Product> getAllProducts() {
         try (Session session = driver.session()) {
-            session.executeRead(tx -> {
+            return session.executeRead(tx -> {
                 Result result = tx.run("MATCH (p:Product) RETURN p");
                 List<Product> allProducts = new ArrayList<>();
                 while (result.hasNext()) {
                     Record record = result.next();
-                    String objId = record.get("id").asString();
-                    String objName = record.get("name").asString();
-                    String objDescription = record.get("description").asString();
-                    double objPrice = record.get("price").asDouble();
+                    Node node = record.get("p").asNode();
+                    String objId = node.get("id").asString();
+                    String objName = node.get("name").asString();
+                    String objDescription = node.get("description").asString();
+                    double objPrice = node.get("price").asDouble();
                     Product product = new Product(objId, objName, objDescription, objPrice);
                     allProducts.add(product);
-                    System.out.println("Product with ID " + record.get("id").asString());
+                    System.out.println("Product with ID " + node.get("id").asString());
                 } 
                 System.out.println("End of list.");
                 return allProducts;
             });
         } catch (Exception e) {
             System.out.println("FAILED executeRead for finding all Products.");
+            return null;
         }
-        return null;
     }
 
     @Override
     public boolean updateProduct(Product product) {
         try (Session session = driver.session()) {
             session.executeWrite(tx -> tx.run(
-                "MATCH (p:Product {id: $id}) SET p = {name = $newName, description = $newDescription, price = $newPrice}",
+                "MATCH (p:Product {id: $id}) SET p = {id: $id, name: $newName, description: $newDescription, price: $newPrice}",
                 parameters("id", product.getId(),
                             "newName", product.getName(), 
                             "newDescription", product.getDescription(),
