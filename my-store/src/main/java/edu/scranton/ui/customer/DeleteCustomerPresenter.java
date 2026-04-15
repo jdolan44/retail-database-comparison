@@ -6,9 +6,9 @@ import edu.scranton.service.Service;
 import edu.scranton.ui.customer.views.DeleteCustomerView;
 
 public class DeleteCustomerPresenter {
-    Service service;
-    DeleteCustomerView deleteCustomerView;
-    
+    private final Service service;
+    private final DeleteCustomerView deleteCustomerView;
+
     public DeleteCustomerPresenter(Service service, Scanner scanner) {
         this.service = service;
         this.deleteCustomerView = new DeleteCustomerView(scanner);

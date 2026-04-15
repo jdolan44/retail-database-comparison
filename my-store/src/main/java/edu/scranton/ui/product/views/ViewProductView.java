@@ -5,7 +5,7 @@ import java.util.Scanner;
 import edu.scranton.entity.Product;
 
 public class ViewProductView {
-    Scanner scanner;
+    private final Scanner scanner;
 
     public ViewProductView(Scanner scanner) {
         this.scanner = scanner;
@@ -20,7 +20,7 @@ public class ViewProductView {
         System.out.println(product);
     }
 
-   public void displayMessage(String message) {
+    public void displayMessage(String message) {
         System.out.println(message);
-    } 
+    }
 }

@@ -5,7 +5,7 @@ import java.util.List;
 import edu.scranton.entity.Product;
 
 public class ViewAllProductsView {
-    
+
     public ViewAllProductsView() { }
 
     public void displayProducts(List<Product> products) {

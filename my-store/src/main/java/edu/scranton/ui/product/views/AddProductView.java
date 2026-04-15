@@ -3,7 +3,7 @@ package edu.scranton.ui.product.views;
 import java.util.Scanner;
 
 public class AddProductView {
-    private Scanner scanner;
+    private final Scanner scanner;
 
     public AddProductView(Scanner scanner) {
         this.scanner = scanner;
@@ -33,4 +33,4 @@ public class AddProductView {
     public void displayMessage(String message) {
         System.out.println(message);
     }
-} 
+}

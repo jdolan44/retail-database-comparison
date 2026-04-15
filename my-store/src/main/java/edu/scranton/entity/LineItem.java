@@ -36,8 +36,9 @@ public class LineItem {
     }
 
     public void setQuantity(int newQuantity) {
-        if (newQuantity <= 0)
+        if (newQuantity <= 0) {
             throw new IllegalArgumentException("quantity must be positive");
+        }
         this.quantity = newQuantity;
     }
 

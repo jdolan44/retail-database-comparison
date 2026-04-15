@@ -7,8 +7,8 @@ import edu.scranton.service.Service;
 import edu.scranton.ui.product.views.ViewAllProductsView;
 
 public class ViewAllProductsPresenter {
-    Service service;
-    ViewAllProductsView viewAllProductsView;
+    private final Service service;
+    private final ViewAllProductsView viewAllProductsView;
 
     public ViewAllProductsPresenter(Service service) {
         this.service = service;

@@ -3,7 +3,7 @@ package edu.scranton.ui.customer.views;
 import java.util.Scanner;
 
 public class DeleteCustomerView {
-    private Scanner scanner;
+    private final Scanner scanner;
 
     public DeleteCustomerView(Scanner scanner) {
         this.scanner = scanner;

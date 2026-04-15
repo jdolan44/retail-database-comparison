@@ -25,7 +25,7 @@ public class Repository {
         this.lineItemDao = lineItemDao;
     }
 
-    // Customer methods //
+    // Customer methods
     public void addCustomer(Customer customer) {
         customerDao.addCustomer(customer);
     }
@@ -46,7 +46,7 @@ public class Repository {
         customerDao.deleteCustomer(id);
     }
 
-    // Product methods //
+    // Product methods
     public void addProduct(Product product) {
         productDao.addProduct(product);
     }
@@ -67,7 +67,7 @@ public class Repository {
         productDao.deleteProduct(id);
     }
 
-    // PurchaseOrder methods //
+    // PurchaseOrder methods
     public void addPurchaseOrder(PurchaseOrder purchaseOrder) {
         purchaseOrderDao.addPurchaseOrder(purchaseOrder);
     }
@@ -92,7 +92,7 @@ public class Repository {
         purchaseOrderDao.deletePurchaseOrder(id);
     }
 
-    // LineItem methods //
+    // LineItem methods
     public void addLineItem(LineItem lineItem) {
         lineItemDao.addLineItem(lineItem);
     }

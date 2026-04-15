@@ -5,7 +5,7 @@ import java.util.Scanner;
 import edu.scranton.entity.Customer;
 
 public class ViewCustomerView {
-    Scanner scanner;
+    private final Scanner scanner;
 
     public ViewCustomerView(Scanner scanner) {
         this.scanner = scanner;
@@ -20,7 +20,7 @@ public class ViewCustomerView {
         System.out.println(customer);
     }
 
-   public void displayMessage(String message) {
+    public void displayMessage(String message) {
         System.out.println(message);
-    } 
+    }
 }

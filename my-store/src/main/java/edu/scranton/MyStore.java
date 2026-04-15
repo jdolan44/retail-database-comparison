@@ -11,14 +11,14 @@ import org.neo4j.driver.exceptions.ServiceUnavailableException;
 
 import edu.scranton.database.Repository;
 import edu.scranton.database.implementations.CustomerDaoImpl;
+import edu.scranton.database.implementations.LineItemDaoImpl;
 import edu.scranton.database.implementations.ProductDaoImpl;
 import edu.scranton.database.implementations.PurchaseOrderDaoImpl;
-import edu.scranton.database.implementations.LineItemDaoImpl;
 import edu.scranton.service.Service;
-import edu.scranton.service.implementations.ProductManagerImpl;
 import edu.scranton.service.implementations.CustomerManagerImpl;
-import edu.scranton.service.implementations.PurchaseOrderManagerImpl;
 import edu.scranton.service.implementations.LineItemManagerImpl;
+import edu.scranton.service.implementations.ProductManagerImpl;
+import edu.scranton.service.implementations.PurchaseOrderManagerImpl;
 import edu.scranton.ui.MainPresenter;
 
 public class MyStore {

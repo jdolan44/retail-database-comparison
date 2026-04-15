@@ -7,8 +7,8 @@ import edu.scranton.service.Service;
 import edu.scranton.ui.product.views.ViewProductView;
 
 public class ViewProductPresenter {
-    Service service;
-    private ViewProductView viewProductView;
+    private final Service service;
+    private final ViewProductView viewProductView;
 
     public ViewProductPresenter(Service service, Scanner scanner) {
         this.service = service;

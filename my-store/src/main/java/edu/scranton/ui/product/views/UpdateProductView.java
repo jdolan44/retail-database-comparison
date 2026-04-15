@@ -3,7 +3,7 @@ package edu.scranton.ui.product.views;
 import java.util.Scanner;
 
 public class UpdateProductView {
-    private Scanner scanner;
+    private final Scanner scanner;
 
     public UpdateProductView(Scanner scanner) {
         this.scanner = scanner;
