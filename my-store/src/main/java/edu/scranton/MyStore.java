@@ -30,7 +30,7 @@ public class MyStore {
 
     public void begin() {
         String url = "bolt://localhost:7687";
-        String user = "user";
+        String user = "neo4j";
         String password = "password123";
 
         try (Driver db = GraphDatabase.driver(url, AuthTokens.basic(user, password));
