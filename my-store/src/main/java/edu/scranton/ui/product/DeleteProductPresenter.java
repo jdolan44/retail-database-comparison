@@ -20,7 +20,10 @@ public class DeleteProductPresenter {
             deleteProductView.displayMessage("Product with ID " + productId + " not found.");
             return;
         }
-        service.deleteProduct(productId);
-        deleteProductView.displayMessage("Product deleted successfully!");
+        if (service.deleteProduct(productId)) {
+            deleteProductView.displayMessage("Product deleted successfully!");
+        } else {
+            deleteProductView.displayMessage("Product could not be deleted.");
+        }
     }
 }

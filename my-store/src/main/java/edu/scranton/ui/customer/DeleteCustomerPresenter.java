@@ -20,7 +20,10 @@ public class DeleteCustomerPresenter {
             deleteCustomerView.displayMessage("Customer with ID " + customerId + " not found.");
             return;
         }
-        service.deleteCustomer(customerId);
-        deleteCustomerView.displayMessage("Customer deleted successfully!");
+        if (service.deleteCustomer(customerId)) {
+            deleteCustomerView.displayMessage("Customer deleted successfully!");
+        } else {
+            deleteCustomerView.displayMessage("Customer could not be deleted.");
+        }
     }
 }

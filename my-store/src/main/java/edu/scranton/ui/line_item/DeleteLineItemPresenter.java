@@ -24,7 +24,10 @@ public class DeleteLineItemPresenter {
                     "Line item not found for order " + orderId + " and line number " + lineNumber + ".");
             return;
         }
-        service.deleteLineItem(orderId, lineNumber);
-        deleteLineItemView.displayMessage("Line item deleted successfully!");
+        if (service.deleteLineItem(orderId, lineNumber)) {
+            deleteLineItemView.displayMessage("Line item deleted successfully!");
+        } else {
+            deleteLineItemView.displayMessage("Line item could not be deleted.");
+        }
     }
 }

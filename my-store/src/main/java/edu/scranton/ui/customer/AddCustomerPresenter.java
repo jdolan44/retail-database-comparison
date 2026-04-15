@@ -20,8 +20,11 @@ public class AddCustomerPresenter {
         String address = addCustomerView.getAddress();
         try {
             Customer customer = new Customer(name, address);
-            service.addCustomer(customer);
-            addCustomerView.displayMessage("Customer added successfully!");
+            if (service.addCustomer(customer)) {
+                addCustomerView.displayMessage("Customer added successfully!");
+            } else {
+                addCustomerView.displayMessage("Customer could not be saved.");
+            }
         } catch (IllegalArgumentException e) {
             addCustomerView.displayMessage(e.getMessage());
         }

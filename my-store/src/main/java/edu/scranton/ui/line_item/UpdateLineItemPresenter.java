@@ -28,8 +28,11 @@ public class UpdateLineItemPresenter {
         try {
             LineItem updatedLineItem = new LineItem(
                     orderId, lineNumber, existingLineItem.getProductId(), newQuantity);
-            service.updateLineItem(updatedLineItem);
-            updateLineItemView.displayMessage("Line item updated successfully.");
+            if (service.updateLineItem(updatedLineItem)) {
+                updateLineItemView.displayMessage("Line item updated successfully.");
+            } else {
+                updateLineItemView.displayMessage("Line item could not be updated.");
+            }
         } catch (IllegalArgumentException illegalArgumentException) {
             updateLineItemView.displayMessage(illegalArgumentException.getMessage());
         }

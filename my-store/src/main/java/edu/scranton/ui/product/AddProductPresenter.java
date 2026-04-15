@@ -21,8 +21,11 @@ public class AddProductPresenter {
         double price = addProductView.getPrice();
         try {
             Product product = new Product(name, description, price);
-            service.addProduct(product);
-            addProductView.displayMessage("Product added successfully!");
+            if (service.addProduct(product)) {
+                addProductView.displayMessage("Product added successfully!");
+            } else {
+                addProductView.displayMessage("Product could not be saved.");
+            }
         } catch (IllegalArgumentException e) {
             addProductView.displayMessage(e.getMessage());
         }
