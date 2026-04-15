@@ -1,7 +1,8 @@
 package edu.scranton.ui.menu.views;
 
-import java.util.InputMismatchException;
 import java.util.Scanner;
+
+import edu.scranton.ui.PromptDialogs;
 
 public class PurchaseOrderMenuView {
     private final Scanner scanner;
@@ -11,8 +12,8 @@ public class PurchaseOrderMenuView {
     }
 
     public void displayMenu() {
-        System.out.println("--- Purchase order operations ---");
-        System.out.println("1: Add purchase order");
+        PromptDialogs.section("Purchase order operations");
+        System.out.println("1: Add purchase order (optional: manage line items right after)");
         System.out.println("2: View purchase order by ID");
         System.out.println("3: View all purchase orders");
         System.out.println("4: View purchase orders for a customer");
@@ -22,20 +23,6 @@ public class PurchaseOrderMenuView {
     }
 
     public int readMenuChoice() {
-        while (true) {
-            try {
-                System.out.print("Enter your choice (1-7): ");
-                int choice = scanner.nextInt();
-                scanner.nextLine();
-                System.out.println();
-                if (choice >= 1 && choice <= 7) {
-                    return choice;
-                }
-                System.out.println("Invalid choice. Please enter 1 through 7.");
-            } catch (InputMismatchException e) {
-                System.out.println("Invalid input. Please enter a whole number.");
-                scanner.nextLine();
-            }
-        }
+        return MenuInput.readIntInRange(scanner, "Enter your choice (1-7): ", 1, 7);
     }
 }

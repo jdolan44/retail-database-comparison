@@ -3,12 +3,12 @@ package edu.scranton.ui.menu;
 import java.util.Scanner;
 
 import edu.scranton.service.Service;
-import edu.scranton.ui.menu.views.LineItemMenuView;
 import edu.scranton.ui.line_item.AddLineItemPresenter;
 import edu.scranton.ui.line_item.DeleteLineItemPresenter;
 import edu.scranton.ui.line_item.UpdateLineItemPresenter;
 import edu.scranton.ui.line_item.ViewLineItemPresenter;
 import edu.scranton.ui.line_item.ViewLineItemsForOrderPresenter;
+import edu.scranton.ui.menu.views.LineItemMenuView;
 
 public class LineItemMenuPresenter {
     private final LineItemMenuView lineItemMenuView;

@@ -1,7 +1,8 @@
 package edu.scranton.ui.menu.views;
 
-import java.util.InputMismatchException;
 import java.util.Scanner;
+
+import edu.scranton.ui.PromptDialogs;
 
 public class AnalyticsMenuView {
     private final Scanner scanner;
@@ -11,7 +12,7 @@ public class AnalyticsMenuView {
     }
 
     public void displayMenu() {
-        System.out.println("--- Analytics ---");
+        PromptDialogs.section("Analytics");
         System.out.println("1: Customers with at least N distinct orders containing a product");
         System.out.println("2: Top purchased products");
         System.out.println("3: Top spending customers");
@@ -19,20 +20,6 @@ public class AnalyticsMenuView {
     }
 
     public int readMenuChoice() {
-        while (true) {
-            try {
-                System.out.print("Enter your choice (1-4): ");
-                int choice = scanner.nextInt();
-                scanner.nextLine();
-                System.out.println();
-                if (choice >= 1 && choice <= 4) {
-                    return choice;
-                }
-                System.out.println("Invalid choice. Please enter 1 through 4.");
-            } catch (InputMismatchException e) {
-                System.out.println("Invalid input. Please enter a whole number.");
-                scanner.nextLine();
-            }
-        }
+        return MenuInput.readIntInRange(scanner, "Enter your choice (1-4): ", 1, 4);
     }
 }

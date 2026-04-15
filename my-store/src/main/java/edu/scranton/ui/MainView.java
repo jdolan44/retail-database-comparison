@@ -1,7 +1,8 @@
 package edu.scranton.ui;
 
-import java.util.InputMismatchException;
 import java.util.Scanner;
+
+import edu.scranton.ui.menu.views.MenuInput;
 
 public class MainView {
     private final Scanner scanner;
@@ -11,7 +12,7 @@ public class MainView {
     }
 
     public void displayMainMenu() {
-        System.out.println("--- Main Menu ---");
+        PromptDialogs.section("Main Menu");
         System.out.println("1: Customers");
         System.out.println("2: Products");
         System.out.println("3: Purchase orders");
@@ -21,21 +22,8 @@ public class MainView {
     }
 
     public int readMainMenuChoice() {
-        while (true) {
-            try {
-                System.out.print("Enter your choice (1-6): ");
-                int choice = scanner.nextInt();
-                scanner.nextLine();
-                System.out.println();
-                if (choice >= 1 && choice <= 6) {
-                    return choice;
-                }
-                System.out.println("Invalid choice. Please enter 1 through 6.");
-            } catch (InputMismatchException e) {
-                System.out.println("Invalid input. Please enter a whole number.");
-                scanner.nextLine();
-            }
-        }
+        int choice = MenuInput.readIntInRange(scanner, "Enter your choice (1-6): ", 1, 6);
+        return choice;
     }
 
     public void displayMessage(String message) {

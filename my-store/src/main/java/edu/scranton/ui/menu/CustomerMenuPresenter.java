@@ -3,12 +3,12 @@ package edu.scranton.ui.menu;
 import java.util.Scanner;
 
 import edu.scranton.service.Service;
-import edu.scranton.ui.menu.views.CustomerMenuView;
 import edu.scranton.ui.customer.AddCustomerPresenter;
 import edu.scranton.ui.customer.DeleteCustomerPresenter;
 import edu.scranton.ui.customer.UpdateCustomerPresenter;
 import edu.scranton.ui.customer.ViewAllCustomersPresenter;
 import edu.scranton.ui.customer.ViewCustomerPresenter;
+import edu.scranton.ui.menu.views.CustomerMenuView;
 
 public class CustomerMenuPresenter {
     private final CustomerMenuView customerMenuView;
