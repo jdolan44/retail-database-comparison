@@ -8,6 +8,7 @@ import edu.scranton.ui.customer.ViewCustomerPresenter;
 import edu.scranton.ui.customer.ViewAllCustomersPresenter;
 import edu.scranton.ui.customer.UpdateCustomerPresenter;
 import edu.scranton.ui.customer.DeleteCustomerPresenter;
+import edu.scranton.ui.product.*;
 
 public class MainPresenter {
     private final MainView mainView;
@@ -19,6 +20,11 @@ public class MainPresenter {
     private ViewAllCustomersPresenter viewAllCustomersPresenter;
     private UpdateCustomerPresenter updateCustomerPresenter;
     private DeleteCustomerPresenter deleteCustomerPresenter;
+    private AddProductPresenter addProductPresenter;
+    private ViewProductPresenter viewProductPresenter;
+    private ViewAllProductsPresenter viewAllProductsPresenter;
+    private UpdateProductPresenter updateProductPresenter;
+    private DeleteProductPresenter deleteProductPresenter;
 
     public MainPresenter(Service service, Scanner scanner) {
         this.service = service;
@@ -52,6 +58,21 @@ public class MainPresenter {
                     getDeleteCustomerPresenter().begin();
                 }
                 case 6 -> {
+                    getAddProductPresenter().begin();
+                }
+                case 7 -> {
+                    getViewProductPresenter().begin();
+                }
+                case 8 -> {
+                    getViewAllProductsPresenter().begin();
+                }
+                case 9 -> {
+                    getUpdateProductPresenter().begin();
+                }
+                case 10 -> {
+                    getDeleteProductPresenter().begin();
+                }
+                case 11 -> {
                     terminate = true;
                     mainView.displayMessage("Exiting the application.");
                 }
@@ -65,7 +86,7 @@ public class MainPresenter {
         while (true) {
             try {
                 choice = mainView.getUserChoice();
-                if (choice >= 1 && choice <= 6) {
+                if (choice >= 1 && choice <= 11) {
                     break;
                 } else {
                     mainView.displayMessage("Invalid input! Please enter a number between 1 and 6.");
@@ -114,4 +135,38 @@ public class MainPresenter {
         return deleteCustomerPresenter;
     }
 
+    private AddProductPresenter getAddProductPresenter() {
+        if (addProductPresenter == null) {
+            addProductPresenter = new AddProductPresenter(service, scanner);
+        }
+        return addProductPresenter;
+    }
+
+    private ViewProductPresenter getViewProductPresenter() {
+        if (viewProductPresenter == null) {
+            viewProductPresenter = new ViewProductPresenter(service, scanner);
+        }
+        return viewProductPresenter;
+    }
+
+    private ViewAllProductsPresenter getViewAllProductsPresenter() {
+        if (viewAllProductsPresenter == null) {
+            viewAllProductsPresenter = new ViewAllProductsPresenter(service);
+        }
+        return viewAllProductsPresenter;
+    }
+
+    private UpdateProductPresenter getUpdateProductPresenter() {
+        if (updateProductPresenter == null) {
+            updateProductPresenter = new UpdateProductPresenter(service, scanner);
+        }
+        return updateProductPresenter;
+    }
+
+    private DeleteProductPresenter getDeleteProductPresenter() {
+        if (deleteProductPresenter == null) {
+            deleteProductPresenter = new DeleteProductPresenter(service, scanner);
+        }
+        return deleteProductPresenter;
+    }
 }
