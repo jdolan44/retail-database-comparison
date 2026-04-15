@@ -1,8 +1,14 @@
 package edu.scranton.database.implementations;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.neo4j.driver.Driver;
+import org.neo4j.driver.Query;
+import org.neo4j.driver.Record;
+import org.neo4j.driver.Result;
+import org.neo4j.driver.Session;
+import static org.neo4j.driver.Values.parameters;
 
 import edu.scranton.database.interfaces.LineItemDao;
 import edu.scranton.entity.LineItem;
@@ -17,31 +23,103 @@ public class LineItemDaoImpl implements LineItemDao {
 
     @Override
     public void addLineItem(LineItem lineItem) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'addLineItem'");
+        try (Session session = driver.session()) {
+            session.executeWrite(tx -> {
+                Query query = new Query(
+            "CREATE (i:LineItem {orderId: $orderId, lineNumber: $lineNumber, productId: $productId, quantity: $quantity}) RETURN i.orderId, i.lineNumber",
+                    parameters("orderId", lineItem.getOrderId(), 
+                                "lineNumber", lineItem.getLineNumber(), 
+                                "productId", lineItem.getProductId(),
+                                "quantity", lineItem.getQuantity()
+                    )
+                );
+                Result result = tx.run(query);
+                return result.single().get(0).asString();
+            });
+            System.out.println("Created LineItem: Order " + lineItem.getOrderId() + ", line " + lineItem.getLineNumber());
+        } catch (Exception e) {
+            System.out.println("FAILED executeWrite for adding LineItem: Order " + lineItem.getOrderId() + ", line " + lineItem.getLineNumber());
+        }
     }
 
     @Override
     public LineItem getLineItem(String purchaseOrderId, int lineNumber) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getLineItem'");
+       try (Session session = driver.session()) {
+            session.executeRead(tx -> {
+                Result result = tx.run("MATCH (i:LineItem {orderId: $orderId, lineNumber: $lineNumber}) RETURN i.orderId, i.lineNumber",
+                        parameters("orderId", purchaseOrderId, "lineNumber", lineNumber)
+                );
+                if (result.hasNext()) {
+                    Record record = result.next();
+                    String objOrderId = record.get("orderId").asString();
+                    int objLineNumber = record.get("lineNumber").asInt();
+                    String objProductId = record.get("productId").asString();
+                    int objQuantity = record.get("quantity").asInt();
+                    LineItem lineItem = new LineItem(objOrderId, objLineNumber, objProductId, objQuantity);
+                    System.out.println("LineItem: OrderID " + record.get("id").asString() + ", line number " + record.get("lineNumber").asInt());
+                    return lineItem;
+                } else {
+                    System.out.println("LineItem not found.");
+                    return null;
+                }
+            });
+        } catch (Exception e) {
+            System.out.println("FAILED executeRead for finding LineItem: Order " + purchaseOrderId + ", line number " + lineNumber);
+        }
+        return null;
     }
 
     @Override
     public List<LineItem> getLineItemsForPurchaseOrder(String purchaseOrderId) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'getLineItemsForPurchaseOrder'");
+       try (Session session = driver.session()) {
+            session.executeRead(tx -> {
+                Result result = tx.run("MATCH (i:LineItem {orderId: $orderId}) RETURN i.orderId, i.lineNumber",
+                        parameters("orderId", purchaseOrderId));
+                List<LineItem> allLineItems = new ArrayList<>();
+                while (result.hasNext()) {
+                    Record record = result.next();
+                    String objOrderId = record.get("orderId").asString();
+                    int objLineNumber = record.get("lineNumber").asInt();
+                    String objProductId = record.get("productId").asString();
+                    int objQuantity = record.get("quantity").asInt();
+                    LineItem lineItem = new LineItem(objOrderId, objLineNumber, objProductId, objQuantity);
+                    allLineItems.add(lineItem);
+                    System.out.println("LineItem: OrderID " + record.get("id").asString() + ", line number " + record.get("lineNumber").asInt());
+                } 
+                System.out.println("End of list.");
+                return allLineItems;
+            });
+        } catch (Exception e) {
+            System.out.println("FAILED executeRead for finding LineItems with orderId: " + purchaseOrderId);
+        }
+        return null;
     }
 
     @Override
     public void updateLineItem(LineItem lineItem) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'updateLineItem'");
+        try (Session session = driver.session()) {
+            session.executeWrite(tx -> tx.run(
+                "MATCH (i:LineItem {orderId: $orderId, lineNumber: $lineNumber}) SET i = {quantity = $newQuantity}",
+                parameters("orderId", lineItem.getOrderId(),
+                            "lineNumber", lineItem.getLineNumber(), 
+                            "newQuantity", lineItem.getQuantity()
+                )
+            ).consume());
+            System.out.println("Updated LineItem: Order " + lineItem.getOrderId() + ", line " + lineItem.getLineNumber());
+        } catch (Exception e) {
+            System.out.println("FAILED executeWrite for update LineItem: Order " + lineItem.getOrderId() + ", line " + lineItem.getLineNumber());
+        }
     }
 
     @Override
     public void deleteLineItem(String purchaseOrderId, int lineNumber) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'deleteLineItem'");
+        try (Session session = driver.session()) {
+            session.executeWrite(tx -> tx.run("MATCH (i:LineItem {orderId: $orderId, lineNumber: $lineNumber}) DETACH DELETE i",
+                parameters("orderId", purchaseOrderId, "lineNumber", lineNumber)
+            ).consume());
+            System.out.println("Deleted LineItem: Order " + purchaseOrderId + ", line " + lineNumber);
+        } catch (Exception e) {
+            System.out.println("FAILED executeWrite for delete LineItem: Order " + purchaseOrderId + ", line " + lineNumber);
+        }
     }
 }
