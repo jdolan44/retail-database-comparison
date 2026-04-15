@@ -1,4 +1,4 @@
-package edu.scranton.ui.menu;
+package edu.scranton.ui.menu.views;
 
 import java.util.InputMismatchException;
 import java.util.Scanner;

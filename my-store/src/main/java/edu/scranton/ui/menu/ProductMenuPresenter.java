@@ -3,6 +3,7 @@ package edu.scranton.ui.menu;
 import java.util.Scanner;
 
 import edu.scranton.service.Service;
+import edu.scranton.ui.menu.views.ProductMenuView;
 import edu.scranton.ui.product.AddProductPresenter;
 import edu.scranton.ui.product.DeleteProductPresenter;
 import edu.scranton.ui.product.UpdateProductPresenter;
