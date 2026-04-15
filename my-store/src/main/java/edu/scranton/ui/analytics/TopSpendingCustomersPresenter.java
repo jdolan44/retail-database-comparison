@@ -5,6 +5,7 @@ import java.util.Scanner;
 
 import edu.scranton.service.Service;
 import edu.scranton.transfer.CustomerSpending;
+import edu.scranton.ui.PromptDialogs;
 import edu.scranton.ui.analytics.views.TopSpendingCustomersView;
 
 public class TopSpendingCustomersPresenter {
@@ -17,8 +18,14 @@ public class TopSpendingCustomersPresenter {
     }
 
     public void begin() {
+        PromptDialogs.section("Top spending customers");
         int topN = view.readTopN();
         List<CustomerSpending> customers = service.getTopSpendingCustomers(topN);
-        view.displayCustomers(customers);
+        if (customers == null || customers.isEmpty()) {
+            view.displayMessage("(No customers to show.)");
+            return;
+        }
+        PromptDialogs.subheading("Rows");
+        view.displayRows(customers);
     }
 }

@@ -31,14 +31,13 @@ public class TopSpendingCustomersView {
         }
     }
 
-    public void displayCustomers(List<CustomerSpending> customers) {
-        if (customers.isEmpty()) {
-            System.out.println("No customers to show.");
-            return;
-        }
-        System.out.println("Top spending customers:");
+    public void displayRows(List<CustomerSpending> customers) {
         for (CustomerSpending cs : customers) {
             System.out.println(cs.customer() + " " + cs.spending());
         }
+    }
+
+    public void displayMessage(String message) {
+        System.out.println(message);
     }
 }

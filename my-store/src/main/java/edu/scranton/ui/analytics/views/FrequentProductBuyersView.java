@@ -4,18 +4,13 @@ import java.util.InputMismatchException;
 import java.util.List;
 import java.util.Scanner;
 
-import edu.scranton.entity.Customer;
+import edu.scranton.transfer.CustomerProductOrderCount;
 
 public class FrequentProductBuyersView {
     private final Scanner scanner;
 
     public FrequentProductBuyersView(Scanner scanner) {
         this.scanner = scanner;
-    }
-
-    public String readProductId() {
-        System.out.print("Enter product ID: ");
-        return scanner.nextLine().trim();
     }
 
     public int readMinDistinctOrders() {
@@ -36,14 +31,13 @@ public class FrequentProductBuyersView {
         }
     }
 
-    public void displayCustomers(List<Customer> customers) {
-        if (customers.isEmpty()) {
-            System.out.println("No customers matched.");
-            return;
+    public void displayRows(List<CustomerProductOrderCount> rows) {
+        for (CustomerProductOrderCount row : rows) {
+            System.out.println(row.customer() + " " + row.productOrderCount());
         }
-        System.out.println("Matching customers:");
-        for (Customer customer : customers) {
-            System.out.println(customer);
-        }
+    }
+
+    public void displayMessage(String message) {
+        System.out.println(message);
     }
 }

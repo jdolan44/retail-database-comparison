@@ -5,6 +5,7 @@ import java.util.Scanner;
 
 import edu.scranton.service.Service;
 import edu.scranton.transfer.ProductPurchaseCount;
+import edu.scranton.ui.PromptDialogs;
 import edu.scranton.ui.analytics.views.TopPurchasedProductsView;
 
 public class TopPurchasedProductsPresenter {
@@ -17,8 +18,14 @@ public class TopPurchasedProductsPresenter {
     }
 
     public void begin() {
+        PromptDialogs.section("Top purchased products");
         int topN = view.readTopN();
         List<ProductPurchaseCount> products = service.getTopPurchasedProducts(topN);
-        view.displayProducts(products);
+        if (products == null || products.isEmpty()) {
+            view.displayMessage("(No products to show.)");
+            return;
+        }
+        PromptDialogs.subheading("Rows");
+        view.displayRows(products);
     }
 }

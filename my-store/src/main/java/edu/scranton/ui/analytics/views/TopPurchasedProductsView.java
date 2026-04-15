@@ -31,14 +31,13 @@ public class TopPurchasedProductsView {
         }
     }
 
-    public void displayProducts(List<ProductPurchaseCount> products) {
-        if (products.isEmpty()) {
-            System.out.println("No products to show.");
-            return;
+    public void displayRows(List<ProductPurchaseCount> products) {
+        for (ProductPurchaseCount row : products) {
+            System.out.println(row.product() + " " + row.purchaseCount());
         }
-        System.out.println("Top purchased products:");
-        for (ProductPurchaseCount product : products) {
-            System.out.println(product.product() + " " + product.purchaseCount());
-        }
+    }
+
+    public void displayMessage(String message) {
+        System.out.println(message);
     }
 }
