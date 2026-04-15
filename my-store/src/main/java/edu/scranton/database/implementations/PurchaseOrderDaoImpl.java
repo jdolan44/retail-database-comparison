@@ -25,6 +25,7 @@ public class PurchaseOrderDaoImpl implements PurchaseOrderDao {
     @Override
     public void addPurchaseOrder(PurchaseOrder purchaseOrder) {
         try (Session session = driver.session()) {
+            // create the node
             session.executeWrite(tx -> {
                 Query query = new Query(
                 "CREATE (p:Purchase_Order {id: $id, customerId: $customerId, orderDate: $orderDate}) RETURN p.id",
@@ -37,6 +38,18 @@ public class PurchaseOrderDaoImpl implements PurchaseOrderDao {
                 return result.single().get(0).asString();
             });
             System.out.println("Created PurchaseOrder: " + purchaseOrder.getId());
+            // connect it to the appropriate customerId
+            session.executeWrite(tx -> {
+                Query query = new Query(
+                "MATCH (p:Purchase_Order {id: $orderId}), (c:Customer {id: $customerId) CREATE (c)-[:MADE]->(p);",
+                    parameters("orderId", purchaseOrder.getId(), 
+                                                "customerId", purchaseOrder.getCustomerId()
+                    )
+                );
+                Result result = tx.run(query);
+                return result.single().get(0).asString();
+            });
+            System.out.println("Created relationship between PurchaseOrder " + purchaseOrder.getId() + "and Customer " + purchaseOrder.getCustomerId());
         } catch (Exception e) {
             System.out.println("FAILED executeWrite for adding PurchaseOrder: " + purchaseOrder.getId());
         }
