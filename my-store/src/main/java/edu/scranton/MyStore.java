@@ -6,6 +6,10 @@ import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoDatabase;
 
+import com.mongodb.MongoException;
+import com.mongodb.MongoSecurityException;
+import com.mongodb.MongoTimeoutException;
+
 import edu.scranton.database.Repository;
 import edu.scranton.database.implementations.AnalyticsDaoMongo;
 import edu.scranton.database.implementations.CustomerDaoMongo;
@@ -42,8 +46,6 @@ public class MyStore {
             MongoDatabase db = mongoClient.getDatabase(databaseName);
 
             System.out.println("Connecting to database...");
-            mongoDatabase.runCommand(new Document("ping", 1));
-            System.out.println("Database connection verified.");
 
             Repository repo = new Repository(
                     new CustomerDaoMongo(db),

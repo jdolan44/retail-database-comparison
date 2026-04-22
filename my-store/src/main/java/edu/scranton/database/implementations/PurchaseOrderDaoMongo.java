@@ -3,16 +3,18 @@ package edu.scranton.database.implementations;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.neo4j.driver.Driver;
+import com.mongodb.client.MongoDatabase;
 
 import edu.scranton.database.interfaces.PurchaseOrderDao;
 import edu.scranton.entity.PurchaseOrder;
 
 public class PurchaseOrderDaoMongo implements PurchaseOrderDao {
 
-    private final Driver driver; // TODO DAOs won't need drivers anymore
+    // TODO DAOs won't need drivers anymore (huh didn't see this until most of my changes... why do you say?)
+    private final MongoDatabase driver;
 
-    public PurchaseOrderDaoMongo(Driver driver) {
+
+    public PurchaseOrderDaoMongo(MongoDatabase driver) {
         this.driver = driver;
     }
 

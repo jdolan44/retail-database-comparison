@@ -3,16 +3,16 @@ package edu.scranton.database.implementations;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.neo4j.driver.Driver;
+import com.mongodb.client.MongoDatabase;
 
 import edu.scranton.database.interfaces.LineItemDao;
 import edu.scranton.entity.LineItem;
 
 public class LineItemDaoMongo implements LineItemDao {
 
-    private final Driver driver; // TODO
+    private final MongoDatabase driver;
 
-    public LineItemDaoMongo(Driver driver) {
+    public LineItemDaoMongo(MongoDatabase driver) {
         this.driver = driver;
     }
 

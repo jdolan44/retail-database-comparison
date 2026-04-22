@@ -3,7 +3,7 @@ package edu.scranton.database.implementations;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.neo4j.driver.Driver;
+import com.mongodb.client.MongoDatabase;
 
 import edu.scranton.database.interfaces.AnalyticsDao;
 import edu.scranton.transfer.CustomerProductOrderCount;
@@ -12,9 +12,9 @@ import edu.scranton.transfer.ProductPurchaseCount;
 
 public class AnalyticsDaoMongo implements AnalyticsDao {
 
-    private final Driver driver; // TODO
+    private final MongoDatabase driver;
 
-    public AnalyticsDaoMongo(Driver driver) {
+    public AnalyticsDaoMongo(MongoDatabase driver) {
         this.driver = driver;
     }
 

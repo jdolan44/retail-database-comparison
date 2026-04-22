@@ -3,16 +3,16 @@ package edu.scranton.database.implementations;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.neo4j.driver.Driver;
+import com.mongodb.client.MongoDatabase;
 
 import edu.scranton.database.interfaces.ProductDao;
 import edu.scranton.entity.Product;
 
 public class ProductDaoMongo implements ProductDao {
 
-    private final Driver driver; // TODO
+    private final MongoDatabase driver;
 
-    public ProductDaoMongo(Driver driver) {
+    public ProductDaoMongo(MongoDatabase driver) {
         this.driver = driver;
     }
 
