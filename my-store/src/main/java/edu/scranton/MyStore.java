@@ -2,12 +2,9 @@ package edu.scranton;
 
 import java.util.Scanner;
 
-import org.neo4j.driver.AuthTokens;
-import org.neo4j.driver.Driver;
-import org.neo4j.driver.GraphDatabase;
-import org.neo4j.driver.exceptions.AuthenticationException;
-import org.neo4j.driver.exceptions.Neo4jException;
-import org.neo4j.driver.exceptions.ServiceUnavailableException;
+import com.mongodb.client.MongoClient;
+import com.mongodb.client.MongoClients;
+import com.mongodb.client.MongoDatabase;
 
 import edu.scranton.database.Repository;
 import edu.scranton.database.implementations.AnalyticsDaoMongo;
@@ -23,6 +20,8 @@ import edu.scranton.service.implementations.ProductManagerImpl;
 import edu.scranton.service.implementations.PurchaseOrderManagerImpl;
 import edu.scranton.ui.MainPresenter;
 
+
+/* updated entrypoint with sample code from mongo docs get started section*/
 public class MyStore {
     public static void main(String[] args) {
         System.out.println("\nMyStore Starting...");
@@ -31,15 +30,19 @@ public class MyStore {
     }
 
     public void begin() {
-        String url = "bolt://localhost:7687";
-        String user = "neo4j";
-        String password = "password123";
+        /* need to get connection string from mongo browser I think? */
+        String uri = "";
+        String user = "";
+        String password = "";
+        String databaseName = "";
 
-        try (Driver db = GraphDatabase.driver(url, AuthTokens.basic(user, password));
-                Scanner scanner = new Scanner(System.in)) {
+        try (MongoClient mongoClient = MongoClients.create(uri); 
+            Scanner scanner = new Scanner(System.in)) {
+
+            MongoDatabase db = mongoClient.getDatabase(databaseName);
 
             System.out.println("Connecting to database...");
-            db.verifyConnectivity();
+            mongoDatabase.runCommand(new Document("ping", 1));
             System.out.println("Database connection verified.");
 
             Repository repo = new Repository(
@@ -58,12 +61,12 @@ public class MyStore {
 
             new MainPresenter(service, scanner).begin();
 
-        } catch (AuthenticationException e) {
+        } catch (MongoSecurityException mongoSecurityException) {
             System.err.println("Login failed: Check your username/password.");
-        } catch (ServiceUnavailableException e) {
-            System.err.println("Could not reach Neo4j. Is it running?");
-        } catch (Neo4jException e) {
-            System.err.println("Graph error: " + e.getMessage());
+        } catch (MongoTimeoutException mongoTimeoutException) {
+            System.err.println("Could not reach MongoDB. Is it running?");
+        } catch (MongoException mongoException) {
+            System.err.println("MongoDB error: " + mongoException.getMessage());
         }
     }
 }
