@@ -9,7 +9,7 @@ import edu.scranton.transfer.NewPurchaseOrderData;
 public interface PurchaseOrderDao {
     public Optional<PurchaseOrder> addPurchaseOrder(NewPurchaseOrderData newPurchaseOrderData);
 
-    public PurchaseOrder getPurchaseOrderById(String id);
+    public Optional<PurchaseOrder> getPurchaseOrderById(String id);
 
     public List<PurchaseOrder> getAllPurchaseOrders();
 

@@ -21,7 +21,7 @@ public class CustomerManagerImpl implements CustomerManager {
     }
 
     @Override
-    public Customer getCustomerById(String id) {
+    public Optional<Customer> getCustomerById(String id) {
         return repository.getCustomerById(id);
     }
 

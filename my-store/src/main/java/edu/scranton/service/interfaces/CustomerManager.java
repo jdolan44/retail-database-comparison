@@ -10,7 +10,7 @@ public interface CustomerManager {
 
     public Optional<Customer> addCustomer(NewCustomerData newCustomerData);
 
-    public Customer getCustomerById(String id);
+    public Optional<Customer> getCustomerById(String id);
 
     public List<Customer> getAllCustomers();
 

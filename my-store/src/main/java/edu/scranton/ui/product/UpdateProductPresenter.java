@@ -26,7 +26,7 @@ public class UpdateProductPresenter {
             updateProductView.displayMessage("Product ID cannot be blank.");
             return;
         }
-        if (service.getProductById(productId) == null) {
+        if (service.getProductById(productId).isEmpty()) {
             updateProductView.displayMessage("Product with ID " + productId + " not found.");
             return;
         }

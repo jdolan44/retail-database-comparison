@@ -26,8 +26,8 @@ public class DeleteLineItemPresenter {
             return;
         }
         int lineNumber = deleteLineItemView.getLineNumber();
-        LineItem existingLineItem = service.getLineItem(orderId.get(), lineNumber);
-        if (existingLineItem == null) {
+        Optional<LineItem> existingLineItem = service.getLineItem(orderId.get(), lineNumber);
+        if (existingLineItem.isEmpty()) {
             deleteLineItemView.displayMessage("Line item not found for order " + orderId.get() + " and line number " + lineNumber + ".");
             return;
         }

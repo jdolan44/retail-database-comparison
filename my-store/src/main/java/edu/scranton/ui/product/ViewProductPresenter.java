@@ -1,6 +1,7 @@
 package edu.scranton.ui.product;
 
 import java.util.Scanner;
+import java.util.Optional;
 
 import edu.scranton.entity.Product;
 import edu.scranton.service.Service;
@@ -26,9 +27,9 @@ public class ViewProductPresenter {
             viewProductView.displayMessage("Product ID cannot be blank.");
             return;
         }
-        Product product = service.getProductById(productId);
-        if (product != null) {
-            viewProductView.displayProduct(product);
+        Optional<Product> product = service.getProductById(productId);
+        if (product.isPresent()) {
+            viewProductView.displayProduct(product.get());
         } else {
             viewProductView.displayMessage("Product with ID " + productId + " not found.");
         }

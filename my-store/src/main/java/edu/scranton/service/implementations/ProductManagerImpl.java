@@ -21,7 +21,7 @@ public class ProductManagerImpl implements ProductManager {
     }
 
     @Override
-    public Product getProductById(String id) {
+    public Optional<Product> getProductById(String id) {
         return repository.getProductById(id);
     }
 

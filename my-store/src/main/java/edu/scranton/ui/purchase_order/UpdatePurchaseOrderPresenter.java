@@ -1,6 +1,7 @@
 package edu.scranton.ui.purchase_order;
 
 import java.util.Scanner;
+import java.util.Optional;
 
 import edu.scranton.entity.PurchaseOrder;
 import edu.scranton.service.Service;
@@ -26,14 +27,13 @@ public class UpdatePurchaseOrderPresenter {
             updatePurchaseOrderView.displayMessage("Purchase order ID cannot be blank.");
             return;
         }
-        PurchaseOrder existing = service.getPurchaseOrderById(id);
-        if (existing == null) {
+        Optional<PurchaseOrder> existing = service.getPurchaseOrderById(id);
+        if (existing.isEmpty()) {
             updatePurchaseOrderView.displayMessage("Purchase order with ID " + id + " not found.");
             return;
         }
         try {
-            PurchaseOrder updated = new PurchaseOrder(
-                    id, existing.getCustomerId(), updatePurchaseOrderView.getNewOrderDate());
+            PurchaseOrder updated = new PurchaseOrder(id, existing.get().getCustomerId(), updatePurchaseOrderView.getNewOrderDate());
             if (service.updatePurchaseOrder(updated)) {
                 updatePurchaseOrderView.displayMessage("Purchase order updated successfully.");
             } else {

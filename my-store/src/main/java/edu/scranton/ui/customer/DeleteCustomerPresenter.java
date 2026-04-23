@@ -25,7 +25,7 @@ public class DeleteCustomerPresenter {
             deleteCustomerView.displayMessage("Customer ID cannot be blank.");
             return;
         }
-        if (service.getCustomerById(customerId) == null) {
+        if (service.getCustomerById(customerId).isEmpty()) {
             deleteCustomerView.displayMessage("Customer with ID " + customerId + " not found.");
             return;
         }

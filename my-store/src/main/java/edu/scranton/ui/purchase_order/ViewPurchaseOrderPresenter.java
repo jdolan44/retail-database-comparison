@@ -1,6 +1,7 @@
 package edu.scranton.ui.purchase_order;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Scanner;
 
 import edu.scranton.entity.LineItem;
@@ -29,9 +30,9 @@ public class ViewPurchaseOrderPresenter {
             viewPurchaseOrderView.displayMessage("Purchase order ID cannot be blank.");
             return;
         }
-        PurchaseOrder order = service.getPurchaseOrderById(id);
-        if (order != null) {
-            viewPurchaseOrderView.displayPurchaseOrder(order);
+        Optional<PurchaseOrder> order = service.getPurchaseOrderById(id);
+        if (order.isPresent()) {
+            viewPurchaseOrderView.displayPurchaseOrder(order.get());
             List<LineItem> lineItems = service.getLineItemsForPurchaseOrder(id);
             PromptDialogs.subheading("Line items");
             viewPurchaseOrderView.displayLineItems(lineItems);

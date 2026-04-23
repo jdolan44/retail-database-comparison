@@ -13,8 +13,7 @@ public final class PurchaseOrderIdPrompt {
 
     public static Optional<String> readExistingPurchaseOrderId(Service service, Scanner scanner, boolean offerInitialCatalog) {
         ViewAllPurchaseOrdersView catalogView = new ViewAllPurchaseOrdersView();
-        if (offerInitialCatalog && PromptDialogs.askYesNo(scanner,
-                "Show all purchase orders before you enter an ID? (y/n): ")) {
+        if (offerInitialCatalog && PromptDialogs.askYesNo(scanner, "Show all purchase orders before you enter an ID? (y/n): ")) {
             PromptDialogs.subheading("Catalog");
             catalogView.displayRows(service.getAllPurchaseOrders());
         }
@@ -34,7 +33,7 @@ public final class PurchaseOrderIdPrompt {
                 catalogView.displayRows(service.getAllPurchaseOrders());
                 continue;
             }
-            if (service.getPurchaseOrderById(line) != null) {
+            if (service.getPurchaseOrderById(line).isPresent()) {
                 return Optional.of(line);
             }
             System.out.println("No purchase order found with that ID.");

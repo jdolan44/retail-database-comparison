@@ -25,7 +25,7 @@ public class DeletePurchaseOrderPresenter {
             deletePurchaseOrderView.displayMessage("Purchase order ID cannot be blank.");
             return;
         }
-        if (service.getPurchaseOrderById(id) == null) {
+        if (service.getPurchaseOrderById(id).isEmpty()) {
             deletePurchaseOrderView.displayMessage("Purchase order with ID " + id + " not found.");
             return;
         }

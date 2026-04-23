@@ -41,7 +41,7 @@ public class Service {
         return customerManager.addCustomer(newCustomerData);
     }
 
-    public Customer getCustomerById(String id) {
+    public Optional<Customer> getCustomerById(String id) {
         return customerManager.getCustomerById(id);
     }
 
@@ -62,7 +62,7 @@ public class Service {
         return productManager.addProduct(newProductData);
     }
 
-    public Product getProductById(String id) {
+    public Optional<Product> getProductById(String id) {
         return productManager.getProductById(id);
     }
 
@@ -83,7 +83,7 @@ public class Service {
         return purchaseOrderManager.addPurchaseOrder(newPurchaseOrderData);
     }
 
-    public PurchaseOrder getPurchaseOrderById(String id) {
+    public Optional<PurchaseOrder> getPurchaseOrderById(String id) {
         return purchaseOrderManager.getPurchaseOrderById(id);
     }
 
@@ -112,7 +112,7 @@ public class Service {
         return lineItemManager.addLineItem(lineItem);
     }
 
-    public LineItem getLineItem(String purchaseOrderId, int lineNumber) {
+    public Optional<LineItem> getLineItem(String purchaseOrderId, int lineNumber) {
         return lineItemManager.getLineItem(purchaseOrderId, lineNumber);
     }
 

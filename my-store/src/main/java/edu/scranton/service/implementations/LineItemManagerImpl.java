@@ -20,7 +20,7 @@ public class LineItemManagerImpl implements LineItemManager {
             throw new IllegalArgumentException("productId must not be null or blank");
         }
         String trimmedProductId = productId.trim();
-        if (repository.getProductById(trimmedProductId) == null) {
+        if (repository.getProductById(trimmedProductId).isEmpty()) {
             throw new IllegalArgumentException("No product exists with ID: " + trimmedProductId);
         }
         int nextLineNumber = nextLineNumberForOrder(purchaseOrderId);
@@ -33,7 +33,7 @@ public class LineItemManagerImpl implements LineItemManager {
 
     private int nextLineNumberForOrder(String purchaseOrderId) {
         List<LineItem> existing = repository.getLineItemsForPurchaseOrder(purchaseOrderId);
-        if (existing == null || existing.isEmpty()) {
+        if (existing.isEmpty()) {
             return 1;
         }
         int maxLineNumber = 0;
@@ -48,14 +48,14 @@ public class LineItemManagerImpl implements LineItemManager {
 
     @Override
     public boolean addLineItem(LineItem lineItem) {
-        if (repository.getProductById(lineItem.getProductId()) == null) {
+        if (repository.getProductById(lineItem.getProductId()).isEmpty()) {
             throw new IllegalArgumentException("No product exists with ID: " + lineItem.getProductId());
         }
         return repository.addLineItem(lineItem);
     }
 
     @Override
-    public LineItem getLineItem(String purchaseOrderId, int lineNumber) {
+    public Optional<LineItem> getLineItem(String purchaseOrderId, int lineNumber) {
         return repository.getLineItem(purchaseOrderId, lineNumber);
     }
 

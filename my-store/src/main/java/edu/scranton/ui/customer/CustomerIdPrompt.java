@@ -34,7 +34,7 @@ public final class CustomerIdPrompt {
                 catalogView.displayRows(service.getAllCustomers());
                 continue;
             }
-            if (service.getCustomerById(line) != null) {
+            if (service.getCustomerById(line).isPresent()) {
                 return Optional.of(line);
             }
             System.out.println("No customer found with that ID.");

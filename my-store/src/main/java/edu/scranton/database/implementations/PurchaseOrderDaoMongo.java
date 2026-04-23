@@ -26,8 +26,8 @@ public class PurchaseOrderDaoMongo implements PurchaseOrderDao {
     }
 
     @Override
-    public PurchaseOrder getPurchaseOrderById(String id) {
-        return null; // TODO
+    public Optional<PurchaseOrder> getPurchaseOrderById(String id) {
+        return Optional.empty(); // TODO
     }
 
     @Override

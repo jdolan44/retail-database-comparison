@@ -1,6 +1,13 @@
 package edu.scranton.transfer;
 
-public record NewCustomerData(String name, String address) {
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+public record NewCustomerData(String name, String address, Map<String, String> additionalAttributes) {
+
+    public NewCustomerData(String name, String address) {
+        this(name, address, Map.of());
+    }
 
     public NewCustomerData {
         if (name == null || name.isBlank()) {
@@ -11,5 +18,10 @@ public record NewCustomerData(String name, String address) {
         }
         name = name.trim();
         address = address.trim();
+        if (additionalAttributes == null) {
+            additionalAttributes = Map.of();
+        } else {
+            additionalAttributes = Map.copyOf(new LinkedHashMap<>(additionalAttributes));
+        }
     }
 }

@@ -26,16 +26,15 @@ public class UpdateLineItemPresenter {
             return;
         }
         int lineNumber = updateLineItemView.getLineNumber();
-        LineItem existingLineItem = service.getLineItem(orderId.get(), lineNumber);
-        if (existingLineItem == null) {
-            updateLineItemView.displayMessage(
-                    "Line item not found for order " + orderId.get() + " and line number " + lineNumber + ".");
+        Optional<LineItem> existingLineItem = service.getLineItem(orderId.get(), lineNumber);
+        if (existingLineItem.isEmpty()) {
+            updateLineItemView.displayMessage("Line item not found for order " + orderId.get() + " and line number " + lineNumber + ".");
             return;
         }
         int newQuantity = updateLineItemView.getNewQuantity();
         try {
             LineItem updatedLineItem = new LineItem(
-                    orderId.get(), lineNumber, existingLineItem.getProductId(), newQuantity);
+                    orderId.get(), lineNumber, existingLineItem.get().getProductId(), newQuantity);
             if (service.updateLineItem(updatedLineItem)) {
                 updateLineItemView.displayMessage("Line item updated successfully.");
             } else {

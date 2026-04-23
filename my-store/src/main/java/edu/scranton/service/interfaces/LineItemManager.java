@@ -11,7 +11,7 @@ public interface LineItemManager {
 
     public boolean addLineItem(LineItem lineItem);
 
-    public LineItem getLineItem(String purchaseOrderId, int lineNumber);
+    public Optional<LineItem> getLineItem(String purchaseOrderId, int lineNumber);
 
     public List<LineItem> getLineItemsForPurchaseOrder(String purchaseOrderId);
 

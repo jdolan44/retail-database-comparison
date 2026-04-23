@@ -53,7 +53,7 @@ public class AddPurchaseOrderPresenter {
         PromptDialogs.section("Line items for order " + orderId);
         while (true) {
             List<LineItem> current = service.getLineItemsForPurchaseOrder(orderId);
-            if (current == null || current.isEmpty()) {
+            if (current.isEmpty()) {
                 addPurchaseOrderView.displayMessage("(No line items yet.)");
             } else {
                 PromptDialogs.subheading("Current line items");
@@ -93,14 +93,14 @@ public class AddPurchaseOrderPresenter {
 
     private void updateLineItemOnOrder(String orderId) {
         int lineNumber = addPurchaseOrderView.getLineItemLineNumber();
-        LineItem existing = service.getLineItem(orderId, lineNumber);
-        if (existing == null) {
+        Optional<LineItem> existing = service.getLineItem(orderId, lineNumber);
+        if (existing.isEmpty()) {
             addPurchaseOrderView.displayMessage( "Line item not found for order " + orderId + " and line number " + lineNumber + ".");
             return;
         }
         int newQuantity = addPurchaseOrderView.getLineItemNewQuantity();
         try {
-            LineItem updated = new LineItem(orderId, lineNumber, existing.getProductId(), newQuantity);
+            LineItem updated = new LineItem(orderId, lineNumber, existing.get().getProductId(), newQuantity);
             if (service.updateLineItem(updated)) {
                 addPurchaseOrderView.displayMessage("Line item updated successfully.");
             } else {
@@ -113,8 +113,8 @@ public class AddPurchaseOrderPresenter {
 
     private void deleteLineItemOnOrder(String orderId) {
         int lineNumber = addPurchaseOrderView.getLineItemLineNumber();
-        LineItem existing = service.getLineItem(orderId, lineNumber);
-        if (existing == null) {
+        Optional<LineItem> existing = service.getLineItem(orderId, lineNumber);
+        if (existing.isEmpty()) {
             addPurchaseOrderView.displayMessage("Line item not found for order " + orderId + " and line number " + lineNumber + ".");
             return;
         }

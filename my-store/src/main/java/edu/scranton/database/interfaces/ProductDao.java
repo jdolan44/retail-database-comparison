@@ -10,7 +10,7 @@ public interface ProductDao {
 
     public Optional<Product> addProduct(NewProductData newProductData);
 
-    public Product getProductById(String id);
+    public Optional<Product> getProductById(String id);
 
     public List<Product> getAllProducts();
 

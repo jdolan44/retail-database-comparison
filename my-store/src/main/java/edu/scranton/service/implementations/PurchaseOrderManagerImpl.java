@@ -21,7 +21,7 @@ public class PurchaseOrderManagerImpl implements PurchaseOrderManager {
     }
 
     @Override
-    public PurchaseOrder getPurchaseOrderById(String id) {
+    public Optional<PurchaseOrder> getPurchaseOrderById(String id) {
         return repository.getPurchaseOrderById(id);
     }
 

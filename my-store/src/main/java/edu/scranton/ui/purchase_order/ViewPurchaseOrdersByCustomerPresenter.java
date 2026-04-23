@@ -1,6 +1,7 @@
 package edu.scranton.ui.purchase_order;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Scanner;
 
 import edu.scranton.entity.Customer;
@@ -30,13 +31,13 @@ public class ViewPurchaseOrdersByCustomerPresenter {
             view.displayMessage("Customer ID cannot be blank.");
             return;
         }
-        Customer customer = service.getCustomerById(customerId);
-        if (customer == null) {
+        Optional<Customer> customer = service.getCustomerById(customerId);
+        if (customer.isEmpty()) {
             view.displayMessage("Customer with ID " + customerId + " not found.");
             return;
         }
         List<PurchaseOrder> orders = service.getPurchaseOrdersByCustomerId(customerId);
-        if (orders == null || orders.isEmpty()) {
+        if (orders.isEmpty()) {
             view.displayMessage("(No purchase orders for this customer.)");
             return;
         }

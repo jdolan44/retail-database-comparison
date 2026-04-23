@@ -8,8 +8,8 @@ import edu.scranton.ui.PromptDialogs;
 import edu.scranton.ui.product.views.ViewAllProductsView;
 
 public final class ProductIdPrompt {
-    private ProductIdPrompt() {
-    }
+
+    private ProductIdPrompt() { }
 
     public static Optional<String> readExistingProductId(Service service, Scanner scanner, boolean offerInitialCatalog) {
         ViewAllProductsView catalogView = new ViewAllProductsView();
@@ -33,7 +33,7 @@ public final class ProductIdPrompt {
                 catalogView.displayRows(service.getAllProducts());
                 continue;
             }
-            if (service.getProductById(line) != null) {
+            if (service.getProductById(line).isPresent()) {
                 return Optional.of(line);
             }
             System.out.println("No product found with that ID.");

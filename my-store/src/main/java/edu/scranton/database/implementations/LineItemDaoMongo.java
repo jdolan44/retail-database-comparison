@@ -2,6 +2,7 @@ package edu.scranton.database.implementations;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import com.mongodb.client.MongoDatabase;
 
@@ -22,8 +23,8 @@ public class LineItemDaoMongo implements LineItemDao {
     }
 
     @Override
-    public LineItem getLineItem(String purchaseOrderId, int lineNumber) {
-        return null; // TODO
+    public Optional<LineItem> getLineItem(String purchaseOrderId, int lineNumber) {
+        return Optional.empty(); // TODO
     }
 
     @Override

@@ -26,9 +26,9 @@ public class ViewLineItemPresenter {
             return;
         }
         int lineNumber = viewLineItemView.getLineNumber();
-        LineItem item = service.getLineItem(orderId.get(), lineNumber);
-        if (item != null) {
-            viewLineItemView.displayLineItem(item);
+        Optional<LineItem> lineItem = service.getLineItem(orderId.get(), lineNumber);
+        if (lineItem.isPresent()) {
+            viewLineItemView.displayLineItem(lineItem.get());
         } else {
             viewLineItemView.displayMessage("Line item not found for order " + orderId.get() + " line " + lineNumber + ".");
         }

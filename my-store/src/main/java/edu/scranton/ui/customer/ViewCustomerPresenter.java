@@ -1,6 +1,7 @@
 package edu.scranton.ui.customer;
 
 import java.util.Scanner;
+import java.util.Optional;
 
 import edu.scranton.entity.Customer;
 import edu.scranton.service.Service;
@@ -27,9 +28,9 @@ public class ViewCustomerPresenter {
             viewCustomerView.displayMessage("Customer ID cannot be blank.");
             return;
         }
-        Customer customer = service.getCustomerById(customerId);
-        if (customer != null) {
-            viewCustomerView.displayCustomer(customer);
+        Optional<Customer> customer = service.getCustomerById(customerId);
+        if (customer.isPresent()) {
+            viewCustomerView.displayCustomer(customer.get());
         } else {
             viewCustomerView.displayMessage("Customer with ID " + customerId + " not found.");
         }

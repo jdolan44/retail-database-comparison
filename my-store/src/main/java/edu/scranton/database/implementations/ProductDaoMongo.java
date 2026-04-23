@@ -24,8 +24,8 @@ public class ProductDaoMongo implements ProductDao {
     }
 
     @Override
-    public Product getProductById(String id) {
-        return null; // TODO
+    public Optional<Product> getProductById(String id) {
+        return Optional.empty(); // TODO
     }
 
     @Override

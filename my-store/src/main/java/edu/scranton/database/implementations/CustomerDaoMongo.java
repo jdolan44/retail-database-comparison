@@ -24,8 +24,8 @@ public class CustomerDaoMongo implements CustomerDao {
     }
 
     @Override
-    public Customer getCustomerById(String id) {
-        return null; // TODO
+    public Optional<Customer> getCustomerById(String id) {
+        return Optional.empty(); // TODO
     }
 
     @Override

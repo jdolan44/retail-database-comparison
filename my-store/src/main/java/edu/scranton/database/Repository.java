@@ -40,7 +40,7 @@ public class Repository {
         return customerDao.addCustomer(newCustomerData);
     }
 
-    public Customer getCustomerById(String id) {
+    public Optional<Customer> getCustomerById(String id) {
         return customerDao.getCustomerById(id);
     }
 
@@ -61,7 +61,7 @@ public class Repository {
         return productDao.addProduct(newProductData);
     }
 
-    public Product getProductById(String id) {
+    public Optional<Product> getProductById(String id) {
         return productDao.getProductById(id);
     }
 
@@ -82,7 +82,7 @@ public class Repository {
         return purchaseOrderDao.addPurchaseOrder(newPurchaseOrderData);
     }
 
-    public PurchaseOrder getPurchaseOrderById(String id) {
+    public Optional<PurchaseOrder> getPurchaseOrderById(String id) {
         return purchaseOrderDao.getPurchaseOrderById(id);
     }
 
@@ -107,7 +107,7 @@ public class Repository {
         return lineItemDao.addLineItem(lineItem);
     }
 
-    public LineItem getLineItem(String purchaseOrderId, int lineNumber) {
+    public Optional<LineItem> getLineItem(String purchaseOrderId, int lineNumber) {
         return lineItemDao.getLineItem(purchaseOrderId, lineNumber);
     }
 
