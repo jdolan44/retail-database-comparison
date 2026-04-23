@@ -1,10 +1,12 @@
 package edu.scranton.service.implementations;
 
 import java.util.List;
+import java.util.Optional;
 
 import edu.scranton.database.Repository;
 import edu.scranton.entity.PurchaseOrder;
 import edu.scranton.service.interfaces.PurchaseOrderManager;
+import edu.scranton.transfer.NewPurchaseOrderData;
 
 public class PurchaseOrderManagerImpl implements PurchaseOrderManager {
     private final Repository repository;
@@ -14,8 +16,8 @@ public class PurchaseOrderManagerImpl implements PurchaseOrderManager {
     }
 
     @Override
-    public boolean addPurchaseOrder(PurchaseOrder purchaseOrder) {
-        return repository.addPurchaseOrder(purchaseOrder);
+    public Optional<PurchaseOrder> addPurchaseOrder(NewPurchaseOrderData newPurchaseOrderData) {
+        return repository.addPurchaseOrder(newPurchaseOrderData);
     }
 
     @Override

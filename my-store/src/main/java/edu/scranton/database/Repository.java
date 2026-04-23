@@ -1,6 +1,7 @@
 package edu.scranton.database;
 
 import java.util.List;
+import java.util.Optional;
 
 import edu.scranton.database.interfaces.AnalyticsDao;
 import edu.scranton.database.interfaces.CustomerDao;
@@ -13,6 +14,9 @@ import edu.scranton.entity.Product;
 import edu.scranton.entity.PurchaseOrder;
 import edu.scranton.transfer.CustomerProductOrderCount;
 import edu.scranton.transfer.CustomerSpending;
+import edu.scranton.transfer.NewCustomerData;
+import edu.scranton.transfer.NewProductData;
+import edu.scranton.transfer.NewPurchaseOrderData;
 import edu.scranton.transfer.ProductPurchaseCount;
 
 public class Repository {
@@ -32,8 +36,8 @@ public class Repository {
     }
 
     // Customer methods
-    public boolean addCustomer(Customer customer) {
-        return customerDao.addCustomer(customer);
+    public Optional<Customer> addCustomer(NewCustomerData newCustomerData) {
+        return customerDao.addCustomer(newCustomerData);
     }
 
     public Customer getCustomerById(String id) {
@@ -53,8 +57,8 @@ public class Repository {
     }
 
     // Product methods
-    public boolean addProduct(Product product) {
-        return productDao.addProduct(product);
+    public Optional<Product> addProduct(NewProductData newProductData) {
+        return productDao.addProduct(newProductData);
     }
 
     public Product getProductById(String id) {
@@ -74,8 +78,8 @@ public class Repository {
     }
 
     // PurchaseOrder methods
-    public boolean addPurchaseOrder(PurchaseOrder purchaseOrder) {
-        return purchaseOrderDao.addPurchaseOrder(purchaseOrder);
+    public Optional<PurchaseOrder> addPurchaseOrder(NewPurchaseOrderData newPurchaseOrderData) {
+        return purchaseOrderDao.addPurchaseOrder(newPurchaseOrderData);
     }
 
     public PurchaseOrder getPurchaseOrderById(String id) {

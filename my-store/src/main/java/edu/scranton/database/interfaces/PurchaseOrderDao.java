@@ -1,11 +1,13 @@
 package edu.scranton.database.interfaces;
 
 import java.util.List;
+import java.util.Optional;
 
 import edu.scranton.entity.PurchaseOrder;
+import edu.scranton.transfer.NewPurchaseOrderData;
 
 public interface PurchaseOrderDao {
-    public boolean addPurchaseOrder(PurchaseOrder purchaseOrder);
+    public Optional<PurchaseOrder> addPurchaseOrder(NewPurchaseOrderData newPurchaseOrderData);
 
     public PurchaseOrder getPurchaseOrderById(String id);
 

@@ -1,17 +1,9 @@
 package edu.scranton.entity;
 
-import java.util.UUID;
-
 public class Customer {
     private final String id;
     private String name;
     private String address;
-
-    public Customer(String name, String address) {
-        this.id = UUID.randomUUID().toString();
-        this.name = requireNonBlank(name, "name");
-        this.address = requireNonBlank(address, "address");
-    }
 
     public Customer(String id, String name, String address) {
         this.id = requireNonBlank(id, "id");

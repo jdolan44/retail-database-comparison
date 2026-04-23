@@ -2,11 +2,13 @@ package edu.scranton.database.implementations;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import com.mongodb.client.MongoDatabase;
 
 import edu.scranton.database.interfaces.ProductDao;
 import edu.scranton.entity.Product;
+import edu.scranton.transfer.NewProductData;
 
 public class ProductDaoMongo implements ProductDao {
 
@@ -17,8 +19,8 @@ public class ProductDaoMongo implements ProductDao {
     }
 
     @Override
-    public boolean addProduct(Product product) {
-        return false; // TODO
+    public Optional<Product> addProduct(NewProductData newProductData) {
+        return Optional.empty(); // TODO
     }
 
     @Override

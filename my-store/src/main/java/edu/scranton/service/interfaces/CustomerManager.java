@@ -1,12 +1,14 @@
 package edu.scranton.service.interfaces;
 
 import java.util.List;
+import java.util.Optional;
 
 import edu.scranton.entity.Customer;
+import edu.scranton.transfer.NewCustomerData;
 
 public interface CustomerManager {
 
-    public boolean addCustomer(Customer customer);
+    public Optional<Customer> addCustomer(NewCustomerData newCustomerData);
 
     public Customer getCustomerById(String id);
 

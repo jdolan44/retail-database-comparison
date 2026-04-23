@@ -14,6 +14,9 @@ import edu.scranton.service.interfaces.ProductManager;
 import edu.scranton.service.interfaces.PurchaseOrderManager;
 import edu.scranton.transfer.CustomerProductOrderCount;
 import edu.scranton.transfer.CustomerSpending;
+import edu.scranton.transfer.NewCustomerData;
+import edu.scranton.transfer.NewProductData;
+import edu.scranton.transfer.NewPurchaseOrderData;
 import edu.scranton.transfer.ProductPurchaseCount;
 
 public class Service {
@@ -34,8 +37,8 @@ public class Service {
     }
 
     // Customer methods
-    public boolean addCustomer(Customer customer) {
-        return customerManager.addCustomer(customer);
+    public Optional<Customer> addCustomer(NewCustomerData newCustomerData) {
+        return customerManager.addCustomer(newCustomerData);
     }
 
     public Customer getCustomerById(String id) {
@@ -55,8 +58,8 @@ public class Service {
     }
 
     // Product methods
-    public boolean addProduct(Product product) {
-        return productManager.addProduct(product);
+    public Optional<Product> addProduct(NewProductData newProductData) {
+        return productManager.addProduct(newProductData);
     }
 
     public Product getProductById(String id) {
@@ -76,8 +79,8 @@ public class Service {
     }
 
     // PurchaseOrder methods
-    public boolean addPurchaseOrder(PurchaseOrder purchaseOrder) {
-        return purchaseOrderManager.addPurchaseOrder(purchaseOrder);
+    public Optional<PurchaseOrder> addPurchaseOrder(NewPurchaseOrderData newPurchaseOrderData) {
+        return purchaseOrderManager.addPurchaseOrder(newPurchaseOrderData);
     }
 
     public PurchaseOrder getPurchaseOrderById(String id) {

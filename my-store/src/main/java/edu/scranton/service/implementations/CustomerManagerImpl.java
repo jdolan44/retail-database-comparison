@@ -1,10 +1,12 @@
 package edu.scranton.service.implementations;
 
 import java.util.List;
+import java.util.Optional;
 
 import edu.scranton.database.Repository;
 import edu.scranton.entity.Customer;
 import edu.scranton.service.interfaces.CustomerManager;
+import edu.scranton.transfer.NewCustomerData;
 
 public class CustomerManagerImpl implements CustomerManager {
     private final Repository repository;
@@ -14,8 +16,8 @@ public class CustomerManagerImpl implements CustomerManager {
     }
 
     @Override
-    public boolean addCustomer(Customer customer) {
-        return repository.addCustomer(customer);
+    public Optional<Customer> addCustomer(NewCustomerData newCustomerData) {
+        return repository.addCustomer(newCustomerData);
     }
 
     @Override

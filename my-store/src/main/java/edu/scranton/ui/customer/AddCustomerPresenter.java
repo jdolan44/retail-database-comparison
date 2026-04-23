@@ -2,8 +2,8 @@ package edu.scranton.ui.customer;
 
 import java.util.Scanner;
 
-import edu.scranton.entity.Customer;
 import edu.scranton.service.Service;
+import edu.scranton.transfer.NewCustomerData;
 import edu.scranton.ui.customer.views.AddCustomerView;
 
 public class AddCustomerPresenter {
@@ -19,8 +19,8 @@ public class AddCustomerPresenter {
         String name = addCustomerView.getName();
         String address = addCustomerView.getAddress();
         try {
-            Customer customer = new Customer(name, address);
-            if (service.addCustomer(customer)) {
+            NewCustomerData newCustomerData = new NewCustomerData(name, address);
+            if (service.addCustomer(newCustomerData).isPresent()) {
                 addCustomerView.displayMessage("Customer added successfully!");
             } else {
                 addCustomerView.displayMessage("Customer could not be saved.");

@@ -1,10 +1,12 @@
 package edu.scranton.service.implementations;
 
 import java.util.List;
+import java.util.Optional;
 
 import edu.scranton.database.Repository;
 import edu.scranton.entity.Product;
 import edu.scranton.service.interfaces.ProductManager;
+import edu.scranton.transfer.NewProductData;
 
 public class ProductManagerImpl implements ProductManager {
     private final Repository repository;
@@ -14,8 +16,8 @@ public class ProductManagerImpl implements ProductManager {
     }
 
     @Override
-    public boolean addProduct(Product product) {
-        return repository.addProduct(product);
+    public Optional<Product> addProduct(NewProductData newProductData) {
+        return repository.addProduct(newProductData);
     }
 
     @Override

@@ -2,8 +2,8 @@ package edu.scranton.ui.product;
 
 import java.util.Scanner;
 
-import edu.scranton.entity.Product;
 import edu.scranton.service.Service;
+import edu.scranton.transfer.NewProductData;
 import edu.scranton.ui.product.views.AddProductView;
 
 public class AddProductPresenter {
@@ -20,8 +20,8 @@ public class AddProductPresenter {
         String description = addProductView.getDescription();
         double price = addProductView.getPrice();
         try {
-            Product product = new Product(name, description, price);
-            if (service.addProduct(product)) {
+            NewProductData newProductData = new NewProductData(name, description, price);
+            if (service.addProduct(newProductData).isPresent()) {
                 addProductView.displayMessage("Product added successfully!");
             } else {
                 addProductView.displayMessage("Product could not be saved.");

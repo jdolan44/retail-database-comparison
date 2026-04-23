@@ -2,11 +2,13 @@ package edu.scranton.database.implementations;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import com.mongodb.client.MongoDatabase;
 
 import edu.scranton.database.interfaces.PurchaseOrderDao;
 import edu.scranton.entity.PurchaseOrder;
+import edu.scranton.transfer.NewPurchaseOrderData;
 
 public class PurchaseOrderDaoMongo implements PurchaseOrderDao {
 
@@ -19,8 +21,8 @@ public class PurchaseOrderDaoMongo implements PurchaseOrderDao {
     }
 
     @Override
-    public boolean addPurchaseOrder(PurchaseOrder purchaseOrder) {
-        return false; // TODO
+    public Optional<PurchaseOrder> addPurchaseOrder(NewPurchaseOrderData newPurchaseOrderData) {
+        return Optional.empty(); // TODO
     }
 
     @Override

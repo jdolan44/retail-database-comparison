@@ -7,6 +7,7 @@ import java.util.Scanner;
 import edu.scranton.entity.LineItem;
 import edu.scranton.entity.PurchaseOrder;
 import edu.scranton.service.Service;
+import edu.scranton.transfer.NewPurchaseOrderData;
 import edu.scranton.ui.PromptDialogs;
 import edu.scranton.ui.customer.CustomerIdPrompt;
 import edu.scranton.ui.line_item.ProductIdPrompt;
@@ -32,9 +33,10 @@ public class AddPurchaseOrderPresenter {
         }
         String customerId = customerIdOpt.get();
         try {
-            PurchaseOrder purchaseOrder = new PurchaseOrder(customerId, addPurchaseOrderView.getOrderDate());
-            if (service.addPurchaseOrder(purchaseOrder)) {
-                String newOrderId = purchaseOrder.getId();
+            NewPurchaseOrderData newPurchaseOrderData = new NewPurchaseOrderData(customerId, addPurchaseOrderView.getOrderDate());
+            Optional<PurchaseOrder> savedPurchaseOrder = service.addPurchaseOrder(newPurchaseOrderData);
+            if (savedPurchaseOrder.isPresent()) {
+                String newOrderId = savedPurchaseOrder.get().getId();
                 addPurchaseOrderView.displayMessage("Purchase order added successfully! New order ID: " + newOrderId);
                 if (PromptDialogs.askYesNo(scanner, "Manage line items for this order now? (y/n): ")) {
                     manageLineItemsForOrder(newOrderId);

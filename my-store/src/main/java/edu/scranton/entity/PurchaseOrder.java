@@ -1,18 +1,11 @@
 package edu.scranton.entity;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 
 public class PurchaseOrder {
     private final String id;
     private final String customerId;
     private LocalDateTime orderDate;
-
-    public PurchaseOrder(String customerId, LocalDateTime orderDate) {
-        this.id = UUID.randomUUID().toString();
-        this.customerId = requireNonBlank(customerId, "customerId");
-        this.orderDate = requireNonNull(orderDate, "orderDate");
-    }
 
     public PurchaseOrder(String id, String customerId, LocalDateTime orderDate) {
         this.id = requireNonBlank(id, "id");
