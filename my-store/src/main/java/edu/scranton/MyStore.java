@@ -35,10 +35,8 @@ public class MyStore {
 
     public void begin() {
         /* need to get connection string from mongo browser I think? */
-        String uri = "";
-        String user = "";
-        String password = "";
-        String databaseName = "";
+        String uri = "mongodb://admin:password123@localhost:27017";
+        String databaseName = "my_store_db";
 
         try (MongoClient mongoClient = MongoClients.create(uri); 
             Scanner scanner = new Scanner(System.in)) {
