@@ -3,8 +3,15 @@ package edu.scranton.database.implementations;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.time.LocalDateTime;
 
 import com.mongodb.client.MongoDatabase;
+import com.mongodb.client.MongoCollection;
+import com.mongodb.client.result.DeleteResult;
+import com.mongodb.client.result.UpdateResult;
+import org.bson.Document;
+import org.bson.types.ObjectId;
+import static com.mongodb.client.model.Filters.eq;
 
 import edu.scranton.database.interfaces.PurchaseOrderDao;
 import edu.scranton.entity.PurchaseOrder;
@@ -12,41 +19,102 @@ import edu.scranton.transfer.NewPurchaseOrderData;
 
 public class PurchaseOrderDaoMongo implements PurchaseOrderDao {
 
-    // TODO DAOs won't need drivers anymore (huh didn't see this until most of my changes... why do you say?)
-    private final MongoDatabase driver;
-
+    private final MongoCollection<Document> purchaseOrderCollection;
 
     public PurchaseOrderDaoMongo(MongoDatabase driver) {
-        this.driver = driver;
+        this.purchaseOrderCollection = driver.getCollection("purchaseOrders");
     }
 
     @Override
     public Optional<PurchaseOrder> addPurchaseOrder(NewPurchaseOrderData newPurchaseOrderData) {
-        return Optional.empty(); // TODO
+        try {
+            Document newPurchaseOrder = new Document("customerId", newPurchaseOrderData.customerId()).append("orderDate",
+                    newPurchaseOrderData.orderDate());
+            purchaseOrderCollection.insertOne(newPurchaseOrder);
+            String purchaseOrderId = newPurchaseOrder.getObjectId("_id").toString();
+
+            PurchaseOrder purchaseOrder = new PurchaseOrder(purchaseOrderId, newPurchaseOrderData.customerId(), newPurchaseOrderData.orderDate());
+            return Optional.of(purchaseOrder);
+        } catch (Exception e) {
+            return Optional.empty();
+        }
     }
 
     @Override
     public Optional<PurchaseOrder> getPurchaseOrderById(String id) {
-        return Optional.empty(); // TODO
+        try {
+            Document targetPurchaseOrder = purchaseOrderCollection.find(eq("_id", new ObjectId(id))).first();
+            if (targetPurchaseOrder != null) {
+                PurchaseOrder purchaseOrder = documentToPurchaseOrder(targetPurchaseOrder);
+                return Optional.of(purchaseOrder);
+            }
+            return Optional.empty();
+        } catch (Exception e) {
+            return Optional.empty();
+        }
     }
 
     @Override
     public List<PurchaseOrder> getAllPurchaseOrders() {
-        return new ArrayList<>(); // TODO
+        try {
+            List<PurchaseOrder> purchaseOrders = new ArrayList<>();
+            for (Document document : purchaseOrderCollection.find()) {
+                purchaseOrders.add(documentToPurchaseOrder(document));
+            }
+            return purchaseOrders;
+        } catch (Exception e) {
+            return new ArrayList<>();
+        }
     }
 
     @Override
     public List<PurchaseOrder> getPurchaseOrdersByCustomerId(String customerId) {
-        return new ArrayList<>(); // TODO
+        try {
+            List<PurchaseOrder> purchaseOrders = new ArrayList<>();
+            for (Document document : purchaseOrderCollection.find(eq("customerId", customerId))) {
+                purchaseOrders.add(documentToPurchaseOrder(document));
+            }
+            return purchaseOrders;
+        } catch (Exception e) {
+            return new ArrayList<>();
+        }
     }
 
     @Override
     public boolean updatePurchaseOrder(PurchaseOrder purchaseOrder) {
-        return false; // TODO
+        try {
+            Document updatedFields = purchaseOrderToDocument(purchaseOrder);
+            Document updatedPurchaseOrder = new Document("$set", updatedFields);
+
+            UpdateResult result = purchaseOrderCollection.updateOne(
+                eq("_id", new ObjectId(purchaseOrder.getId())),
+                updatedPurchaseOrder
+            );
+            return result.getMatchedCount() > 0;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     @Override
     public boolean deletePurchaseOrder(String id) {
-        return false; // TODO
+        try {
+            DeleteResult result = purchaseOrderCollection.deleteOne(eq("_id", new ObjectId(id)));
+            return result.getDeletedCount() > 0;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private PurchaseOrder documentToPurchaseOrder(Document doc) {
+        String id = doc.getObjectId("_id").toString();
+        String customerId = doc.getString("customerId");
+        LocalDateTime orderDate = LocalDateTime.parse(doc.getString("orderDate"));
+        return new PurchaseOrder(id, customerId, orderDate);
+    }
+
+    private Document purchaseOrderToDocument(PurchaseOrder purchaseOrder) {
+        return new Document("customerId", purchaseOrder.getCustomerId())
+                .append("orderDate", purchaseOrder.getOrderDate());
     }
 }
