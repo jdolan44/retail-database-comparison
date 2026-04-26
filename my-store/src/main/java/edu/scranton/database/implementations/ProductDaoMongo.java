@@ -5,6 +5,12 @@ import java.util.List;
 import java.util.Optional;
 
 import com.mongodb.client.MongoDatabase;
+import com.mongodb.client.MongoCollection;
+import com.mongodb.client.result.DeleteResult;
+import com.mongodb.client.result.UpdateResult;
+import org.bson.Document;
+import org.bson.types.ObjectId;
+import static com.mongodb.client.model.Filters.eq;
 
 import edu.scranton.database.interfaces.ProductDao;
 import edu.scranton.entity.Product;
@@ -12,34 +18,91 @@ import edu.scranton.transfer.NewProductData;
 
 public class ProductDaoMongo implements ProductDao {
 
-    private final MongoDatabase driver;
+    private final MongoCollection<Document> productCollection;
 
     public ProductDaoMongo(MongoDatabase driver) {
-        this.driver = driver;
+        this.productCollection = driver.getCollection("products");
     }
 
     @Override
     public Optional<Product> addProduct(NewProductData newProductData) {
-        return Optional.empty(); // TODO
+        try {
+            Document newProduct = new Document("name", newProductData.name()).append("description", newProductData.description()).append("price", newProductData.price());
+            productCollection.insertOne(newProduct);
+            String productId = newProduct.getObjectId("_id").toString();
+
+            Product product = new Product(productId, newProductData.name(), newProductData.description(), newProductData.price());
+            return Optional.of(product);
+        } catch (Exception e) {
+            return Optional.empty();
+        }
     }
 
     @Override
     public Optional<Product> getProductById(String id) {
-        return Optional.empty(); // TODO
+        try {
+            Document targetProduct = productCollection.find(eq("_id", new ObjectId(id))).first();
+            if (targetProduct != null) {
+                Product product = documentToProduct(targetProduct);
+                return Optional.of(product);
+            }
+            return Optional.empty();
+        } catch (Exception e) {
+            return Optional.empty();
+        }
     }
 
     @Override
     public List<Product> getAllProducts() {
-        return new ArrayList<>(); // TODO
+        try {
+            List<Product> products = new ArrayList<>();
+            for (Document document : productCollection.find()) {
+                products.add(documentToProduct(document));
+            }
+            return products;
+        } catch (Exception e) {
+            return new ArrayList<>();
+        }
     }
 
     @Override
     public boolean updateProduct(Product product) {
-        return false; // TODO
+        try {
+            Document updatedFields = productToDocument(product);
+            Document updatedProduct = new Document("$set", updatedFields);
+
+            UpdateResult result = productCollection.updateOne(
+                eq("_id", new ObjectId(product.getId())),
+                updatedProduct
+            );
+            return result.getMatchedCount() > 0;
+        } catch (Exception e) {
+            return false;
+        }
+
     }
 
     @Override
     public boolean deleteProduct(String id) {
-        return false; // TODO
+        try {
+            DeleteResult result = productCollection.deleteOne(eq("_id", new ObjectId(id)));
+            return result.getDeletedCount() > 0;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private Product documentToProduct(Document doc) {
+        String id = doc.getObjectId("_id").toString();
+        String name = doc.getString("name");
+        String description = doc.getString("description");
+        double price = doc.getDouble("price");
+        return new Product(id, name, description, price);
+    }
+
+    private Document productToDocument(Product product) {
+        return new Document("name", product.getName())
+                .append("description", product.getDescription())
+                .append("price", product.getPrice());
     }
 }
