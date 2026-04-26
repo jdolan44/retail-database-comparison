@@ -1,9 +1,12 @@
 package edu.scranton.database.implementations;
 
 import java.util.ArrayList;
+import java.util.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.MongoCollection;
@@ -28,8 +31,8 @@ public class PurchaseOrderDaoMongo implements PurchaseOrderDao {
     @Override
     public Optional<PurchaseOrder> addPurchaseOrder(NewPurchaseOrderData newPurchaseOrderData) {
         try {
-            Document newPurchaseOrder = new Document("customerId", newPurchaseOrderData.customerId()).append("orderDate",
-                    newPurchaseOrderData.orderDate());
+            Document newPurchaseOrder = new Document("customerId", newPurchaseOrderData.customerId())
+                .append("orderDate", newPurchaseOrderData.orderDate().toString());
             purchaseOrderCollection.insertOne(newPurchaseOrder);
             String purchaseOrderId = newPurchaseOrder.getObjectId("_id").toString();
 
@@ -109,12 +112,22 @@ public class PurchaseOrderDaoMongo implements PurchaseOrderDao {
     private PurchaseOrder documentToPurchaseOrder(Document doc) {
         String id = doc.getObjectId("_id").toString();
         String customerId = doc.getString("customerId");
-        LocalDateTime orderDate = LocalDateTime.parse(doc.getString("orderDate"));
+        LocalDateTime orderDate = readOrderDate(doc.get("orderDate"));
         return new PurchaseOrder(id, customerId, orderDate);
     }
 
     private Document purchaseOrderToDocument(PurchaseOrder purchaseOrder) {
         return new Document("customerId", purchaseOrder.getCustomerId())
-                .append("orderDate", purchaseOrder.getOrderDate());
+                .append("orderDate", purchaseOrder.getOrderDate().toString());
+    }
+
+    private LocalDateTime readOrderDate(Object rawOrderDate) {
+        if (rawOrderDate instanceof String orderDateString) {
+            return LocalDateTime.parse(orderDateString);
+        }
+        if (rawOrderDate instanceof Date orderDate) {
+            return Instant.ofEpochMilli(orderDate.getTime()).atZone(ZoneId.systemDefault()).toLocalDateTime();
+        }
+        throw new IllegalArgumentException("Unsupported orderDate value: " + rawOrderDate);
     }
 }
