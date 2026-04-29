@@ -13,12 +13,14 @@ import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.Accumulators;
 import com.mongodb.client.model.Aggregates;
 import com.mongodb.client.model.Filters;
+import com.mongodb.client.model.Sorts;
 
 import org.bson.Document;
 import org.bson.types.ObjectId;
 
 import edu.scranton.database.interfaces.AnalyticsDao;
 import edu.scranton.entity.Customer;
+import edu.scranton.entity.Product;
 import edu.scranton.transfer.CustomerProductOrderCount;
 import edu.scranton.transfer.CustomerSpending;
 import edu.scranton.transfer.ProductPurchaseCount;
@@ -70,7 +72,6 @@ public class AnalyticsDaoMongo implements AnalyticsDao {
                 result.add(new CustomerProductOrderCount(c, totalOrders));
             }
         } catch (Exception e) {
-            e.printStackTrace();
         }
 
         return result;
@@ -83,14 +84,36 @@ public class AnalyticsDaoMongo implements AnalyticsDao {
          * go through all line items, find the most common product IDs, return those
          * products
          */
-        return new ArrayList<>(); // TODO
+        List<ProductPurchaseCount> result = new ArrayList<>();
+        try {
+            AggregateIterable<Document> docs = lineItemCollection
+                    .aggregate(Arrays.asList(
+                            Aggregates.group(
+                                    "$productId",
+                                    Accumulators.sum("totalOrdered", 1)),
+                            Aggregates.sort(Sorts.descending("totalOrdered")),
+                            Aggregates.limit(topN),
+                            // get product info
+                            Aggregates.lookup("products", "_id", "_id", "product"),
+                            Aggregates.unwind("$product")));
+            for (Document doc : docs) {
+                System.out.println(doc);
+                int totalOrders = doc.getInteger("totalOrdered");
+                Product p = documentToProduct(doc.get("product", Document.class));
+                result.add(new ProductPurchaseCount(p, totalOrders));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return result;
     }
 
     @Override
     public List<CustomerSpending> getTopSpendingCustomers(int topN) {
         // who spent the most?
         /*
-         * 
+         * 3 lookups probably...
          */
         return new ArrayList<>(); // TODO
     }
@@ -100,5 +123,13 @@ public class AnalyticsDaoMongo implements AnalyticsDao {
         String name = doc.getString("name");
         String address = doc.getString("address");
         return new Customer(id, name, address);
+    }
+
+    private Product documentToProduct(Document doc) {
+        String id = doc.getObjectId("_id").toString();
+        String name = doc.getString("name");
+        String description = doc.getString("description");
+        double price = Double.parseDouble(doc.get("price").toString());
+        return new Product(id, name, description, price);
     }
 }
