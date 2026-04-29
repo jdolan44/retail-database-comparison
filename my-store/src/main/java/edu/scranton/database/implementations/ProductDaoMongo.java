@@ -1,7 +1,9 @@
 package edu.scranton.database.implementations;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import com.mongodb.client.MongoDatabase;
@@ -99,12 +101,30 @@ public class ProductDaoMongo implements ProductDao {
         String name = doc.getString("name");
         String description = doc.getString("description");
         double price = Double.parseDouble(doc.get("price").toString());
-        return new Product(id, name, description, price);
+        
+        // additional attributes (all fields except known ones)
+        Map<String, String> additionalAttributes = new HashMap<>();
+        for (String key : doc.keySet()) {
+            if (!key.equals("_id") && !key.equals("name") && !key.equals("description") && !key.equals("price")) {
+                Object value = doc.get(key);
+                if (value != null) {
+                    additionalAttributes.put(key, value.toString());
+                }
+            }
+        }
+        
+        return new Product(id, name, description, price, additionalAttributes);
     }
 
     private Document productToDocument(Product product) {
-        return new Document("name", product.getName())
+        Document doc = new Document("name", product.getName())
                 .append("description", product.getDescription())
                 .append("price", product.getPrice());
+        
+        for (Map.Entry<String, String> entry : product.getAdditionalAttributes().entrySet()) {
+            doc.append(entry.getKey(), entry.getValue());
+        }
+        
+        return doc;
     }
 }

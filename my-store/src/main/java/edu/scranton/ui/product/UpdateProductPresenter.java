@@ -1,5 +1,6 @@
 package edu.scranton.ui.product;
 
+import java.util.Optional;
 import java.util.Scanner;
 
 import edu.scranton.entity.Product;
@@ -26,7 +27,8 @@ public class UpdateProductPresenter {
             updateProductView.displayMessage("Product ID cannot be blank.");
             return;
         }
-        if (service.getProductById(productId).isEmpty()) {
+        Optional<Product> existing = service.getProductById(productId);
+        if (existing.isEmpty()) {
             updateProductView.displayMessage("Product with ID " + productId + " not found.");
             return;
         }
@@ -34,7 +36,8 @@ public class UpdateProductPresenter {
         String newDescription = updateProductView.getNewDescription();
         double newPrice = updateProductView.getNewPrice();
         try {
-            Product newProductData = new Product(productId, newName, newDescription, newPrice);
+            // Preserve additionalAttributes from existing product
+            Product newProductData = new Product(productId, newName, newDescription, newPrice, existing.get().getAdditionalAttributes());
             if (service.updateProduct(newProductData)) {
                 updateProductView.displayMessage("Product updated successfully.");
             } else {

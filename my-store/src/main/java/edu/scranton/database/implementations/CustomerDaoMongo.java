@@ -1,7 +1,9 @@
 package edu.scranton.database.implementations;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import com.mongodb.client.MongoDatabase;
@@ -96,11 +98,29 @@ public class CustomerDaoMongo implements CustomerDao {
         String id = doc.getObjectId("_id").toString();
         String name = doc.getString("name");
         String address = doc.getString("address");
-        return new Customer(id, name, address);
+        
+        // additional attributes (all fields except known ones)
+        Map<String, String> additionalAttributes = new HashMap<>();
+        for (String key : doc.keySet()) {
+            if (!key.equals("_id") && !key.equals("name") && !key.equals("address")) {
+                Object value = doc.get(key);
+                if (value != null) {
+                    additionalAttributes.put(key, value.toString());
+                }
+            }
+        }
+        
+        return new Customer(id, name, address, additionalAttributes);
     }
 
     private Document customerToDocument(Customer customer) {
-        return new Document("name", customer.getName())
+        Document doc = new Document("name", customer.getName())
                 .append("address", customer.getAddress());
+        
+        for (Map.Entry<String, String> entry : customer.getAdditionalAttributes().entrySet()) {
+            doc.append(entry.getKey(), entry.getValue());
+        }
+        
+        return doc;
     }
 }

@@ -35,7 +35,8 @@ public class UpdateCustomerPresenter {
         String newName = updateCustomerView.getNewName();
         String newAddress = updateCustomerView.getNewAddress();
         try {
-            Customer newCustomerData = new Customer(customerId, newName, newAddress);
+            // Preserve additionalAttributes from existing customer
+            Customer newCustomerData = new Customer(customerId, newName, newAddress, existing.get().getAdditionalAttributes());
             if (service.updateCustomer(newCustomerData)) {
                 updateCustomerView.displayMessage("Customer updated successfully.");
             } else {
