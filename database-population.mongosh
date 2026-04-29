@@ -19,6 +19,8 @@ db.customers.insertMany([
 const product01Id = ObjectId();
 const product02Id = ObjectId();
 const product03Id = ObjectId();
+const product04Id = ObjectId();
+const product05Id = ObjectId();
 db.products.insertMany([
 {
     _id: product01Id,
@@ -47,14 +49,14 @@ db.products.insertMany([
 {
     _id: product04Id,
     name: 'Flamin\' Hot Cheetos',
-    description: 'You're gonna need a glass of milk.',
+    description: 'You\'re gonna need a glass of milk.',
     price: 4.0,
     color: 'Red'
 },
 {
     _id: product05Id,
     name: 'Cheddar Bay Biscuits',
-    description: 'Red Lobster's saving grace.',
+    description: 'Red Lobster\'s saving grace.',
     price: 10.0,
     containsLactose: 'Unfortunately yes'
 }
@@ -140,7 +142,7 @@ db.lineItems.insertMany([
     lineNumber: 2,
     productId: product05Id,
     quantity: 7
-},
+}
 ]);
 
 const purchaseOrder05Id = ObjectId();
