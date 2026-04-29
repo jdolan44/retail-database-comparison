@@ -2,7 +2,6 @@ package edu.scranton.database.implementations;
 
 import static com.mongodb.client.model.Filters.gt;
 
-import java.lang.annotation.Documented;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -14,6 +13,7 @@ import com.mongodb.client.model.Accumulators;
 import com.mongodb.client.model.Aggregates;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.Sorts;
+import com.mongodb.client.model.Projections;
 
 import org.bson.Document;
 import org.bson.types.ObjectId;
@@ -27,16 +27,10 @@ import edu.scranton.transfer.ProductPurchaseCount;
 
 public class AnalyticsDaoMongo implements AnalyticsDao {
 
-    private final MongoDatabase driver;
-    private final MongoCollection<Document> customerCollection;
     private final MongoCollection<Document> lineItemCollection;
-    private final MongoCollection<Document> productCollection;
 
     public AnalyticsDaoMongo(MongoDatabase driver) {
-        this.driver = driver;
-        this.customerCollection = driver.getCollection("customers");
         this.lineItemCollection = driver.getCollection("lineItems");
-        this.productCollection = driver.getCollection("product");
     }
 
     @Override
@@ -115,7 +109,47 @@ public class AnalyticsDaoMongo implements AnalyticsDao {
         /*
          * 3 lookups probably...
          */
-        return new ArrayList<>(); // TODO
+        List<CustomerSpending> result = new ArrayList<>();
+        try {
+            AggregateIterable<Document> docs = lineItemCollection
+                    .aggregate(Arrays.asList(
+                            // lookup product to get price for each line item
+                            Aggregates.lookup("products", "productId", "_id", "product"),
+                            Aggregates.unwind("$product"),
+                            // calculate spending per line item (quantity * price)
+                            Aggregates.project(
+                                    Projections.fields(
+                                            Projections.include("orderId"),
+                                            Projections.computed(
+                                                    "spending",
+                                                    new Document("$multiply", Arrays.asList(
+                                                            "$quantity",
+                                                            new Document("$toDouble", "$product.price")))))),
+                            // get purchase order for each
+                            Aggregates.lookup("purchaseOrder", "orderId", "_id", "order"),
+                            Aggregates.unwind("$order"),
+                            // group by customer and sum total spending
+                            Aggregates.group(
+                                    "$order.customerId",
+                                    Accumulators.sum("totalSpending", "$spending")),
+                            // sort by total spending descending
+                            Aggregates.sort(Sorts.descending("totalSpending")),
+                            Aggregates.limit(topN),
+                            // lookup customer info
+                            Aggregates.lookup("customers", "_id", "_id", "customer"),
+                            Aggregates.unwind("$customer")
+                    // end aggregation
+                    ));
+            for (Document doc : docs) {
+                double spending = doc.getDouble("totalSpending");
+                Customer c = documentToCustomer(doc.get("customer", Document.class));
+                result.add(new CustomerSpending(c, spending));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return result;
     }
 
     private Customer documentToCustomer(Document doc) {
