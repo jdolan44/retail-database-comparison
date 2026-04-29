@@ -27,11 +27,13 @@ public class ProductDaoMongo implements ProductDao {
     @Override
     public Optional<Product> addProduct(NewProductData newProductData) {
         try {
-            Document newProduct = new Document("name", newProductData.name()).append("description", newProductData.description()).append("price", newProductData.price());
+            Document newProduct = new Document("name", newProductData.name())
+                    .append("description", newProductData.description()).append("price", newProductData.price());
             productCollection.insertOne(newProduct);
             String productId = newProduct.getObjectId("_id").toString();
 
-            Product product = new Product(productId, newProductData.name(), newProductData.description(), newProductData.price());
+            Product product = new Product(productId, newProductData.name(), newProductData.description(),
+                    newProductData.price());
             return Optional.of(product);
         } catch (Exception e) {
             return Optional.empty();
@@ -61,6 +63,7 @@ public class ProductDaoMongo implements ProductDao {
             }
             return products;
         } catch (Exception e) {
+            e.printStackTrace();
             return new ArrayList<>();
         }
     }
@@ -72,9 +75,8 @@ public class ProductDaoMongo implements ProductDao {
             Document updatedProduct = new Document("$set", updatedFields);
 
             UpdateResult result = productCollection.updateOne(
-                eq("_id", new ObjectId(product.getId())),
-                updatedProduct
-            );
+                    eq("_id", new ObjectId(product.getId())),
+                    updatedProduct);
             return result.getMatchedCount() > 0;
         } catch (Exception e) {
             return false;
@@ -96,7 +98,7 @@ public class ProductDaoMongo implements ProductDao {
         String id = doc.getObjectId("_id").toString();
         String name = doc.getString("name");
         String description = doc.getString("description");
-        double price = doc.getDouble("price");
+        double price = Double.parseDouble(doc.get("price").toString());
         return new Product(id, name, description, price);
     }
 
