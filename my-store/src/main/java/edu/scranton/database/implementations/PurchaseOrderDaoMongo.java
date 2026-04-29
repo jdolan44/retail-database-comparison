@@ -25,18 +25,19 @@ public class PurchaseOrderDaoMongo implements PurchaseOrderDao {
     private final MongoCollection<Document> purchaseOrderCollection;
 
     public PurchaseOrderDaoMongo(MongoDatabase driver) {
-        this.purchaseOrderCollection = driver.getCollection("purchaseOrders");
+        this.purchaseOrderCollection = driver.getCollection("purchaseOrder");
     }
 
     @Override
     public Optional<PurchaseOrder> addPurchaseOrder(NewPurchaseOrderData newPurchaseOrderData) {
         try {
             Document newPurchaseOrder = new Document("customerId", newPurchaseOrderData.customerId())
-                .append("orderDate", newPurchaseOrderData.orderDate().toString());
+                    .append("orderDate", newPurchaseOrderData.orderDate().toString());
             purchaseOrderCollection.insertOne(newPurchaseOrder);
             String purchaseOrderId = newPurchaseOrder.getObjectId("_id").toString();
 
-            PurchaseOrder purchaseOrder = new PurchaseOrder(purchaseOrderId, newPurchaseOrderData.customerId(), newPurchaseOrderData.orderDate());
+            PurchaseOrder purchaseOrder = new PurchaseOrder(purchaseOrderId, newPurchaseOrderData.customerId(),
+                    newPurchaseOrderData.orderDate());
             return Optional.of(purchaseOrder);
         } catch (Exception e) {
             return Optional.empty();
@@ -90,9 +91,8 @@ public class PurchaseOrderDaoMongo implements PurchaseOrderDao {
             Document updatedPurchaseOrder = new Document("$set", updatedFields);
 
             UpdateResult result = purchaseOrderCollection.updateOne(
-                eq("_id", new ObjectId(purchaseOrder.getId())),
-                updatedPurchaseOrder
-            );
+                    eq("_id", new ObjectId(purchaseOrder.getId())),
+                    updatedPurchaseOrder);
             return result.getMatchedCount() > 0;
         } catch (Exception e) {
             return false;
@@ -111,7 +111,7 @@ public class PurchaseOrderDaoMongo implements PurchaseOrderDao {
 
     private PurchaseOrder documentToPurchaseOrder(Document doc) {
         String id = doc.getObjectId("_id").toString();
-        String customerId = doc.getString("customerId");
+        String customerId = doc.getObjectId("customerId").toString();
         LocalDateTime orderDate = readOrderDate(doc.get("orderDate"));
         return new PurchaseOrder(id, customerId, orderDate);
     }
