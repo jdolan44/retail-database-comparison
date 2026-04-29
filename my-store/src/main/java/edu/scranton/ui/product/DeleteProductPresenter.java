@@ -1,7 +1,9 @@
 package edu.scranton.ui.product;
 
 import java.util.Scanner;
+import java.util.List;
 
+import edu.scranton.entity.Product;
 import edu.scranton.service.Service;
 import edu.scranton.ui.PromptDialogs;
 import edu.scranton.ui.product.views.DeleteProductView;
@@ -16,19 +18,22 @@ public class DeleteProductPresenter {
     }
 
     public void begin() {
-        String productId = deleteProductView.getProductId();
-        if (PromptDialogs.isCancel(productId)) {
+        PromptDialogs.section("Delete product");
+        List<Product> products = service.getAllProducts();
+        if (products == null || products.isEmpty()) {
+            deleteProductView.displayMessage("(No products available.)");
+            return;
+        }
+        int selection = deleteProductView.getProductSelection(products);
+        if (selection == -1) {
             deleteProductView.displayMessage("Cancelled.");
             return;
         }
-        if (productId.isBlank()) {
-            deleteProductView.displayMessage("Product ID cannot be blank.");
+        if (selection == -2) {
+            deleteProductView.displayMessage("Invalid selection.");
             return;
         }
-        if (service.getProductById(productId).isEmpty()) {
-            deleteProductView.displayMessage("Product with ID " + productId + " not found.");
-            return;
-        }
+        String productId = products.get(selection).getId();
         if (service.deleteProduct(productId)) {
             deleteProductView.displayMessage("Product deleted successfully!");
         } else {

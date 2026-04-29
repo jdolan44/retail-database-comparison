@@ -1,7 +1,7 @@
 package edu.scranton.ui.customer;
 
 import java.util.Scanner;
-import java.util.Optional;
+import java.util.List;
 
 import edu.scranton.entity.Customer;
 import edu.scranton.service.Service;
@@ -19,20 +19,20 @@ public class ViewCustomerPresenter {
 
     public void begin() {
         PromptDialogs.section("View customer");
-        String customerId = viewCustomerView.getCustomerId();
-        if (PromptDialogs.isCancel(customerId)) {
+        List<Customer> customers = service.getAllCustomers();
+        if (customers == null || customers.isEmpty()) {
+            viewCustomerView.displayMessage("(No customers available.)");
+            return;
+        }
+        int selection = viewCustomerView.getCustomerSelection(customers);
+        if (selection == -1) {
             viewCustomerView.displayMessage("Cancelled.");
             return;
         }
-        if (customerId.isBlank()) {
-            viewCustomerView.displayMessage("Customer ID cannot be blank.");
+        if (selection == -2) {
+            viewCustomerView.displayMessage("Invalid selection.");
             return;
         }
-        Optional<Customer> customer = service.getCustomerById(customerId);
-        if (customer.isPresent()) {
-            viewCustomerView.displayCustomer(customer.get());
-        } else {
-            viewCustomerView.displayMessage("Customer with ID " + customerId + " not found.");
-        }
+        viewCustomerView.displayCustomer(customers.get(selection));
     }
 }

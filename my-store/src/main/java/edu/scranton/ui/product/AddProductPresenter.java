@@ -1,5 +1,6 @@
 package edu.scranton.ui.product;
 
+import java.util.Map;
 import java.util.Scanner;
 
 import edu.scranton.service.Service;
@@ -19,8 +20,9 @@ public class AddProductPresenter {
         String name = addProductView.getName();
         String description = addProductView.getDescription();
         double price = addProductView.getPrice();
+        Map<String, String> additionalAttributes = addProductView.getAdditionalAttributes();
         try {
-            NewProductData newProductData = new NewProductData(name, description, price);
+            NewProductData newProductData = new NewProductData(name, description, price, additionalAttributes);
             if (service.addProduct(newProductData).isPresent()) {
                 addProductView.displayMessage("Product added successfully!");
             } else {

@@ -1,7 +1,7 @@
 package edu.scranton.ui.customer;
 
 import java.util.Scanner;
-import java.util.Optional;
+import java.util.List;
 
 import edu.scranton.entity.Customer;
 import edu.scranton.service.Service;
@@ -18,25 +18,27 @@ public class UpdateCustomerPresenter {
     }
 
     public void begin() {
-        String customerId = updateCustomerView.getCustomerId();
-        if (PromptDialogs.isCancel(customerId)) {
+        PromptDialogs.section("Update customer");
+        List<Customer> customers = service.getAllCustomers();
+        if (customers == null || customers.isEmpty()) {
+            updateCustomerView.displayMessage("(No customers available.)");
+            return;
+        }
+        int selection = updateCustomerView.getCustomerSelection(customers);
+        if (selection == -1) {
             updateCustomerView.displayMessage("Cancelled.");
             return;
         }
-        if (customerId.isBlank()) {
-            updateCustomerView.displayMessage("Customer ID cannot be blank.");
+        if (selection == -2) {
+            updateCustomerView.displayMessage("Invalid selection.");
             return;
         }
-        Optional<Customer> existing = service.getCustomerById(customerId);
-        if (existing.isEmpty()) {
-            updateCustomerView.displayMessage("Customer with ID " + customerId + " not found.");
-            return;
-        }
+        String customerId = customers.get(selection).getId();
         String newName = updateCustomerView.getNewName();
         String newAddress = updateCustomerView.getNewAddress();
         try {
             // Preserve additionalAttributes from existing customer
-            Customer newCustomerData = new Customer(customerId, newName, newAddress, existing.get().getAdditionalAttributes());
+            Customer newCustomerData = new Customer(customerId, newName, newAddress, customers.get(selection).getAdditionalAttributes());
             if (service.updateCustomer(newCustomerData)) {
                 updateCustomerView.displayMessage("Customer updated successfully.");
             } else {

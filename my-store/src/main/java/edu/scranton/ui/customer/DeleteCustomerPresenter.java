@@ -1,7 +1,9 @@
 package edu.scranton.ui.customer;
 
 import java.util.Scanner;
+import java.util.List;
 
+import edu.scranton.entity.Customer;
 import edu.scranton.service.Service;
 import edu.scranton.ui.PromptDialogs;
 import edu.scranton.ui.customer.views.DeleteCustomerView;
@@ -16,19 +18,22 @@ public class DeleteCustomerPresenter {
     }
 
     public void begin() {
-        String customerId = deleteCustomerView.getCustomerId();
-        if (PromptDialogs.isCancel(customerId)) {
+        PromptDialogs.section("Delete customer");
+        List<Customer> customers = service.getAllCustomers();
+        if (customers == null || customers.isEmpty()) {
+            deleteCustomerView.displayMessage("(No customers available.)");
+            return;
+        }
+        int selection = deleteCustomerView.getCustomerSelection(customers);
+        if (selection == -1) {
             deleteCustomerView.displayMessage("Cancelled.");
             return;
         }
-        if (customerId.isBlank()) {
-            deleteCustomerView.displayMessage("Customer ID cannot be blank.");
+        if (selection == -2) {
+            deleteCustomerView.displayMessage("Invalid selection.");
             return;
         }
-        if (service.getCustomerById(customerId).isEmpty()) {
-            deleteCustomerView.displayMessage("Customer with ID " + customerId + " not found.");
-            return;
-        }
+        String customerId = customers.get(selection).getId();
         if (service.deleteCustomer(customerId)) {
             deleteCustomerView.displayMessage("Customer deleted successfully!");
         } else {

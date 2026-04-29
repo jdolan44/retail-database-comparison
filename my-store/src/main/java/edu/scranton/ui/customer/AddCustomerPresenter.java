@@ -1,5 +1,6 @@
 package edu.scranton.ui.customer;
 
+import java.util.Map;
 import java.util.Scanner;
 
 import edu.scranton.service.Service;
@@ -18,8 +19,9 @@ public class AddCustomerPresenter {
     public void begin() {
         String name = addCustomerView.getName();
         String address = addCustomerView.getAddress();
+        Map<String, String> additionalAttributes = addCustomerView.getAdditionalAttributes();
         try {
-            NewCustomerData newCustomerData = new NewCustomerData(name, address);
+            NewCustomerData newCustomerData = new NewCustomerData(name, address, additionalAttributes);
             if (service.addCustomer(newCustomerData).isPresent()) {
                 addCustomerView.displayMessage("Customer added successfully!");
             } else {

@@ -31,10 +31,14 @@ public class CustomerDaoMongo implements CustomerDao {
         try {
             Document newCustomer = new Document("name", newCustomerData.name()).append("address",
                     newCustomerData.address());
+            for (Map.Entry<String, String> entry : newCustomerData.additionalAttributes().entrySet()) {
+                newCustomer.append(entry.getKey(), entry.getValue());
+            }
             customerCollection.insertOne(newCustomer);
             String customerId = newCustomer.getObjectId("_id").toString();
 
-            Customer customer = new Customer(customerId, newCustomerData.name(), newCustomerData.address());
+            Customer customer = new Customer(customerId, newCustomerData.name(), newCustomerData.address(),
+                    newCustomerData.additionalAttributes());
             return Optional.of(customer);
         } catch (Exception e) {
             return Optional.empty();

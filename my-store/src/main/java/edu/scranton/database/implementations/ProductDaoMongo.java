@@ -31,11 +31,14 @@ public class ProductDaoMongo implements ProductDao {
         try {
             Document newProduct = new Document("name", newProductData.name())
                     .append("description", newProductData.description()).append("price", newProductData.price());
+            for (Map.Entry<String, String> entry : newProductData.additionalAttributes().entrySet()) {
+                newProduct.append(entry.getKey(), entry.getValue());
+            }
             productCollection.insertOne(newProduct);
             String productId = newProduct.getObjectId("_id").toString();
 
             Product product = new Product(productId, newProductData.name(), newProductData.description(),
-                    newProductData.price());
+                    newProductData.price(), newProductData.additionalAttributes());
             return Optional.of(product);
         } catch (Exception e) {
             return Optional.empty();

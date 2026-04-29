@@ -1,7 +1,7 @@
 package edu.scranton.ui.product;
 
-import java.util.Optional;
 import java.util.Scanner;
+import java.util.List;
 
 import edu.scranton.entity.Product;
 import edu.scranton.service.Service;
@@ -18,26 +18,28 @@ public class UpdateProductPresenter {
     }
 
     public void begin() {
-        String productId = updateProductView.getProductId();
-        if (PromptDialogs.isCancel(productId)) {
+        PromptDialogs.section("Update product");
+        List<Product> products = service.getAllProducts();
+        if (products == null || products.isEmpty()) {
+            updateProductView.displayMessage("(No products available.)");
+            return;
+        }
+        int selection = updateProductView.getProductSelection(products);
+        if (selection == -1) {
             updateProductView.displayMessage("Cancelled.");
             return;
         }
-        if (productId.isBlank()) {
-            updateProductView.displayMessage("Product ID cannot be blank.");
+        if (selection == -2) {
+            updateProductView.displayMessage("Invalid selection.");
             return;
         }
-        Optional<Product> existing = service.getProductById(productId);
-        if (existing.isEmpty()) {
-            updateProductView.displayMessage("Product with ID " + productId + " not found.");
-            return;
-        }
+        String productId = products.get(selection).getId();
         String newName = updateProductView.getNewName();
         String newDescription = updateProductView.getNewDescription();
         double newPrice = updateProductView.getNewPrice();
         try {
             // Preserve additionalAttributes from existing product
-            Product newProductData = new Product(productId, newName, newDescription, newPrice, existing.get().getAdditionalAttributes());
+            Product newProductData = new Product(productId, newName, newDescription, newPrice, products.get(selection).getAdditionalAttributes());
             if (service.updateProduct(newProductData)) {
                 updateProductView.displayMessage("Product updated successfully.");
             } else {

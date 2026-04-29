@@ -1,7 +1,7 @@
 package edu.scranton.ui.product;
 
 import java.util.Scanner;
-import java.util.Optional;
+import java.util.List;
 
 import edu.scranton.entity.Product;
 import edu.scranton.service.Service;
@@ -18,20 +18,21 @@ public class ViewProductPresenter {
     }
 
     public void begin() {
-        String productId = viewProductView.getProductId();
-        if (PromptDialogs.isCancel(productId)) {
+        PromptDialogs.section("View product");
+        List<Product> products = service.getAllProducts();
+        if (products == null || products.isEmpty()) {
+            viewProductView.displayMessage("(No products available.)");
+            return;
+        }
+        int selection = viewProductView.getProductSelection(products);
+        if (selection == -1) {
             viewProductView.displayMessage("Cancelled.");
             return;
         }
-        if (productId.isBlank()) {
-            viewProductView.displayMessage("Product ID cannot be blank.");
+        if (selection == -2) {
+            viewProductView.displayMessage("Invalid selection.");
             return;
         }
-        Optional<Product> product = service.getProductById(productId);
-        if (product.isPresent()) {
-            viewProductView.displayProduct(product.get());
-        } else {
-            viewProductView.displayMessage("Product with ID " + productId + " not found.");
-        }
+        viewProductView.displayProduct(products.get(selection));
     }
 }
