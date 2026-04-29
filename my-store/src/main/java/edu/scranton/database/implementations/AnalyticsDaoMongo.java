@@ -1,6 +1,6 @@
 package edu.scranton.database.implementations;
 
-import static com.mongodb.client.model.Filters.gt;
+import static com.mongodb.client.model.Filters.gte;
 import static com.mongodb.client.model.Aggregates.*;
 
 import java.util.ArrayList;
@@ -36,33 +36,37 @@ public class AnalyticsDaoMongo implements AnalyticsDao {
 
     @Override
     public List<CustomerProductOrderCount> getCustomerProductOrderCounts(String productId, int minOrders) {
-        // who bought product X more than 5 times:
+        // who bought product X in at least minOrders distinct purchase orders:
         /*
          * -get all line items with the given product ID
-         * -group by customer IDs
-         * - return all customers > minOrders
+         * -group by orderId to identify distinct orders containing the product
+         * -lookup purchase order to get customer ID
+         * -group by customer to count distinct orders
+         * -return all customers with >= minOrders
          */
         List<CustomerProductOrderCount> result = new ArrayList<>();
         try {
             AggregateIterable<Document> docs = lineItemCollection
                     .aggregate(Arrays.asList(
                             // only get line items for the given product
-                            match(
-                                    Filters.eq("productId", new ObjectId(productId))),
-                            // get all purchase orders with the same id
-                                lookup("purchaseOrders", "orderId", "_id", "order"),
+                            match(Filters.eq("productId", new ObjectId(productId))),
+                            // group by orderId to identify distinct orders containing this product
+                            group("$orderId", Accumulators.sum("count", 1)),
+                            // lookup the purchase order to get customer ID
+                            lookup("purchaseOrders", "_id", "_id", "order"),
                             unwind("$order"),
+                            // group by customer and count distinct orders
                             group(
                                     "$order.customerId",
-                                    Accumulators.sum("totalPurchased", "$quantity")),
-                            match(gt("totalPurchased", minOrders)),
+                                    Accumulators.sum("distinctOrders", 1)),
+                            match(gte("distinctOrders", minOrders)),
                             // get customer info
                             lookup("customers", "_id", "_id", "customer"),
                             unwind("$customer")
 
                     ));
             for (Document doc : docs) {
-                int totalOrders = doc.getInteger("totalPurchased");
+                int totalOrders = doc.getInteger("distinctOrders");
                 Customer c = documentToCustomer(doc.get("customer", Document.class));
                 result.add(new CustomerProductOrderCount(c, totalOrders));
             }
