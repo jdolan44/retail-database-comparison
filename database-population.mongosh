@@ -43,6 +43,20 @@ db.products.insertMany([
     meal: 'Breakfast',
     style: 'New York',
     flavor: 'Oreo'
+},
+{
+    _id: product04Id,
+    name: 'Flamin\' Hot Cheetos',
+    description: 'You're gonna need a glass of milk.',
+    price: 4.0,
+    color: 'Red'
+},
+{
+    _id: product05Id,
+    name: 'Cheddar Bay Biscuits',
+    description: 'Red Lobster's saving grace.',
+    price: 10.0,
+    containsLactose: 'Unfortunately yes'
 }
 ]);
 
@@ -105,6 +119,165 @@ db.lineItems.insertMany([
     lineNumber: 3,
     productId: product03Id,
     quantity: 3
+}
+]);
+
+const purchaseOrder04Id = ObjectId();
+db.purchaseOrders.insertOne({
+    _id: purchaseOrder04Id,
+    customerId: emilyId,
+    orderDate: '2026-04-29T10:15:33'
+});
+db.lineItems.insertMany([
+{
+    orderId: purchaseOrder04Id,
+    lineNumber: 1,
+    productId: product04Id,
+    quantity: 20
+},
+{
+    orderId: purchaseOrder04Id,
+    lineNumber: 2,
+    productId: product05Id,
+    quantity: 7
+},
+]);
+
+const purchaseOrder05Id = ObjectId();
+db.purchaseOrders.insertOne({
+    _id: purchaseOrder05Id,
+    customerId: josephId,
+    orderDate: '2026-04-29T10:15:34'
+});
+db.lineItems.insertMany([
+{
+    orderId: purchaseOrder05Id,
+    lineNumber: 1,
+    productId: product05Id,
+    quantity: 12
+},
+{
+    orderId: purchaseOrder05Id,
+    lineNumber: 2,
+    productId: product01Id,
+    quantity: 3
+},
+{
+    orderId: purchaseOrder05Id,
+    lineNumber: 3,
+    productId: product02Id,
+    quantity: 6
+}
+]);
+
+const purchaseOrder06Id = ObjectId();
+db.purchaseOrders.insertOne({
+    _id: purchaseOrder06Id,
+    customerId: jonId,
+    orderDate: '2026-04-29T10:15:35'
+});
+db.lineItems.insertMany([
+{
+    orderId: purchaseOrder06Id,
+    lineNumber: 1,
+    productId: product01Id,
+    quantity: 2
+},
+{
+    orderId: purchaseOrder06Id,
+    lineNumber: 2,
+    productId: product03Id,
+    quantity: 62
+}
+]);
+
+const purchaseOrder07Id = ObjectId();
+db.purchaseOrders.insertOne({
+    _id: purchaseOrder07Id,
+    customerId: emilyId,
+    orderDate: '2026-04-29T10:15:36'
+});
+db.lineItems.insertMany([
+{
+    orderId: purchaseOrder07Id,
+    lineNumber: 1,
+    productId: product04Id,
+    quantity: 103
+}
+]);
+
+const purchaseOrder08Id = ObjectId();
+db.purchaseOrders.insertOne({
+    _id: purchaseOrder08Id,
+    customerId: jonId,
+    orderDate: '2026-04-29T10:15:37'
+});
+db.lineItems.insertMany([
+{
+    orderId: purchaseOrder08Id,
+    lineNumber: 1,
+    productId: product05Id,
+    quantity: 64
+},
+{
+    orderId: purchaseOrder08Id,
+    lineNumber: 2,
+    productId: product03Id,
+    quantity: 25
+}
+]);
+
+const purchaseOrder09Id = ObjectId();
+db.purchaseOrders.insertOne({
+    _id: purchaseOrder09Id,
+    customerId: josephId,
+    orderDate: '2026-04-29T10:15:38'
+});
+db.lineItems.insertMany([
+{
+    orderId: purchaseOrder09Id,
+    lineNumber: 1,
+    productId: product01Id,
+    quantity: 24
+},
+{
+    orderId: purchaseOrder09Id,
+    lineNumber: 2,
+    productId: product03Id,
+    quantity: 25
+}
+]);
+
+const purchaseOrder10Id = ObjectId();
+db.purchaseOrders.insertOne({
+    _id: purchaseOrder10Id,
+    customerId: emilyId,
+    orderDate: '2026-04-29T10:15:39'
+});
+db.lineItems.insertMany([
+{
+    orderId: purchaseOrder10Id,
+    lineNumber: 1,
+    productId: product01Id,
+    quantity: 37
+},
+{
+    orderId: purchaseOrder10Id,
+    lineNumber: 2,
+    productId: product02Id,
+    quantity: 21
+},
+{
+    orderId: purchaseOrder10Id,
+    lineNumber: 3,
+    productId: product03Id,
+    quantity: 65
+},
+{
+    orderId: purchaseOrder10Id,
+    lineNumber: 4,
+    productId: product04Id,
+    quantity: 99
 }
 ]);
 
