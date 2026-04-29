@@ -33,7 +33,8 @@ public class FrequentProductBuyersView {
 
     public void displayRows(List<CustomerProductOrderCount> rows) {
         for (CustomerProductOrderCount row : rows) {
-            System.out.println(row.customer() + " — distinct orders including this product: " + row.productOrderCount());
+            System.out.println(row.customer().getName() + " [" + row.customer().getId()
+                    + "] - distinct orders including this product: " + row.productOrderCount());
         }
     }
 

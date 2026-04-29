@@ -6,11 +6,12 @@ import java.util.Scanner;
 
 import edu.scranton.entity.LineItem;
 import edu.scranton.entity.PurchaseOrder;
+import edu.scranton.entity.Customer;
+import edu.scranton.entity.Product;
 import edu.scranton.service.Service;
 import edu.scranton.transfer.NewPurchaseOrderData;
+import edu.scranton.ui.CatalogSelectionPrompt;
 import edu.scranton.ui.PromptDialogs;
-import edu.scranton.ui.customer.CustomerIdPrompt;
-import edu.scranton.ui.line_item.ProductIdPrompt;
 import edu.scranton.ui.purchase_order.views.AddPurchaseOrderView;
 
 public class AddPurchaseOrderPresenter {
@@ -26,7 +27,9 @@ public class AddPurchaseOrderPresenter {
 
     public void begin() {
         PromptDialogs.section("Add purchase order");
-        Optional<String> customerIdOpt = CustomerIdPrompt.readExistingCustomerId(service, scanner, true);
+        List<Customer> customers = service.getAllCustomers();
+        Optional<String> customerIdOpt = CatalogSelectionPrompt.selectFromCatalog(scanner, "Catalog", "customer",
+                customers).map(Customer::getId);
         if (customerIdOpt.isEmpty()) {
             addPurchaseOrderView.displayMessage("Cancelled.");
             return;
@@ -73,7 +76,9 @@ public class AddPurchaseOrderPresenter {
     }
 
     private void addLineItemToOrder(String orderId) {
-        Optional<String> productId = ProductIdPrompt.readExistingProductId(service, scanner, true);
+        List<Product> products = service.getAllProducts();
+        Optional<String> productId = CatalogSelectionPrompt.selectFromCatalog(scanner, "Catalog", "product",
+                products).map(Product::getId);
         if (productId.isEmpty()) {
             addPurchaseOrderView.displayMessage("Cancelled.");
             return;
@@ -92,15 +97,21 @@ public class AddPurchaseOrderPresenter {
     }
 
     private void updateLineItemOnOrder(String orderId) {
-        int lineNumber = addPurchaseOrderView.getLineItemLineNumber();
-        Optional<LineItem> existing = service.getLineItem(orderId, lineNumber);
-        if (existing.isEmpty()) {
-            addPurchaseOrderView.displayMessage( "Line item not found for order " + orderId + " and line number " + lineNumber + ".");
+        List<LineItem> lineItems = service.getLineItemsForPurchaseOrder(orderId);
+        if (lineItems == null || lineItems.isEmpty()) {
+            addPurchaseOrderView.displayMessage("(No line items for this order.)");
             return;
         }
+        Optional<LineItem> selectedLineItem = CatalogSelectionPrompt.selectFromCatalog(scanner, "Catalog",
+                "line item", lineItems);
+        if (selectedLineItem.isEmpty()) {
+            addPurchaseOrderView.displayMessage("Cancelled.");
+            return;
+        }
+        int lineNumber = selectedLineItem.get().getLineNumber();
         int newQuantity = addPurchaseOrderView.getLineItemNewQuantity();
         try {
-            LineItem updated = new LineItem(orderId, lineNumber, existing.get().getProductId(), newQuantity);
+            LineItem updated = new LineItem(orderId, lineNumber, selectedLineItem.get().getProductId(), newQuantity);
             if (service.updateLineItem(updated)) {
                 addPurchaseOrderView.displayMessage("Line item updated successfully.");
             } else {
@@ -112,12 +123,18 @@ public class AddPurchaseOrderPresenter {
     }
 
     private void deleteLineItemOnOrder(String orderId) {
-        int lineNumber = addPurchaseOrderView.getLineItemLineNumber();
-        Optional<LineItem> existing = service.getLineItem(orderId, lineNumber);
-        if (existing.isEmpty()) {
-            addPurchaseOrderView.displayMessage("Line item not found for order " + orderId + " and line number " + lineNumber + ".");
+        List<LineItem> lineItems = service.getLineItemsForPurchaseOrder(orderId);
+        if (lineItems == null || lineItems.isEmpty()) {
+            addPurchaseOrderView.displayMessage("(No line items for this order.)");
             return;
         }
+        Optional<LineItem> selectedLineItem = CatalogSelectionPrompt.selectFromCatalog(scanner, "Catalog",
+                "line item", lineItems);
+        if (selectedLineItem.isEmpty()) {
+            addPurchaseOrderView.displayMessage("Cancelled.");
+            return;
+        }
+        int lineNumber = selectedLineItem.get().getLineNumber();
         if (service.deleteLineItem(orderId, lineNumber)) {
             addPurchaseOrderView.displayMessage("Line item deleted successfully.");
         } else {

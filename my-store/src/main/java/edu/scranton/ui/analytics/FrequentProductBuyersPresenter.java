@@ -4,11 +4,12 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
 
+import edu.scranton.entity.Product;
 import edu.scranton.service.Service;
 import edu.scranton.transfer.CustomerProductOrderCount;
+import edu.scranton.ui.CatalogSelectionPrompt;
 import edu.scranton.ui.PromptDialogs;
 import edu.scranton.ui.analytics.views.FrequentProductBuyersView;
-import edu.scranton.ui.line_item.ProductIdPrompt;
 
 public class FrequentProductBuyersPresenter {
     private final Service service;
@@ -23,7 +24,9 @@ public class FrequentProductBuyersPresenter {
 
     public void begin() {
         PromptDialogs.section("Frequent product buyers");
-        Optional<String> productId = ProductIdPrompt.readExistingProductId(service, scanner, true);
+        List<Product> products = service.getAllProducts();
+        Optional<String> productId = CatalogSelectionPrompt.selectFromCatalog(scanner, "Catalog", "product",
+                products).map(Product::getId);
         if (productId.isEmpty()) {
             view.displayMessage("Cancelled.");
             return;

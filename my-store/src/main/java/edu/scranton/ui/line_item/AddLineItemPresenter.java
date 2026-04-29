@@ -1,12 +1,15 @@
 package edu.scranton.ui.line_item;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
 
 import edu.scranton.entity.LineItem;
+import edu.scranton.entity.PurchaseOrder;
+import edu.scranton.entity.Product;
 import edu.scranton.service.Service;
+import edu.scranton.ui.CatalogSelectionPrompt;
 import edu.scranton.ui.line_item.views.AddLineItemView;
-import edu.scranton.ui.purchase_order.PurchaseOrderIdPrompt;
 
 public class AddLineItemPresenter {
     private final Service service;
@@ -20,12 +23,16 @@ public class AddLineItemPresenter {
     }
 
     public void begin() {
-        Optional<String> orderId = PurchaseOrderIdPrompt.readExistingPurchaseOrderId(service, scanner, true);
+        List<PurchaseOrder> purchaseOrders = service.getAllPurchaseOrders();
+        Optional<String> orderId = CatalogSelectionPrompt.selectFromCatalog(scanner, "Catalog", "purchase order",
+                purchaseOrders).map(PurchaseOrder::getId);
         if (orderId.isEmpty()) {
             addLineItemView.displayMessage("Cancelled.");
             return;
         }
-        Optional<String> productId = ProductIdPrompt.readExistingProductId(service, scanner, true);
+        List<Product> products = service.getAllProducts();
+        Optional<String> productId = CatalogSelectionPrompt.selectFromCatalog(scanner, "Catalog", "product",
+                products).map(Product::getId);
         if (productId.isEmpty()) {
             addLineItemView.displayMessage("Cancelled.");
             return;

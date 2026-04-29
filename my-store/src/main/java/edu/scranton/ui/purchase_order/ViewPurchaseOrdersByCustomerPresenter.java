@@ -8,29 +8,31 @@ import edu.scranton.entity.Customer;
 import edu.scranton.entity.LineItem;
 import edu.scranton.entity.PurchaseOrder;
 import edu.scranton.service.Service;
+import edu.scranton.ui.CatalogSelectionPrompt;
 import edu.scranton.ui.PromptDialogs;
 import edu.scranton.ui.purchase_order.views.ViewPurchaseOrdersByCustomerView;
 
 public class ViewPurchaseOrdersByCustomerPresenter {
     private final Service service;
+    private final Scanner scanner;
     private final ViewPurchaseOrdersByCustomerView view;
 
     public ViewPurchaseOrdersByCustomerPresenter(Service service, Scanner scanner) {
         this.service = service;
-        this.view = new ViewPurchaseOrdersByCustomerView(scanner);
+        this.scanner = scanner;
+        this.view = new ViewPurchaseOrdersByCustomerView();
     }
 
     public void begin() {
         PromptDialogs.section("Purchase orders by customer");
-        String customerId = view.getCustomerId();
-        if (PromptDialogs.isCancel(customerId)) {
+        List<Customer> customers = service.getAllCustomers();
+        Optional<String> customerIdOpt = CatalogSelectionPrompt.selectFromCatalog(scanner, "Catalog", "customer",
+                customers).map(Customer::getId);
+        if (customerIdOpt.isEmpty()) {
             view.displayMessage("Cancelled.");
             return;
         }
-        if (customerId.isBlank()) {
-            view.displayMessage("Customer ID cannot be blank.");
-            return;
-        }
+        String customerId = customerIdOpt.get();
         Optional<Customer> customer = service.getCustomerById(customerId);
         if (customer.isEmpty()) {
             view.displayMessage("Customer with ID " + customerId + " not found.");

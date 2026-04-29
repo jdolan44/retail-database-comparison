@@ -4,18 +4,11 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.Scanner;
 
-import edu.scranton.ui.PromptDialogs;
-
 public class UpdatePurchaseOrderView {
     private final Scanner scanner;
 
     public UpdatePurchaseOrderView(Scanner scanner) {
         this.scanner = scanner;
-    }
-
-    public String getPurchaseOrderId() {
-        System.out.print("Enter the ID of the purchase order to update" + PromptDialogs.CANCEL_ID_HINT);
-        return scanner.nextLine();
     }
 
     public LocalDateTime getNewOrderDate() {

@@ -7,29 +7,31 @@ import java.util.Scanner;
 import edu.scranton.entity.LineItem;
 import edu.scranton.entity.PurchaseOrder;
 import edu.scranton.service.Service;
+import edu.scranton.ui.CatalogSelectionPrompt;
 import edu.scranton.ui.PromptDialogs;
 import edu.scranton.ui.purchase_order.views.ViewPurchaseOrderView;
 
 public class ViewPurchaseOrderPresenter {
     private final Service service;
+    private final Scanner scanner;
     private final ViewPurchaseOrderView viewPurchaseOrderView;
 
     public ViewPurchaseOrderPresenter(Service service, Scanner scanner) {
         this.service = service;
-        this.viewPurchaseOrderView = new ViewPurchaseOrderView(scanner);
+        this.scanner = scanner;
+        this.viewPurchaseOrderView = new ViewPurchaseOrderView();
     }
 
     public void begin() {
         PromptDialogs.section("View purchase order");
-        String id = viewPurchaseOrderView.getPurchaseOrderId();
-        if (PromptDialogs.isCancel(id)) {
+        List<PurchaseOrder> purchaseOrders = service.getAllPurchaseOrders();
+        Optional<String> orderId = CatalogSelectionPrompt.selectFromCatalog(scanner, "Catalog", "purchase order",
+                purchaseOrders).map(PurchaseOrder::getId);
+        if (orderId.isEmpty()) {
             viewPurchaseOrderView.displayMessage("Cancelled.");
             return;
         }
-        if (id.isBlank()) {
-            viewPurchaseOrderView.displayMessage("Purchase order ID cannot be blank.");
-            return;
-        }
+        String id = orderId.get();
         Optional<PurchaseOrder> order = service.getPurchaseOrderById(id);
         if (order.isPresent()) {
             viewPurchaseOrderView.displayPurchaseOrder(order.get());

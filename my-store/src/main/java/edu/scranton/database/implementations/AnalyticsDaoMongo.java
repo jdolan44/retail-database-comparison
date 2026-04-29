@@ -92,7 +92,6 @@ public class AnalyticsDaoMongo implements AnalyticsDao {
                             lookup("products", "_id", "_id", "product"),
                             unwind("$product")));
             for (Document doc : docs) {
-                System.out.println(doc);
                 int totalOrders = doc.getInteger("totalOrdered");
                 Product p = documentToProduct(doc.get("product", Document.class));
                 result.add(new ProductPurchaseCount(p, totalOrders));

@@ -1,12 +1,14 @@
 package edu.scranton.ui.line_item;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
 
 import edu.scranton.entity.LineItem;
+import edu.scranton.entity.PurchaseOrder;
 import edu.scranton.service.Service;
+import edu.scranton.ui.CatalogSelectionPrompt;
 import edu.scranton.ui.line_item.views.ViewLineItemView;
-import edu.scranton.ui.purchase_order.PurchaseOrderIdPrompt;
 
 public class ViewLineItemPresenter {
     private final Service service;
@@ -20,17 +22,24 @@ public class ViewLineItemPresenter {
     }
 
     public void begin() {
-        Optional<String> orderId = PurchaseOrderIdPrompt.readExistingPurchaseOrderId(service, scanner, true);
+        List<PurchaseOrder> purchaseOrders = service.getAllPurchaseOrders();
+        Optional<String> orderId = CatalogSelectionPrompt.selectFromCatalog(scanner, "Catalog", "purchase order",
+                purchaseOrders).map(PurchaseOrder::getId);
         if (orderId.isEmpty()) {
             viewLineItemView.displayMessage("Cancelled.");
             return;
         }
-        int lineNumber = viewLineItemView.getLineNumber();
-        Optional<LineItem> lineItem = service.getLineItem(orderId.get(), lineNumber);
-        if (lineItem.isPresent()) {
-            viewLineItemView.displayLineItem(lineItem.get());
-        } else {
-            viewLineItemView.displayMessage("Line item not found for order " + orderId.get() + " line " + lineNumber + ".");
+        List<LineItem> lineItems = service.getLineItemsForPurchaseOrder(orderId.get());
+        if (lineItems == null || lineItems.isEmpty()) {
+            viewLineItemView.displayMessage("(No line items for this order.)");
+            return;
         }
+        Optional<LineItem> selectedLineItem = CatalogSelectionPrompt.selectFromCatalog(scanner, "Catalog",
+                "line item", lineItems);
+        if (selectedLineItem.isEmpty()) {
+            viewLineItemView.displayMessage("Cancelled.");
+            return;
+        }
+        viewLineItemView.displayLineItem(selectedLineItem.get());
     }
 }

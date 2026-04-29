@@ -33,7 +33,8 @@ public class TopPurchasedProductsView {
 
     public void displayRows(List<ProductPurchaseCount> products) {
         for (ProductPurchaseCount row : products) {
-            System.out.println(row.product() + " — number of order lines (line items): " + row.purchaseCount());
+            System.out.println(row.product().getName() + " [" + row.product().getId()
+                    + "] - order lines: " + row.purchaseCount());
         }
     }
 

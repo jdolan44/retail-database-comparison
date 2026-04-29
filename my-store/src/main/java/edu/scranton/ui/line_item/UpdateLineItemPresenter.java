@@ -1,12 +1,14 @@
 package edu.scranton.ui.line_item;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
 
 import edu.scranton.entity.LineItem;
+import edu.scranton.entity.PurchaseOrder;
 import edu.scranton.service.Service;
+import edu.scranton.ui.CatalogSelectionPrompt;
 import edu.scranton.ui.line_item.views.UpdateLineItemView;
-import edu.scranton.ui.purchase_order.PurchaseOrderIdPrompt;
 
 public class UpdateLineItemPresenter {
     private final Service service;
@@ -20,21 +22,29 @@ public class UpdateLineItemPresenter {
     }
 
     public void begin() {
-        Optional<String> orderId = PurchaseOrderIdPrompt.readExistingPurchaseOrderId(service, scanner, true);
+        List<PurchaseOrder> purchaseOrders = service.getAllPurchaseOrders();
+        Optional<String> orderId = CatalogSelectionPrompt.selectFromCatalog(scanner, "Catalog", "purchase order",
+                purchaseOrders).map(PurchaseOrder::getId);
         if (orderId.isEmpty()) {
             updateLineItemView.displayMessage("Cancelled.");
             return;
         }
-        int lineNumber = updateLineItemView.getLineNumber();
-        Optional<LineItem> existingLineItem = service.getLineItem(orderId.get(), lineNumber);
-        if (existingLineItem.isEmpty()) {
-            updateLineItemView.displayMessage("Line item not found for order " + orderId.get() + " and line number " + lineNumber + ".");
+        List<LineItem> lineItems = service.getLineItemsForPurchaseOrder(orderId.get());
+        if (lineItems == null || lineItems.isEmpty()) {
+            updateLineItemView.displayMessage("(No line items for this order.)");
             return;
         }
+        Optional<LineItem> selectedLineItem = CatalogSelectionPrompt.selectFromCatalog(scanner, "Catalog",
+                "line item", lineItems);
+        if (selectedLineItem.isEmpty()) {
+            updateLineItemView.displayMessage("Cancelled.");
+            return;
+        }
+        int lineNumber = selectedLineItem.get().getLineNumber();
         int newQuantity = updateLineItemView.getNewQuantity();
         try {
             LineItem updatedLineItem = new LineItem(
-                    orderId.get(), lineNumber, existingLineItem.get().getProductId(), newQuantity);
+                    orderId.get(), lineNumber, selectedLineItem.get().getProductId(), newQuantity);
             if (service.updateLineItem(updatedLineItem)) {
                 updateLineItemView.displayMessage("Line item updated successfully.");
             } else {

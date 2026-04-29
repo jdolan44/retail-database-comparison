@@ -33,7 +33,8 @@ public class TopSpendingCustomersView {
 
     public void displayRows(List<CustomerSpending> customers) {
         for (CustomerSpending cs : customers) {
-            System.out.println(cs.customer() + " — total spend across orders: " + cs.spending());
+            System.out.println(cs.customer().getName() + " [" + cs.customer().getId()
+                    + "] - total spend across orders: " + String.format("%.2f", cs.spending()));
         }
     }
 
