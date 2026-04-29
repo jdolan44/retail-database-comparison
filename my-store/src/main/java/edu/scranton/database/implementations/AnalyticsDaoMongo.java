@@ -1,6 +1,7 @@
 package edu.scranton.database.implementations;
 
 import static com.mongodb.client.model.Filters.gt;
+import static com.mongodb.client.model.Aggregates.*;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -10,7 +11,6 @@ import com.mongodb.client.AggregateIterable;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
 import com.mongodb.client.model.Accumulators;
-import com.mongodb.client.model.Aggregates;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.Sorts;
 import com.mongodb.client.model.Projections;
@@ -31,6 +31,7 @@ public class AnalyticsDaoMongo implements AnalyticsDao {
 
     public AnalyticsDaoMongo(MongoDatabase driver) {
         this.lineItemCollection = driver.getCollection("lineItems");
+
     }
 
     @Override
@@ -46,18 +47,18 @@ public class AnalyticsDaoMongo implements AnalyticsDao {
             AggregateIterable<Document> docs = lineItemCollection
                     .aggregate(Arrays.asList(
                             // only get line items for the given product
-                            Aggregates.match(
+                            match(
                                     Filters.eq("productId", new ObjectId(productId))),
                             // get all purchase orders with the same id
-                            Aggregates.lookup("purchaseOrder", "orderId", "_id", "order"),
-                            Aggregates.unwind("$order"),
-                            Aggregates.group(
+                            lookup("purchaseOrder", "orderId", "_id", "order"),
+                            unwind("$order"),
+                            group(
                                     "$order.customerId",
                                     Accumulators.sum("totalPurchased", "$quantity")),
-                            Aggregates.match(gt("totalPurchased", minOrders)),
+                            match(gt("totalPurchased", minOrders)),
                             // get customer info
-                            Aggregates.lookup("customers", "_id", "_id", "customer"),
-                            Aggregates.unwind("$customer")
+                            lookup("customers", "_id", "_id", "customer"),
+                            unwind("$customer")
 
                     ));
             for (Document doc : docs) {
@@ -82,14 +83,14 @@ public class AnalyticsDaoMongo implements AnalyticsDao {
         try {
             AggregateIterable<Document> docs = lineItemCollection
                     .aggregate(Arrays.asList(
-                            Aggregates.group(
+                            group(
                                     "$productId",
                                     Accumulators.sum("totalOrdered", 1)),
-                            Aggregates.sort(Sorts.descending("totalOrdered")),
-                            Aggregates.limit(topN),
+                            sort(Sorts.descending("totalOrdered")),
+                            limit(topN),
                             // get product info
-                            Aggregates.lookup("products", "_id", "_id", "product"),
-                            Aggregates.unwind("$product")));
+                            lookup("products", "_id", "_id", "product"),
+                            unwind("$product")));
             for (Document doc : docs) {
                 System.out.println(doc);
                 int totalOrders = doc.getInteger("totalOrdered");
@@ -114,10 +115,10 @@ public class AnalyticsDaoMongo implements AnalyticsDao {
             AggregateIterable<Document> docs = lineItemCollection
                     .aggregate(Arrays.asList(
                             // lookup product to get price for each line item
-                            Aggregates.lookup("products", "productId", "_id", "product"),
-                            Aggregates.unwind("$product"),
+                            lookup("products", "productId", "_id", "product"),
+                            unwind("$product"),
                             // calculate spending per line item (quantity * price)
-                            Aggregates.project(
+                            project(
                                     Projections.fields(
                                             Projections.include("orderId"),
                                             Projections.computed(
@@ -126,18 +127,18 @@ public class AnalyticsDaoMongo implements AnalyticsDao {
                                                             "$quantity",
                                                             new Document("$toDouble", "$product.price")))))),
                             // get purchase order for each
-                            Aggregates.lookup("purchaseOrder", "orderId", "_id", "order"),
-                            Aggregates.unwind("$order"),
+                            lookup("purchaseOrder", "orderId", "_id", "order"),
+                            unwind("$order"),
                             // group by customer and sum total spending
-                            Aggregates.group(
+                            group(
                                     "$order.customerId",
                                     Accumulators.sum("totalSpending", "$spending")),
                             // sort by total spending descending
-                            Aggregates.sort(Sorts.descending("totalSpending")),
-                            Aggregates.limit(topN),
+                            sort(Sorts.descending("totalSpending")),
+                            limit(topN),
                             // lookup customer info
-                            Aggregates.lookup("customers", "_id", "_id", "customer"),
-                            Aggregates.unwind("$customer")
+                            lookup("customers", "_id", "_id", "customer"),
+                            unwind("$customer")
                     // end aggregation
                     ));
             for (Document doc : docs) {
