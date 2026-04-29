@@ -48,7 +48,7 @@ db.products.insertMany([
 
 // 4. Create PurchaseOrders with LineItems
 const purchaseOrder01Id = ObjectId();
-db.purchaseOrder.insertOne({
+db.purchaseOrders.insertOne({
     _id: purchaseOrder01Id,
     customerId: jonId,
     orderDate: '2026-04-29T10:15:30'
@@ -69,7 +69,7 @@ db.lineItems.insertMany([
 ]);
 
 const purchaseOrder02Id = ObjectId();
-db.purchaseOrder.insertOne({
+db.purchaseOrders.insertOne({
     _id: purchaseOrder02Id,
     customerId: josephId,
     orderDate: '2026-04-29T10:15:31'
@@ -82,7 +82,7 @@ db.lineItems.insertOne({
 });
 
 const purchaseOrder03Id = ObjectId();
-db.purchaseOrder.insertOne({
+db.purchaseOrders.insertOne({
     _id: purchaseOrder03Id,
     customerId: emilyId,
     orderDate: '2026-04-29T10:15:32'

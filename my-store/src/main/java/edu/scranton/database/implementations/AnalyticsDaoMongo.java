@@ -50,7 +50,7 @@ public class AnalyticsDaoMongo implements AnalyticsDao {
                             match(
                                     Filters.eq("productId", new ObjectId(productId))),
                             // get all purchase orders with the same id
-                            lookup("purchaseOrder", "orderId", "_id", "order"),
+                                lookup("purchaseOrders", "orderId", "_id", "order"),
                             unwind("$order"),
                             group(
                                     "$order.customerId",
@@ -127,7 +127,7 @@ public class AnalyticsDaoMongo implements AnalyticsDao {
                                                             "$quantity",
                                                             new Document("$toDouble", "$product.price")))))),
                             // get purchase order for each
-                            lookup("purchaseOrder", "orderId", "_id", "order"),
+                            lookup("purchaseOrders", "orderId", "_id", "order"),
                             unwind("$order"),
                             // group by customer and sum total spending
                             group(

@@ -9,6 +9,7 @@ import com.mongodb.client.MongoCollection;
 import com.mongodb.client.result.DeleteResult;
 import com.mongodb.client.result.UpdateResult;
 import org.bson.Document;
+import org.bson.types.ObjectId;
 import static com.mongodb.client.model.Filters.eq;
 import static com.mongodb.client.model.Filters.and;
 
@@ -26,9 +27,9 @@ public class LineItemDaoMongo implements LineItemDao {
     @Override
     public boolean addLineItem(LineItem lineItem) {
         try {
-            Document newLineItem = new Document("orderId", lineItem.getOrderId())
+            Document newLineItem = new Document("orderId", new ObjectId(lineItem.getOrderId()))
                     .append("lineNumber", lineItem.getLineNumber())
-                    .append("productId", lineItem.getProductId())
+                    .append("productId", new ObjectId(lineItem.getProductId()))
                     .append("quantity", lineItem.getQuantity());
             lineItemCollection.insertOne(newLineItem);
             return true;
@@ -42,7 +43,7 @@ public class LineItemDaoMongo implements LineItemDao {
     public Optional<LineItem> getLineItem(String purchaseOrderId, int lineNumber) {
         try {
             Document targetLineItem = lineItemCollection.find(
-                    eq("orderId", purchaseOrderId)).filter(eq("lineNumber", lineNumber)).first();
+                    eq("orderId", new ObjectId(purchaseOrderId))).filter(eq("lineNumber", lineNumber)).first();
             if (targetLineItem != null) {
                 LineItem lineItem = documentToLineItem(targetLineItem);
                 return Optional.of(lineItem);
@@ -58,7 +59,7 @@ public class LineItemDaoMongo implements LineItemDao {
     public List<LineItem> getLineItemsForPurchaseOrder(String purchaseOrderId) {
         try {
             List<LineItem> lineItems = new ArrayList<>();
-            for (Document document : lineItemCollection.find(eq("orderId", purchaseOrderId))) {
+            for (Document document : lineItemCollection.find(eq("orderId", new ObjectId(purchaseOrderId)))) {
                 LineItem lineItem = documentToLineItem(document);
                 lineItems.add(lineItem);
             }
@@ -75,7 +76,7 @@ public class LineItemDaoMongo implements LineItemDao {
             Document updatedFields = lineItemToDocument(lineItem);
             Document updatedLineItem = new Document("$set", updatedFields);
             UpdateResult result = lineItemCollection.updateOne(
-                    and(eq("orderId", lineItem.getOrderId()),
+                    and(eq("orderId", new ObjectId(lineItem.getOrderId())),
                             eq("lineNumber", lineItem.getLineNumber())),
                     updatedLineItem);
             return result.getModifiedCount() > 0;
@@ -88,7 +89,7 @@ public class LineItemDaoMongo implements LineItemDao {
     public boolean deleteLineItem(String purchaseOrderId, int lineNumber) {
         try {
             DeleteResult result = lineItemCollection.deleteOne(
-                    and(eq("orderId", purchaseOrderId),
+                    and(eq("orderId", new ObjectId(purchaseOrderId)),
                             eq("lineNumber", lineNumber)));
             return result.getDeletedCount() > 0;
         } catch (Exception e) {
@@ -97,17 +98,17 @@ public class LineItemDaoMongo implements LineItemDao {
     }
 
     private LineItem documentToLineItem(Document doc) {
-        String orderId = doc.getString("orderId");
+        String orderId = doc.getObjectId("orderId").toString();
         int lineNumber = doc.getInteger("lineNumber");
-        String productId = doc.getString("productId");
+        String productId = doc.getObjectId("productId").toString();
         int quantity = doc.getInteger("quantity");
         return new LineItem(orderId, lineNumber, productId, quantity);
     }
 
     private Document lineItemToDocument(LineItem lineItem) {
-        return new Document("orderId", lineItem.getOrderId())
+        return new Document("orderId", new ObjectId(lineItem.getOrderId()))
                 .append("lineNumber", lineItem.getLineNumber())
-                .append("productId", lineItem.getProductId())
+                .append("productId", new ObjectId(lineItem.getProductId()))
                 .append("quantity", lineItem.getQuantity());
     }
 }

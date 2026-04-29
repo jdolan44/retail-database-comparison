@@ -25,13 +25,13 @@ public class PurchaseOrderDaoMongo implements PurchaseOrderDao {
     private final MongoCollection<Document> purchaseOrderCollection;
 
     public PurchaseOrderDaoMongo(MongoDatabase driver) {
-        this.purchaseOrderCollection = driver.getCollection("purchaseOrder");
+        this.purchaseOrderCollection = driver.getCollection("purchaseOrders");
     }
 
     @Override
     public Optional<PurchaseOrder> addPurchaseOrder(NewPurchaseOrderData newPurchaseOrderData) {
         try {
-            Document newPurchaseOrder = new Document("customerId", newPurchaseOrderData.customerId())
+            Document newPurchaseOrder = new Document("customerId", new ObjectId(newPurchaseOrderData.customerId()))
                     .append("orderDate", newPurchaseOrderData.orderDate().toString());
             purchaseOrderCollection.insertOne(newPurchaseOrder);
             String purchaseOrderId = newPurchaseOrder.getObjectId("_id").toString();
@@ -75,7 +75,7 @@ public class PurchaseOrderDaoMongo implements PurchaseOrderDao {
     public List<PurchaseOrder> getPurchaseOrdersByCustomerId(String customerId) {
         try {
             List<PurchaseOrder> purchaseOrders = new ArrayList<>();
-            for (Document document : purchaseOrderCollection.find(eq("customerId", customerId))) {
+            for (Document document : purchaseOrderCollection.find(eq("customerId", new ObjectId(customerId)))) {
                 purchaseOrders.add(documentToPurchaseOrder(document));
             }
             return purchaseOrders;
@@ -117,7 +117,7 @@ public class PurchaseOrderDaoMongo implements PurchaseOrderDao {
     }
 
     private Document purchaseOrderToDocument(PurchaseOrder purchaseOrder) {
-        return new Document("customerId", purchaseOrder.getCustomerId())
+        return new Document("customerId", new ObjectId(purchaseOrder.getCustomerId()))
                 .append("orderDate", purchaseOrder.getOrderDate().toString());
     }
 
