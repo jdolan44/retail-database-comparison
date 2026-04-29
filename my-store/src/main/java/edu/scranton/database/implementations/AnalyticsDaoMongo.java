@@ -1,13 +1,24 @@
 package edu.scranton.database.implementations;
 
+import static com.mongodb.client.model.Filters.gt;
+
+import java.lang.annotation.Documented;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
+import com.mongodb.client.AggregateIterable;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.MongoDatabase;
+import com.mongodb.client.model.Accumulators;
+import com.mongodb.client.model.Aggregates;
+import com.mongodb.client.model.Filters;
+
 import org.bson.Document;
+import org.bson.types.ObjectId;
 
 import edu.scranton.database.interfaces.AnalyticsDao;
+import edu.scranton.entity.Customer;
 import edu.scranton.transfer.CustomerProductOrderCount;
 import edu.scranton.transfer.CustomerSpending;
 import edu.scranton.transfer.ProductPurchaseCount;
@@ -34,8 +45,35 @@ public class AnalyticsDaoMongo implements AnalyticsDao {
          * -group by customer IDs
          * - return all customers > minOrders
          */
+        List<CustomerProductOrderCount> result = new ArrayList<>();
+        try {
+            AggregateIterable<Document> docs = lineItemCollection
+                    .aggregate(Arrays.asList(
+                            // only get line items for the given product
+                            Aggregates.match(
+                                    Filters.eq("productId", new ObjectId(productId))),
+                            // get all purchase orders with the same id
+                            Aggregates.lookup("purchaseOrder", "orderId", "_id", "order"),
+                            Aggregates.unwind("$order"),
+                            Aggregates.group(
+                                    "$order.customerId",
+                                    Accumulators.sum("totalPurchased", "$quantity")),
+                            Aggregates.match(gt("totalPurchased", minOrders)),
+                            // get customer info
+                            Aggregates.lookup("customers", "_id", "_id", "customer"),
+                            Aggregates.unwind("$customer")
 
-        return new ArrayList<>(); // TODO
+                    ));
+            for (Document doc : docs) {
+                int totalOrders = doc.getInteger("totalPurchased");
+                Customer c = documentToCustomer(doc.get("customer", Document.class));
+                result.add(new CustomerProductOrderCount(c, totalOrders));
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return result;
     }
 
     @Override
@@ -55,5 +93,12 @@ public class AnalyticsDaoMongo implements AnalyticsDao {
          * 
          */
         return new ArrayList<>(); // TODO
+    }
+
+    private Customer documentToCustomer(Document doc) {
+        String id = doc.getObjectId("_id").toString();
+        String name = doc.getString("name");
+        String address = doc.getString("address");
+        return new Customer(id, name, address);
     }
 }
