@@ -23,7 +23,7 @@ db.products.insertMany([
 {
     _id: product01Id,
     name: 'Chocolate Chip Cookies',
-    description: 'Jonathon Purvis' kryptonite.',
+    description: 'Jonathon Purvis\' kryptonite.',
     price: 5.0,
     beveragePairing: 'Milk',
     texture: 'Ooey gooey'
@@ -38,7 +38,7 @@ db.products.insertMany([
 {
     _id: product03Id,
     name: 'Cheesecake',
-    description: 'The greatest love of Emily Alexa's life.',
+    description: 'The greatest love of Emily Alexa\'s life.',
     price: 10.0,
     meal: 'Breakfast',
     style: 'New York',
@@ -51,7 +51,7 @@ const purchaseOrder01Id = ObjectId();
 db.purchaseOrder.insertOne({
     _id: purchaseOrder01Id,
     customerId: jonId,
-    orderDate: 2026-04-29T10:15:30
+    orderDate: '2026-04-29T10:15:30'
 });
 db.lineItems.insertMany([
 {
@@ -72,7 +72,7 @@ const purchaseOrder02Id = ObjectId();
 db.purchaseOrder.insertOne({
     _id: purchaseOrder02Id,
     customerId: josephId,
-    orderDate: 2026-04-29T10:15:31
+    orderDate: '2026-04-29T10:15:31'
 });
 db.lineItems.insertOne({
     orderId: purchaseOrder02Id,
@@ -85,7 +85,7 @@ const purchaseOrder03Id = ObjectId();
 db.purchaseOrder.insertOne({
     _id: purchaseOrder03Id,
     customerId: emilyId,
-    orderDate: 2026-04-29T10:15:32
+    orderDate: '2026-04-29T10:15:32'
 });
 db.lineItems.insertMany([
 {
