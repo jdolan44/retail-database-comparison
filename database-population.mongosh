@@ -1,0 +1,105 @@
+// 1. Clear existing data to start fresh
+db.customers.deleteMany({});
+db.products.deleteMany({});
+db.purchaseOrders.deleteMany({});
+db.lineItems.deleteMany({});
+
+// 2. Create Customers
+const jonId = ObjectId();
+const josephId = ObjectId();
+const emilyId = ObjectId();
+
+db.customers.insertMany([
+    { _id: jonId, name: 'Jon', address: 'Carbondale'},
+    { _id: josephId, name: 'Joseph', address: 'Conshohocken'},
+    { _id: emilyId, name: 'Emily', address: 'Staten Island'}
+]);
+
+// 3. Create Products
+const product01Id = ObjectId();
+const product02Id = ObjectId();
+const product03Id = ObjectId();
+db.products.insertMany([
+{
+    _id: product01Id,
+    name: 'Chocolate Chip Cookies',
+    description: 'Jonathon Purvis' kryptonite.',
+    price: 5
+},
+{
+    _id: product02Id,
+    name: 'Chik-Fil-A Nuggets',
+    description: 'Most likely to make Joseph Dolan late to class.',
+    price: 8
+},
+{
+    _id: product03Id,
+    name: 'Cheesecake',
+    description: 'The greatest love of Emily Alexa's life.',
+    price: 10
+}
+]);
+
+// 4. Create PurchaseOrders with LineItems
+const purchaseOrder01Id = ObjectId();
+db.purchaseOrder.insertOne({
+    _id: purchaseOrder01Id,
+    customerId: jonId,
+    orderDate: 2026-04-29T10:15:30
+});
+db.lineItems.insertMany([
+{
+    orderId: purchaseOrder01Id,
+    lineNumber: 1,
+    productId: product01Id,
+    quantity: 3
+},
+{
+    orderId: purchaseOrder01Id,
+    lineNumber: 2,
+    productId: product03Id,
+    quantity: 1
+}
+]);
+
+const purchaseOrder02Id = ObjectId();
+db.purchaseOrder.insertOne({
+    _id: purchaseOrder02Id,
+    customerId: josephId,
+    orderDate: 2026-04-29T10:15:31
+});
+db.lineItems.insertOne({
+    orderId: purchaseOrder02Id,
+    lineNumber: 1,
+    productId: product02Id,
+    quantity: 100
+});
+
+const purchaseOrder03Id = ObjectId();
+db.purchaseOrder.insertOne({
+    _id: purchaseOrder03Id,
+    customerId: emilyId,
+    orderDate: 2026-04-29T10:15:32
+});
+db.lineItems.insertMany([
+{
+    orderId: purchaseOrder03Id,
+    lineNumber: 1,
+    productId: product01Id,
+    quantity: 1
+},
+{
+    orderId: purchaseOrder03Id,
+    lineNumber: 2,
+    productId: product02Id,
+    quantity: 2
+},
+{
+    orderId: purchaseOrder03Id,
+    lineNumber: 3,
+    productId: product03Id,
+    quantity: 3
+}
+]);
+
+console.log("Database Populated Successfully!");
