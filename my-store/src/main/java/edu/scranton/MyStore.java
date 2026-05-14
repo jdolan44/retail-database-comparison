@@ -11,11 +11,11 @@ import com.mongodb.MongoSecurityException;
 import com.mongodb.MongoTimeoutException;
 
 import edu.scranton.database.Repository;
-import edu.scranton.database.implementations.AnalyticsDaoMongo;
-import edu.scranton.database.implementations.CustomerDaoMongo;
-import edu.scranton.database.implementations.LineItemDaoMongo;
-import edu.scranton.database.implementations.ProductDaoMongo;
-import edu.scranton.database.implementations.PurchaseOrderDaoMongo;
+import edu.scranton.database.implementations.AnalyticsDaoCassandra;
+import edu.scranton.database.implementations.CustomerDaoCassandra;
+import edu.scranton.database.implementations.LineItemDaoCassandra;
+import edu.scranton.database.implementations.ProductDaoCassandra;
+import edu.scranton.database.implementations.PurchaseOrderDaoCassandra;
 import edu.scranton.service.Service;
 import edu.scranton.service.implementations.AnalyticsManagerImpl;
 import edu.scranton.service.implementations.CustomerManagerImpl;
@@ -23,7 +23,6 @@ import edu.scranton.service.implementations.LineItemManagerImpl;
 import edu.scranton.service.implementations.ProductManagerImpl;
 import edu.scranton.service.implementations.PurchaseOrderManagerImpl;
 import edu.scranton.ui.MainPresenter;
-
 
 /* updated entrypoint with sample code from mongo docs get started section*/
 public class MyStore {
@@ -38,19 +37,19 @@ public class MyStore {
         String uri = "mongodb://admin:password123@localhost:27017";
         String databaseName = "my_store_db";
 
-        try (MongoClient mongoClient = MongoClients.create(uri); 
-            Scanner scanner = new Scanner(System.in)) {
+        try (MongoClient mongoClient = MongoClients.create(uri);
+                Scanner scanner = new Scanner(System.in)) {
 
             MongoDatabase db = mongoClient.getDatabase(databaseName);
 
             System.out.println("Connecting to database...");
 
             Repository repo = new Repository(
-                    new CustomerDaoMongo(db),
-                    new ProductDaoMongo(db),
-                    new PurchaseOrderDaoMongo(db),
-                    new LineItemDaoMongo(db),
-                    new AnalyticsDaoMongo(db));
+                    new CustomerDaoCassandra(db),
+                    new ProductDaoCassandra(db),
+                    new PurchaseOrderDaoCassandra(db),
+                    new LineItemDaoCassandra(db),
+                    new AnalyticsDaoCassandra(db));
 
             Service service = new Service(
                     new CustomerManagerImpl(repo),
