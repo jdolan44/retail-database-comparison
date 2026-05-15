@@ -4,12 +4,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import com.datastax.oss.driver.api.core.CqlSession;
+
 import edu.scranton.database.interfaces.LineItemDao;
 import edu.scranton.entity.LineItem;
 
 public class LineItemDaoCassandra implements LineItemDao {
 
-    public LineItemDaoCassandra() {
+    private final CqlSession session;
+
+    public LineItemDaoCassandra(CqlSession session) {
+        this.session = session;
     }
 
     @Override

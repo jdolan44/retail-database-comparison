@@ -3,6 +3,8 @@ package edu.scranton.database.implementations;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.datastax.oss.driver.api.core.CqlSession;
+
 import edu.scranton.database.interfaces.AnalyticsDao;
 import edu.scranton.entity.Customer;
 import edu.scranton.entity.Product;
@@ -12,8 +14,10 @@ import edu.scranton.transfer.ProductPurchaseCount;
 
 public class AnalyticsDaoCassandra implements AnalyticsDao {
 
-    public AnalyticsDaoCassandra() {
+    private final CqlSession session;
 
+    public AnalyticsDaoCassandra(CqlSession session) {
+        this.session = session;
     }
 
     @Override

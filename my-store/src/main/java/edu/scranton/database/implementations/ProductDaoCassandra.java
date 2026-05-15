@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-import com.mongodb.client.MongoDatabase;
+import com.datastax.oss.driver.api.core.CqlSession;
 
 import edu.scranton.database.interfaces.ProductDao;
 import edu.scranton.entity.Product;
@@ -12,7 +12,10 @@ import edu.scranton.transfer.NewProductData;
 
 public class ProductDaoCassandra implements ProductDao {
 
-    public ProductDaoCassandra(MongoDatabase driver) {
+    private final CqlSession session;
+
+    public ProductDaoCassandra(CqlSession session) {
+        this.session = session;
     }
 
     @Override

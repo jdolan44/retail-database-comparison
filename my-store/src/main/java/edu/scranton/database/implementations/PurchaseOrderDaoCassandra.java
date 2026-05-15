@@ -4,13 +4,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import com.datastax.oss.driver.api.core.CqlSession;
+
 import edu.scranton.database.interfaces.PurchaseOrderDao;
 import edu.scranton.entity.PurchaseOrder;
 import edu.scranton.transfer.NewPurchaseOrderData;
 
 public class PurchaseOrderDaoCassandra implements PurchaseOrderDao {
 
-    public PurchaseOrderDaoCassandra() {
+    private final CqlSession session;
+
+    public PurchaseOrderDaoCassandra(CqlSession session) {
+        this.session = session;
     }
 
     @Override

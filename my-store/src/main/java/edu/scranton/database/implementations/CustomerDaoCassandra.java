@@ -4,13 +4,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import com.datastax.oss.driver.api.core.CqlSession;
+
 import edu.scranton.database.interfaces.CustomerDao;
 import edu.scranton.entity.Customer;
 import edu.scranton.transfer.NewCustomerData;
 
 public class CustomerDaoCassandra implements CustomerDao {
 
-    public CustomerDaoCassandra() {
+    private final CqlSession session;
+
+    public CustomerDaoCassandra(CqlSession session) {
+        this.session = session;
     }
 
     @Override
