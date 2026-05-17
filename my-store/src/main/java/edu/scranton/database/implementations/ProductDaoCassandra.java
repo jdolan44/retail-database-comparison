@@ -3,6 +3,7 @@ package edu.scranton.database.implementations;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 import com.datastax.oss.driver.api.core.CqlSession;
 
@@ -20,7 +21,19 @@ public class ProductDaoCassandra implements ProductDao {
 
     @Override
     public Optional<Product> addProduct(NewProductData newProductData) {
-        return Optional.empty();
+        UUID productId = UUID.randomUUID();
+        String insertProduct = "INSERT INTO products "
+                + "(id, name, description, price) "
+                + "VALUES (?, ?, ?, ?)";
+        try {
+            session.execute(insertProduct,
+                    productId, newProductData.name(), newProductData.description(), newProductData.price());
+            return Optional.of(new Product(productId.toString(), newProductData.name(), newProductData.description(),
+                    newProductData.price()));
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Optional.empty();
+        }
     }
 
     @Override
