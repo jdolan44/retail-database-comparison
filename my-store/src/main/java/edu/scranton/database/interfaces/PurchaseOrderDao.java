@@ -3,19 +3,30 @@ package edu.scranton.database.interfaces;
 import java.util.List;
 import java.util.Optional;
 
+import edu.scranton.entity.LineItem;
 import edu.scranton.entity.PurchaseOrder;
 import edu.scranton.transfer.NewPurchaseOrderData;
 
 public interface PurchaseOrderDao {
-    public Optional<PurchaseOrder> addPurchaseOrder(NewPurchaseOrderData newPurchaseOrderData);
+    Optional<PurchaseOrder> addPurchaseOrder(NewPurchaseOrderData newPurchaseOrderData);
 
-    public Optional<PurchaseOrder> getPurchaseOrderById(String id);
+    Optional<PurchaseOrder> getPurchaseOrderById(String id);
 
-    public List<PurchaseOrder> getAllPurchaseOrders();
+    List<PurchaseOrder> getAllPurchaseOrders();
 
-    public List<PurchaseOrder> getPurchaseOrdersByCustomerId(String customerId);
+    List<PurchaseOrder> getPurchaseOrdersByCustomerId(String customerId);
 
-    public boolean updatePurchaseOrder(PurchaseOrder purchaseOrder);
+    boolean updatePurchaseOrder(PurchaseOrder purchaseOrder);
 
-    public boolean deletePurchaseOrder(String id);
+    boolean deletePurchaseOrder(String id);
+
+    boolean addLineItem(LineItem lineItem);
+
+    Optional<LineItem> getLineItem(String purchaseOrderId, int lineNumber);
+
+    List<LineItem> getLineItemsForPurchaseOrder(String purchaseOrderId);
+
+    boolean updateLineItem(LineItem lineItem);
+
+    boolean deleteLineItem(String purchaseOrderId, int lineNumber);
 }

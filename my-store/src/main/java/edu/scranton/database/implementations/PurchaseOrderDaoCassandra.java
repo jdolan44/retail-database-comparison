@@ -7,14 +7,16 @@ import java.util.Optional;
 import com.datastax.oss.driver.api.core.CqlSession;
 
 import edu.scranton.database.interfaces.PurchaseOrderDao;
+import edu.scranton.entity.LineItem;
 import edu.scranton.entity.PurchaseOrder;
 import edu.scranton.transfer.NewPurchaseOrderData;
 
 public class PurchaseOrderDaoCassandra implements PurchaseOrderDao {
 
+
     private final CqlSession session;
 
-    public PurchaseOrderDaoCassandra(CqlSession session) {
+    public PurchaseOrderDaoCassandra(CqlSession session) { 
         this.session = session;
     }
 
@@ -31,6 +33,7 @@ public class PurchaseOrderDaoCassandra implements PurchaseOrderDao {
     @Override
     public List<PurchaseOrder> getAllPurchaseOrders() {
         return new ArrayList<>();
+
     }
 
     @Override
@@ -48,16 +51,28 @@ public class PurchaseOrderDaoCassandra implements PurchaseOrderDao {
         return false;
     }
 
-    // maybe need?
-    // private LocalDateTime readOrderDate(Object rawOrderDate) {
-    // if (rawOrderDate instanceof String orderDateString) {
-    // return LocalDateTime.parse(orderDateString);
-    // }
-    // if (rawOrderDate instanceof Date orderDate) {
-    // return
-    // Instant.ofEpochMilli(orderDate.getTime()).atZone(ZoneId.systemDefault()).toLocalDateTime();
-    // }
-    // throw new IllegalArgumentException("Unsupported orderDate value: " +
-    // rawOrderDate);
-    // }
+    @Override
+    public boolean addLineItem(LineItem lineItem) {
+        return false;
+    }
+
+    @Override
+    public Optional<LineItem> getLineItem(String purchaseOrderId, int lineNumber) {
+        return Optional.empty();
+    }
+
+    @Override
+    public List<LineItem> getLineItemsForPurchaseOrder(String purchaseOrderId) {
+        return new ArrayList<>();
+    }
+
+    @Override
+    public boolean updateLineItem(LineItem lineItem) {
+        return false;
+    }
+
+    @Override
+    public boolean deleteLineItem(String purchaseOrderId, int lineNumber) {
+        return false;
+    }
 }

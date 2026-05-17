@@ -5,7 +5,6 @@ import java.util.Optional;
 
 import edu.scranton.database.interfaces.AnalyticsDao;
 import edu.scranton.database.interfaces.CustomerDao;
-import edu.scranton.database.interfaces.LineItemDao;
 import edu.scranton.database.interfaces.ProductDao;
 import edu.scranton.database.interfaces.PurchaseOrderDao;
 import edu.scranton.entity.Customer;
@@ -23,15 +22,16 @@ public class Repository {
     private final CustomerDao customerDao;
     private final ProductDao productDao;
     private final PurchaseOrderDao purchaseOrderDao;
-    private final LineItemDao lineItemDao;
     private final AnalyticsDao analyticsDao;
 
-    public Repository(CustomerDao customerDao, ProductDao productDao, PurchaseOrderDao purchaseOrderDao,
-            LineItemDao lineItemDao, AnalyticsDao analyticsDao) {
+    public Repository(
+            CustomerDao customerDao,
+            ProductDao productDao,
+            PurchaseOrderDao purchaseOrderDao,
+            AnalyticsDao analyticsDao) {
         this.customerDao = customerDao;
         this.productDao = productDao;
         this.purchaseOrderDao = purchaseOrderDao;
-        this.lineItemDao = lineItemDao;
         this.analyticsDao = analyticsDao;
     }
 
@@ -104,23 +104,23 @@ public class Repository {
 
     // LineItem methods
     public boolean addLineItem(LineItem lineItem) {
-        return lineItemDao.addLineItem(lineItem);
+        return purchaseOrderDao.addLineItem(lineItem);
     }
 
     public Optional<LineItem> getLineItem(String purchaseOrderId, int lineNumber) {
-        return lineItemDao.getLineItem(purchaseOrderId, lineNumber);
+        return purchaseOrderDao.getLineItem(purchaseOrderId, lineNumber);
     }
 
     public List<LineItem> getLineItemsForPurchaseOrder(String purchaseOrderId) {
-        return lineItemDao.getLineItemsForPurchaseOrder(purchaseOrderId);
+        return purchaseOrderDao.getLineItemsForPurchaseOrder(purchaseOrderId);
     }
 
     public boolean updateLineItem(LineItem lineItem) {
-        return lineItemDao.updateLineItem(lineItem);
+        return purchaseOrderDao.updateLineItem(lineItem);
     }
 
     public boolean deleteLineItem(String purchaseOrderId, int lineNumber) {
-        return lineItemDao.deleteLineItem(purchaseOrderId, lineNumber);
+        return purchaseOrderDao.deleteLineItem(purchaseOrderId, lineNumber);
     }
 
     // Analytics methods
