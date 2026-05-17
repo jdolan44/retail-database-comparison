@@ -3,8 +3,9 @@ package edu.scranton.database.implementations;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.UUID;
 
 import com.datastax.oss.driver.api.core.CqlSession;
 import com.datastax.oss.driver.api.core.cql.Row;
@@ -26,7 +27,7 @@ public class PurchaseOrderDaoCassandra implements PurchaseOrderDao {
 
     private final CqlSession session;
 
-    public PurchaseOrderDaoCassandra(CqlSession session) { 
+    public PurchaseOrderDaoCassandra(CqlSession session) {
         this.session = session;
     }
 
@@ -36,9 +37,7 @@ public class PurchaseOrderDaoCassandra implements PurchaseOrderDao {
         UUID customerId = UUID.fromString(newPurchaseOrderData.customerId());
         LocalDateTime orderDate = newPurchaseOrderData.orderDate();
 
-        Row customerRow = session.execute(
-                "SELECT name FROM customers WHERE id = ?",
-                customerId).one();
+        Row customerRow = session.execute("SELECT name FROM customers WHERE id = ?", customerId).one();
         if (customerRow == null) {
             return Optional.empty();
         }
@@ -64,18 +63,46 @@ public class PurchaseOrderDaoCassandra implements PurchaseOrderDao {
 
     @Override
     public Optional<PurchaseOrder> getPurchaseOrderById(String id) {
-        return Optional.empty();
+        UUID orderId = UUID.fromString(id.trim());
+        String cql = "SELECT customer_id, date FROM purchase_orders WHERE id = ? AND line_number = ?";
+
+        Row headerRow = session.execute(cql, orderId, ORDER_HEADER_LINE_NUMBER).one();
+        if (headerRow == null) {
+            return Optional.empty();
+        }
+
+        return Optional.of(rowToPurchaseOrder(orderId, headerRow));
     }
 
     @Override
     public List<PurchaseOrder> getAllPurchaseOrders() {
-        return new ArrayList<>();
+        List<PurchaseOrder> purchaseOrders = new ArrayList<>();
+        String cql = "SELECT id, customer_id, date, line_number FROM purchase_orders";
 
+        for (Row row : session.execute(cql)) {
+            if (row.getShort("line_number") != ORDER_HEADER_LINE_NUMBER) {
+                continue;
+            }
+            purchaseOrders.add(rowToPurchaseOrder(row.getUuid("id"), row));
+        }
+
+        return purchaseOrders;
     }
 
     @Override
     public List<PurchaseOrder> getPurchaseOrdersByCustomerId(String customerId) {
-        return new ArrayList<>();
+        UUID customerUuid = UUID.fromString(customerId);
+        List<PurchaseOrder> purchaseOrders = new ArrayList<>();
+        String cql = "SELECT id, customer_id, date, line_number FROM purchase_orders_by_customer WHERE customer_id = ?";
+
+        for (Row row : session.execute(cql, customerUuid)) {
+            if (row.getShort("line_number") != ORDER_HEADER_LINE_NUMBER) {
+                continue;
+            }
+            purchaseOrders.add(rowToPurchaseOrder(row.getUuid("id"), row));
+        }
+
+        return purchaseOrders;
     }
 
     @Override
@@ -85,7 +112,17 @@ public class PurchaseOrderDaoCassandra implements PurchaseOrderDao {
 
     @Override
     public boolean deletePurchaseOrder(String id) {
-        return false;
+        UUID orderId = UUID.fromString(id);
+        Optional<PurchaseOrder> existingOrder = getPurchaseOrderById(id);
+        if (existingOrder.isEmpty()) {
+            return false;
+        }
+
+        UUID customerId = UUID.fromString(existingOrder.get().getCustomerId());
+        session.execute("DELETE FROM purchase_orders WHERE id = ?", orderId);
+        session.execute("DELETE FROM purchase_orders_by_customer WHERE customer_id = ? AND id = ?",
+                customerId, orderId);
+        return true;
     }
 
     @Override
@@ -111,5 +148,16 @@ public class PurchaseOrderDaoCassandra implements PurchaseOrderDao {
     @Override
     public boolean deleteLineItem(String purchaseOrderId, int lineNumber) {
         return false;
+    }
+
+    private PurchaseOrder rowToPurchaseOrder(UUID orderId, Row row) {
+        LocalDateTime orderDate = row.getInstant("date")
+                .atZone(ZoneId.systemDefault())
+                .toLocalDateTime();
+
+        return new PurchaseOrder(
+                orderId.toString(),
+                row.getUuid("customer_id").toString(),
+                orderDate);
     }
 }
