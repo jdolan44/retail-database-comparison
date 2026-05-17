@@ -8,7 +8,6 @@ import java.net.InetSocketAddress;
 import edu.scranton.database.Repository;
 import edu.scranton.database.implementations.AnalyticsDaoCassandra;
 import edu.scranton.database.implementations.CustomerDaoCassandra;
-import edu.scranton.database.implementations.LineItemDaoCassandra;
 import edu.scranton.database.implementations.ProductDaoCassandra;
 import edu.scranton.database.implementations.PurchaseOrderDaoCassandra;
 import edu.scranton.service.Service;
@@ -30,7 +29,7 @@ public class MyStore {
         String host = "localhost";
         int port = 9042;
         String datacenter = "datacenter";
-        String keyspace = "my_store_keyspace";
+        String keyspace = "my_store";
 
         try (CqlSession session = CqlSession.builder()
                 .addContactPoint(new InetSocketAddress(host, port))
@@ -46,7 +45,6 @@ public class MyStore {
                     new CustomerDaoCassandra(session),
                     new ProductDaoCassandra(session),
                     new PurchaseOrderDaoCassandra(session),
-                    new LineItemDaoCassandra(session),
                     new AnalyticsDaoCassandra(session));
 
             Service service = new Service(
