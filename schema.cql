@@ -1,5 +1,6 @@
 CREATE KEYSPACE IF NOT EXISTS my_store
 WITH replication = {'class': 'SimpleStrategy', 'replication_factor' : 1};
+USE my_store;
 
 CREATE TABLE customers (
     id UUID,
@@ -20,7 +21,7 @@ CREATE TABLE purchase_orders (
     id UUID,
     customer_id UUID,
     customer_name TEXT,
-    date DATE,
+    date TIMESTAMP,
     line_number SMALLINT,
     product_id UUID,
     product_name TEXT,
@@ -33,7 +34,7 @@ CREATE TABLE purchase_orders_by_customer (
     id UUID,
     customer_id UUID,
     customer_name TEXT,
-    date DATE,
+    date TIMESTAMP,
     line_number SMALLINT,
     product_id UUID,
     product_name TEXT,
