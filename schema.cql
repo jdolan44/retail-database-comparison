@@ -19,26 +19,28 @@ CREATE TABLE products (
 CREATE TABLE purchase_orders (
     id UUID,
     customer_id UUID,
+    customer_name TEXT,
     date DATE,
-    PRIMARY KEY (id)
+    line_number SMALLINT,
+    product_id UUID,
+    product_name TEXT,
+    product_price DECIMAL,
+    product_quantity SMALLINT,
+    PRIMARY KEY (id, line_number)
 );
 
 CREATE TABLE purchase_orders_by_customer (
     id UUID,
     customer_id UUID,
+    customer_name TEXT,
     date DATE,
-    PRIMARY KEY (customer_id, id)
-) WITH CLUSTERING ORDER BY (id ASC);
-
-// might just want to add date to line_item and remove purchase_orders table (see below)
-CREATE TABLE line_item (
-    purchase_order_id UUID,
-    customer_id UUID,
     line_number SMALLINT,
     product_id UUID,
-    quantity SMALLINT,
-    PRIMARY KEY (purchase_order_id, line_number)
-) WITH CLUSTERING ORDER BY (line_number ASC);
+    product_name TEXT,
+    product_price DECIMAL,
+    product_quantity SMALLINT,
+    PRIMARY KEY (customer_id, id)
+) WITH CLUSTERING ORDER BY (id ASC)
 
 CREATE TABLE customer_product_order_counts (
     customer_id UUID,
@@ -62,33 +64,19 @@ CREATE TABLE top_spenders (
 ) WITH CLUSTERING ORDER BY (total_spent DESC, customer_id ASC);
 
 
-// Who bought product X more than five times?
-SELECT customer_id, total_bought 
-FROM customer_product_order_counts 
-WHERE product_id = [some_uuid] AND total_bought > 5;
+-- Who bought product X more than five times?
+-- SELECT customer_id, total_bought 
+-- FROM customer_product_order_counts 
+-- WHERE product_id = [some_uuid] AND total_bought > 5;
 
-// What are the top 5 commonly purchased products?
-SELECT product_id, total_bought 
-FROM top_purchased_products 
-WHERE category = 'ALL' 
-LIMIT 5;
+-- What are the top 5 commonly purchased products?
+-- SELECT product_id, total_bought 
+-- FROM top_purchased_products 
+-- WHERE category = 'ALL' 
+-- LIMIT 5;
 
-// Who are the top 5 customers who spent the most?
-SELECT customer_id, total_spent
-FROM top_spenders
-WHERE region = 'GLOBAL'
-LIMIT 5;
-
-// possible purchase order refactor bc rn we can't join to show all line items from a po
-CREATE TABLE purchase_orders (
-    id UUID,
-    customer_id UUID,
-    customer_name TEXT,
-    date DATE,
-    line_number SMALLINT,
-    product_id UUID,
-    product_name TEXT,
-    product_price DECIMAL,
-    product_quantity SMALLINT,
-    PRIMARY KEY (id, line_number)
-);
+-- Who are the top 5 customers who spent the most?
+-- SELECT customer_id, total_spent
+-- FROM top_spenders
+-- WHERE region = 'GLOBAL'
+-- LIMIT 5;
