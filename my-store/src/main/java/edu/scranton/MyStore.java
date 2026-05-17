@@ -28,7 +28,7 @@ public class MyStore {
     public void begin() {
         String host = "localhost";
         int port = 9042;
-        String datacenter = "datacenter";
+        String datacenter = "datacenter1";
         String keyspace = "my_store";
 
         try (CqlSession session = CqlSession.builder()
@@ -37,7 +37,6 @@ public class MyStore {
                 .withKeyspace(keyspace)
                 .build();
                 Scanner scanner = new Scanner(System.in)) {
-
 
             System.out.println("Connecting to database...");
 
