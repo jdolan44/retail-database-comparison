@@ -6,6 +6,7 @@ services:
       - "9042:9042"
     environment:
       - CASSANDRA_CLUSTER_NAME=CS_Lab_Cluster
+      - CASSANDRA_DC=datacenter1
       - MAX_HEAP_SIZE=512M
       - HEAP_NEWSIZE=128M
     healthcheck:
