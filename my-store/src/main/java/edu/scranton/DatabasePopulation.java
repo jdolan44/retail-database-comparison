@@ -94,7 +94,7 @@ public class DatabasePopulation {
 
         for (Customer customer : customers) {
             for (int i = 0; i < 2; i++) {
-                NewPurchaseOrderData purchaseOrderDatum = new NewPurchaseOrderData(customer.getName(), LocalDateTime.now());
+                NewPurchaseOrderData purchaseOrderDatum = new NewPurchaseOrderData(customer.getId(), LocalDateTime.now());
                 Optional<PurchaseOrder> optionalPurchaseOrder =
                     service.addPurchaseOrder(purchaseOrderDatum);
                 if (optionalPurchaseOrder.isPresent()) {
