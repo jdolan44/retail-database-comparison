@@ -48,7 +48,7 @@ public class AnalyticsDaoCassandra implements AnalyticsDao {
 
     @Override
     public List<ProductPurchaseCount> getTopPurchasedProducts(int topN) {
-        String query = "SELECT product_id, total_bought FROM top_purchased_products WHERE region = 'GLOBAL' LIMIT ?";
+        String query = "SELECT product_id, total_bought FROM top_purchased_products WHERE category = 'ALL' LIMIT ?";
         try {
             ArrayList<ProductPurchaseCount> result = new ArrayList<>();
             for (Row row : session.execute(query, topN)) {
@@ -67,7 +67,7 @@ public class AnalyticsDaoCassandra implements AnalyticsDao {
 
     @Override
     public List<CustomerSpending> getTopSpendingCustomers(int topN) {
-        String query = "SELECT customer_id, total_spent FROM top_spenders LIMIT ?";
+        String query = "SELECT customer_id, total_spent FROM top_spenders WHERE region = 'GLOBAL' LIMIT ?";
         try {
             ArrayList<CustomerSpending> result = new ArrayList<>();
             for (Row row : session.execute(query, topN)) {
