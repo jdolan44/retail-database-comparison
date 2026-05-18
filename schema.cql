@@ -63,21 +63,3 @@ CREATE TABLE top_spenders (
     region TEXT,
     PRIMARY KEY (region, total_spent, customer_id)
 ) WITH CLUSTERING ORDER BY (total_spent DESC, customer_id ASC);
-
-
--- Who bought product X more than five times?
--- SELECT customer_id, total_bought 
--- FROM customer_product_order_counts 
--- WHERE product_id = [some_uuid] AND total_bought > 5;
-
--- What are the top 5 commonly purchased products?
--- SELECT product_id, total_bought 
--- FROM top_purchased_products 
--- WHERE category = 'ALL' 
--- LIMIT 5;
-
--- Who are the top 5 customers who spent the most?
--- SELECT customer_id, total_spent
--- FROM top_spenders
--- WHERE region = 'GLOBAL'
--- LIMIT 5;
