@@ -10,7 +10,6 @@ import com.datastax.oss.driver.api.core.cql.Row;
 
 import edu.scranton.database.interfaces.CustomerDao;
 import edu.scranton.entity.Customer;
-import edu.scranton.entity.Product;
 import edu.scranton.transfer.NewCustomerData;
 
 public class CustomerDaoCassandra implements CustomerDao {
