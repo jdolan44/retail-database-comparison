@@ -1,5 +1,6 @@
 package edu.scranton.database.implementations;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -14,12 +15,6 @@ import edu.scranton.database.interfaces.PurchaseOrderDao;
 import edu.scranton.entity.LineItem;
 import edu.scranton.entity.PurchaseOrder;
 import edu.scranton.transfer.NewPurchaseOrderData;
-
-// 1. addPurchaseOrder / getPurchaseOrderById
-// 2. addLineItem / getLineItemsForPurchaseOrder / getLineItem
-// 3. updateLineItem / deleteLineItem
-// 4. updatePurchaseOrder / deletePurchaseOrder
-// 5. getPurchaseOrdersByCustomerId / getAllPurchaseOrders
 
 public class PurchaseOrderDaoCassandra implements PurchaseOrderDao {
 
@@ -127,17 +122,69 @@ public class PurchaseOrderDaoCassandra implements PurchaseOrderDao {
 
     @Override
     public boolean addLineItem(LineItem lineItem) {
-        return false;
+        UUID orderId = UUID.fromString(lineItem.getOrderId().trim());
+        UUID productId = UUID.fromString(lineItem.getProductId().trim());
+        short lineNumber = (short) lineItem.getLineNumber();
+
+        Row headerRow = session.execute("SELECT customer_id, customer_name, date "
+                + "FROM purchase_orders WHERE id = ? AND line_number = ?",
+                orderId, ORDER_HEADER_LINE_NUMBER).one();
+        if (headerRow == null) {
+            return false;
+        }
+
+        Row productRow = session.execute(
+                "SELECT name, price FROM products WHERE id = ?",
+                productId).one();
+        if (productRow == null) {
+            return false;
+        }
+
+        session.execute(
+                "INSERT INTO purchase_orders (id, customer_id, customer_name, "
+                        + "date, line_number, product_id, product_name, product_price, product_quantity) "
+                        + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                orderId,
+                headerRow.getUuid("customer_id"),
+                headerRow.getString("customer_name"),
+                headerRow.getInstant("date"),
+                lineNumber,
+                productId,
+                productRow.getString("name"),
+                productRow.getBigDecimal("price"),
+                (short) lineItem.getQuantity());
+
+        return true;
     }
 
     @Override
     public Optional<LineItem> getLineItem(String purchaseOrderId, int lineNumber) {
-        return Optional.empty();
+        UUID orderId = UUID.fromString(purchaseOrderId.trim());
+        String cql = "SELECT line_number, product_id, product_quantity "
+                + "FROM purchase_orders WHERE id = ? AND line_number = ?";
+
+        Row row = session.execute(cql, orderId, (short) lineNumber).one();
+        if (row == null) {
+            return Optional.empty();
+        }
+
+        return Optional.of(rowToLineItem(orderId, row));
     }
 
     @Override
     public List<LineItem> getLineItemsForPurchaseOrder(String purchaseOrderId) {
-        return new ArrayList<>();
+        UUID orderId = UUID.fromString(purchaseOrderId.trim());
+        String cql = "SELECT line_number, product_id, product_quantity FROM purchase_orders WHERE id = ?";
+
+        List<LineItem> lineItems = new ArrayList<>();
+        for (Row row : session.execute(cql, orderId)) {
+            if (row.getShort("line_number") == ORDER_HEADER_LINE_NUMBER) {
+                continue;
+            }
+            lineItems.add(rowToLineItem(orderId, row));
+        }
+
+        return lineItems;
     }
 
     @Override
@@ -147,7 +194,14 @@ public class PurchaseOrderDaoCassandra implements PurchaseOrderDao {
 
     @Override
     public boolean deleteLineItem(String purchaseOrderId, int lineNumber) {
-        return false;
+        UUID orderId = UUID.fromString(purchaseOrderId);
+        if (getLineItem(purchaseOrderId, lineNumber).isEmpty()) {
+            return false;
+        }
+
+        session.execute("DELETE FROM purchase_orders WHERE id = ? AND line_number = ?",
+                orderId, (short) lineNumber);
+        return true;
     }
 
     private PurchaseOrder rowToPurchaseOrder(UUID orderId, Row row) {
@@ -159,5 +213,13 @@ public class PurchaseOrderDaoCassandra implements PurchaseOrderDao {
                 orderId.toString(),
                 row.getUuid("customer_id").toString(),
                 orderDate);
+    }
+
+    private LineItem rowToLineItem(UUID orderId, Row row) {
+        return new LineItem(
+                orderId.toString(),
+                row.getShort("line_number"),
+                row.getUuid("product_id").toString(),
+                row.getShort("product_quantity"));
     }
 }
