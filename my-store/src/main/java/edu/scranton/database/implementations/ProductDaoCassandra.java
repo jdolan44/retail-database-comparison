@@ -1,5 +1,6 @@
 package edu.scranton.database.implementations;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -28,7 +29,10 @@ public class ProductDaoCassandra implements ProductDao {
                 + "VALUES (?, ?, ?, ?)";
         try {
             session.execute(insertProduct,
-                    productId, newProductData.name(), newProductData.description(), newProductData.price());
+                    productId,
+                    newProductData.name(),
+                    newProductData.description(),
+                    toDecimal(newProductData.price()));
             return Optional.of(new Product(productId.toString(), newProductData.name(), newProductData.description(),
                     newProductData.price()));
         } catch (Exception e) {
@@ -70,7 +74,7 @@ public class ProductDaoCassandra implements ProductDao {
             session.execute(query,
                     product.getName(),
                     product.getDescription(),
-                    product.getPrice(),
+                    toDecimal(product.getPrice()),
                     UUID.fromString(product.getId()));
             return true;
         } catch (Exception e) {
@@ -96,5 +100,9 @@ public class ProductDaoCassandra implements ProductDao {
                 r.getString("name"),
                 r.getString("description"),
                 r.getBigDecimal("price").doubleValue());
+    }
+
+    private static BigDecimal toDecimal(double price) {
+        return BigDecimal.valueOf(price);
     }
 }

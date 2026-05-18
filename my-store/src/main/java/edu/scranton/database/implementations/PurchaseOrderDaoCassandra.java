@@ -375,28 +375,28 @@ public class PurchaseOrderDaoCassandra implements PurchaseOrderDao {
                 productId, newCount, customerId);
     }
 
-    private long getTotalBoughtForProduct(UUID productId) {
+    private int getTotalBoughtForProduct(UUID productId) {
         String cql = "SELECT product_id, total_bought FROM top_purchased_products WHERE category = ?";
         for (Row row : session.execute(cql, TOP_PRODUCTS_CATEGORY)) {
             if (productId.equals(row.getUuid("product_id"))) {
-                return row.getLong("total_bought");
+                return row.getInt("total_bought");
             }
         }
-        return 0L;
+        return 0;
     }
 
     private void incrementProductTotalBought(UUID productId) {
-        long previousCount = getTotalBoughtForProduct(productId);
-        replaceProductTotalBought(productId, previousCount + 1L);
+        int previousCount = getTotalBoughtForProduct(productId);
+        replaceProductTotalBought(productId, previousCount + 1);
     }
 
     private void decrementProductTotalBought(UUID productId) {
-        long previousCount = getTotalBoughtForProduct(productId);
-        replaceProductTotalBought(productId, previousCount - 1L);
+        int previousCount = getTotalBoughtForProduct(productId);
+        replaceProductTotalBought(productId, previousCount - 1);
     }
 
-    private void replaceProductTotalBought(UUID productId, long newCount) {
-        long oldCount = getTotalBoughtForProduct(productId);
+    private void replaceProductTotalBought(UUID productId, int newCount) {
+        int oldCount = getTotalBoughtForProduct(productId);
         session.execute(
                 "DELETE FROM top_purchased_products "
                         + "WHERE category = ? AND total_bought = ? AND product_id = ?",

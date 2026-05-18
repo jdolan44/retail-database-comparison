@@ -52,7 +52,7 @@ CREATE TABLE customer_product_order_counts (
 
 CREATE TABLE top_purchased_products (
     product_id UUID,
-    total_bought BIGINT,
+    total_bought INT,
     category TEXT,
     PRIMARY KEY (category, total_bought, product_id)
 ) WITH CLUSTERING ORDER BY (total_bought DESC, product_id ASC);
