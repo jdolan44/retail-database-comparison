@@ -22,7 +22,17 @@ public class CustomerDaoCassandra implements CustomerDao {
 
     @Override
     public Optional<Customer> addCustomer(NewCustomerData newCustomerData) {
-        return Optional.empty();
+        UUID customerId = UUID.randomUUID();
+        String insertProduct = "INSERT INTO customers "
+                + "(id, name, address) "
+                + "VALUES (?, ?, ?)";
+        try {
+            session.execute(insertProduct,
+                    customerId, newCustomerData.name(), newCustomerData.address());
+            return Optional.of(new Customer(customerId.toString(), newCustomerData.name(), newCustomerData.address()));
+        } catch (Exception e) {
+            return Optional.empty();
+        }
     }
 
     @Override
@@ -39,17 +49,43 @@ public class CustomerDaoCassandra implements CustomerDao {
 
     @Override
     public List<Customer> getAllCustomers() {
-        return new ArrayList<>();
+        String query = "SELECT id, name, address FROM customers";
+        try {
+            ArrayList<Customer> customers = new ArrayList<>();
+            for (Row row : session.execute(query)) {
+                customers.add(rowToCustomer(row));
+            }
+            return customers;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ArrayList<>();
+        }
     }
 
     @Override
     public boolean updateCustomer(Customer customer) {
-        return false;
+        String query = "UPDATE customers SET name = ?, address = ? WHERE id = ?";
+        try {
+            session.execute(query,
+                    customer.getName(),
+                    customer.getAddress(),
+                    UUID.fromString(customer.getId()));
+            return true;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
     }
 
     @Override
     public boolean deleteCustomer(String id) {
-        return false;
+        String query = "DELETE FROM customers WHERE id=?";
+        try {
+            session.execute(query, UUID.fromString(id));
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private Customer rowToCustomer(Row r) {
