@@ -23,6 +23,10 @@ public class LineItemManagerImpl implements LineItemManager {
         if (repository.getProductById(trimmedProductId).isEmpty()) {
             throw new IllegalArgumentException("No product exists with ID: " + trimmedProductId);
         }
+        if (orderAlreadyContainsProduct(purchaseOrderId, trimmedProductId)) {
+            throw new IllegalArgumentException(
+                    "This order already has a line item for that product. Update the existing line's quantity instead.");
+        }
         int nextLineNumber = nextLineNumberForOrder(purchaseOrderId);
         LineItem lineItem = new LineItem(purchaseOrderId, nextLineNumber, trimmedProductId, quantity);
         if (repository.addLineItem(lineItem)) {
@@ -51,7 +55,20 @@ public class LineItemManagerImpl implements LineItemManager {
         if (repository.getProductById(lineItem.getProductId()).isEmpty()) {
             throw new IllegalArgumentException("No product exists with ID: " + lineItem.getProductId());
         }
+        if (orderAlreadyContainsProduct(lineItem.getOrderId(), lineItem.getProductId())) {
+            throw new IllegalArgumentException(
+                    "This order already has a line item for that product. Update the existing line's quantity instead.");
+        }
         return repository.addLineItem(lineItem);
+    }
+
+    private boolean orderAlreadyContainsProduct(String purchaseOrderId, String productId) {
+        for (LineItem existingLineItem : repository.getLineItemsForPurchaseOrder(purchaseOrderId)) {
+            if (productId.equals(existingLineItem.getProductId())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

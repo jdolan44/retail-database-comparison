@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.UUID;
@@ -58,10 +59,11 @@ public class PurchaseOrderDaoCassandra implements PurchaseOrderDao {
                 + "(id, customer_id, customer_name, date, line_number) "
                 + "VALUES (?, ?, ?, ?, ?)";
 
+        Instant orderInstant = toInstant(orderDate);
         session.execute(insertPurchaseOrder,
-                orderId, customerId, customerName, orderDate, ORDER_HEADER_LINE_NUMBER);
+                orderId, customerId, customerName, orderInstant, ORDER_HEADER_LINE_NUMBER);
         session.execute(insertPurchaseOrderByCustomer,
-                orderId, customerId, customerName, orderDate, ORDER_HEADER_LINE_NUMBER);
+                orderId, customerId, customerName, orderInstant, ORDER_HEADER_LINE_NUMBER);
 
         return Optional.of(new PurchaseOrder(
                 orderId.toString(),
@@ -123,9 +125,10 @@ public class PurchaseOrderDaoCassandra implements PurchaseOrderDao {
         UUID customerId = UUID.fromString(purchaseOrder.getCustomerId());
         LocalDateTime orderDate = purchaseOrder.getOrderDate();
 
-        session.execute("UPDATE purchase_orders SET date = ? WHERE id = ?", orderId, orderDate);
+        Instant orderInstant = toInstant(orderDate);
+        session.execute("UPDATE purchase_orders SET date = ? WHERE id = ?", orderInstant, orderId);
         session.execute("UPDATE purchase_orders_by_customer SET date = ? WHERE customer_id = ? AND id = ?",
-                orderDate, customerId, orderId);
+                orderInstant, customerId, orderId);
         return true;
     }
 
@@ -223,7 +226,8 @@ public class PurchaseOrderDaoCassandra implements PurchaseOrderDao {
     public boolean updateLineItem(LineItem lineItem) {
         UUID orderId = UUID.fromString(lineItem.getOrderId());
         short lineNumber = (short) lineItem.getLineNumber();
-        // need to save what quantity was previously on the line to compare with new value
+        // need to save what quantity was previously on the line to compare with new
+        // value
         Optional<LineItemAnalyticsSnapshot> snapshot = getLineItemAnalyticsSnapshot(orderId, lineNumber);
         if (snapshot.isEmpty()) {
             return false;
@@ -255,6 +259,10 @@ public class PurchaseOrderDaoCassandra implements PurchaseOrderDao {
         session.execute("DELETE FROM purchase_orders WHERE id = ? AND line_number = ?",
                 orderId, lineNumberShort);
         return true;
+    }
+
+    private Instant toInstant(LocalDateTime localDateTime) {
+        return localDateTime.atZone(ZoneId.systemDefault()).toInstant();
     }
 
     private PurchaseOrder rowToPurchaseOrder(UUID orderId, Row row) {
