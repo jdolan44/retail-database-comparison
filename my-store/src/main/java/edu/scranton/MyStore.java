@@ -1,9 +1,9 @@
 package edu.scranton;
 
+import java.net.InetSocketAddress;
 import java.util.Scanner;
 
 import com.datastax.oss.driver.api.core.CqlSession;
-import java.net.InetSocketAddress;
 
 import edu.scranton.database.Repository;
 import edu.scranton.database.implementations.AnalyticsDaoCassandra;
@@ -52,6 +52,9 @@ public class MyStore {
                     new PurchaseOrderManagerImpl(repo),
                     new LineItemManagerImpl(repo),
                     new AnalyticsManagerImpl(repo));
+            
+            DatabasePopulation populator = new DatabasePopulation(service);
+            populator.populate();
 
             new MainPresenter(service, scanner).begin();
 
