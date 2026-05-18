@@ -54,6 +54,7 @@ public class MyStore {
                     new AnalyticsManagerImpl(repo));
             
             DatabasePopulation populator = new DatabasePopulation(service);
+            clearTablesBeforePopulation(session);
             populator.populate();
 
             new MainPresenter(service, scanner).begin();
@@ -62,4 +63,15 @@ public class MyStore {
             System.err.println("Error: " + e.getMessage());
         }
     }
+
+    public void clearTablesBeforePopulation(CqlSession session) {
+        session.execute("TRUNCATE customer_product_order_counts;");
+        session.execute("TRUNCATE top_purchased_products;");
+        session.execute("TRUNCATE top_spenders;");
+        session.execute("TRUNCATE purchase_orders_by_customer;");
+        session.execute("TRUNCATE purchase_orders;");
+        session.execute("TRUNCATE products;");
+        session.execute("TRUNCATE customers;");
+    }
+
 }

@@ -23,13 +23,13 @@ public class DatabasePopulation {
     }
     
     public void populate() {
-        List<Customer> customers = populateCustomersTable(service);
-        List<Product> products = populateProductsTable(service);
-        List<PurchaseOrder> purchaseOrders = populatePurchaseOrdersTable(service, customers);
-        populateLineItems(service, purchaseOrders, products);
+        List<Customer> customers = populateCustomersTable();
+        List<Product> products = populateProductsTable();
+        List<PurchaseOrder> purchaseOrders = populatePurchaseOrdersTable(customers);
+        populateLineItems(purchaseOrders, products);
     }
 
-    public List<Customer> populateCustomersTable(Service service) {
+    public List<Customer> populateCustomersTable() {
 
         List<Customer> customers = new ArrayList<>();
 
@@ -58,7 +58,7 @@ public class DatabasePopulation {
         return customers;
     }
 
-    public List<Product> populateProductsTable(Service service) {
+    public List<Product> populateProductsTable() {
 
         List<Product> products = new ArrayList<>();
 
@@ -88,7 +88,7 @@ public class DatabasePopulation {
 
     }
 
-    public List<PurchaseOrder> populatePurchaseOrdersTable(Service service, List<Customer> customers) {
+    public List<PurchaseOrder> populatePurchaseOrdersTable(List<Customer> customers) {
         
         List<PurchaseOrder> purchaseOrders = new ArrayList<>();
 
@@ -107,7 +107,7 @@ public class DatabasePopulation {
 
     }
 
-    public void populateLineItems(Service service, List<PurchaseOrder> purchaseOrders, List<Product> products) {
+    public void populateLineItems(List<PurchaseOrder> purchaseOrders, List<Product> products) {
 
         Random random = new Random(12345);
 
