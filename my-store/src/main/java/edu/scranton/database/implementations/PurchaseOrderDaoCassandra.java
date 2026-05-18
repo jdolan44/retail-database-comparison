@@ -102,7 +102,18 @@ public class PurchaseOrderDaoCassandra implements PurchaseOrderDao {
 
     @Override
     public boolean updatePurchaseOrder(PurchaseOrder purchaseOrder) {
-        return false;
+        UUID orderId = UUID.fromString(purchaseOrder.getId().trim());
+        if (getPurchaseOrderById(purchaseOrder.getId()).isEmpty()) {
+            return false;
+        }
+
+        UUID customerId = UUID.fromString(purchaseOrder.getCustomerId());
+        LocalDateTime orderDate = purchaseOrder.getOrderDate();
+
+        session.execute("UPDATE purchase_orders SET date = ? WHERE id = ?", orderId, orderDate);
+        session.execute("UPDATE purchase_orders_by_customer SET date = ? WHERE customer_id = ? AND id = ?",
+                orderDate, customerId, orderId);
+        return true;
     }
 
     @Override
@@ -189,7 +200,16 @@ public class PurchaseOrderDaoCassandra implements PurchaseOrderDao {
 
     @Override
     public boolean updateLineItem(LineItem lineItem) {
-        return false;
+        UUID orderId = UUID.fromString(lineItem.getOrderId());
+        short lineNumber = (short) lineItem.getLineNumber();
+        if (getLineItem(lineItem.getOrderId(), lineItem.getLineNumber()).isEmpty()) {
+            return false;
+        }
+
+        session.execute(
+                "UPDATE purchase_orders SET product_quantity = ? WHERE id = ? AND line_number = ?",
+                (short) lineItem.getQuantity(), orderId, lineNumber);
+        return true;
     }
 
     @Override
