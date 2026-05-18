@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Random;
 
 import edu.scranton.entity.Customer;
 import edu.scranton.entity.Product;
@@ -15,7 +16,7 @@ import edu.scranton.transfer.NewPurchaseOrderData;
 
 public class DatabasePopulation {
 
-    private Service service;
+    private final Service service;
 
     public DatabasePopulation(Service service) {
         this.service = service;
@@ -24,7 +25,8 @@ public class DatabasePopulation {
     public void populate() {
         List<Customer> customers = populateCustomersTable(service);
         List<Product> products = populateProductsTable(service);
-        populatePurchaseOrdersTable(service, customers, products);
+        List<PurchaseOrder> purchaseOrders = populatePurchaseOrdersTable(service, customers);
+        populateLineItems(service, purchaseOrders, products);
     }
 
     public List<Customer> populateCustomersTable(Service service) {
@@ -86,30 +88,40 @@ public class DatabasePopulation {
 
     }
 
-    public List<PurchaseOrder> populatePurchaseOrdersTable(Service service, List<Customer> customers, List<Product> products) {
+    public List<PurchaseOrder> populatePurchaseOrdersTable(Service service, List<Customer> customers) {
         
         List<PurchaseOrder> purchaseOrders = new ArrayList<>();
 
-        List<NewPurchaseOrderData> purchaseOrderData = new ArrayList<>();
-
-        for (int i = 0; i < 10; i++) {
-            for (int j = 0; i < 2; i++) {
-                NewPurchaseOrderData purchaseOrderDatum = new NewPurchaseOrderData(customers.get(i).getName(), LocalDateTime.now());
-                purchaseOrderData.add(purchaseOrderDatum);
-            }
-        }
-
-        for (NewPurchaseOrderData purchaseOrder : purchaseOrderData) {
-            Optional<PurchaseOrder> optionalPurchaseOrder =
-                    service.addPurchaseOrder(purchaseOrder);
-
-            if (optionalPurchaseOrder.isPresent()) {
-                purchaseOrders.add(optionalPurchaseOrder.get());
+        for (Customer customer : customers) {
+            for (int i = 0; i < 2; i++) {
+                NewPurchaseOrderData purchaseOrderDatum = new NewPurchaseOrderData(customer.getName(), LocalDateTime.now());
+                Optional<PurchaseOrder> optionalPurchaseOrder =
+                    service.addPurchaseOrder(purchaseOrderDatum);
+                if (optionalPurchaseOrder.isPresent()) {
+                    purchaseOrders.add(optionalPurchaseOrder.get());
+                }
             }
         }
 
         return purchaseOrders;
 
+    }
+
+    public void populateLineItems(Service service, List<PurchaseOrder> purchaseOrders, List<Product> products) {
+
+        Random random = new Random(12345);
+
+        for (PurchaseOrder purchaseOrder : purchaseOrders) {
+            int randomLineNumbers = random.nextInt(5);
+            for (int i = 0; i < randomLineNumbers; i++) {
+                int randomProductIndex = random.nextInt(10);
+                int randomQuantity = random.nextInt(100);
+                service.addLineItemToOrder(
+                    purchaseOrder.getId(), 
+                    products.get(randomProductIndex).getId(), 
+                    randomQuantity);
+            }
+        }
     }
 
 }
