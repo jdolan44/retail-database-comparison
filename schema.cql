@@ -41,12 +41,12 @@ CREATE TABLE purchase_orders_by_customer (
     product_price DECIMAL,
     product_quantity SMALLINT,
     PRIMARY KEY (customer_id, id)
-) WITH CLUSTERING ORDER BY (id ASC)
+) WITH CLUSTERING ORDER BY (id ASC);
 
 CREATE TABLE customer_product_order_counts (
     customer_id UUID,
     product_id UUID,
-    total_bought MEDIUMINT,
+    total_bought INT,
     PRIMARY KEY (product_id, total_bought, customer_id)
 ) WITH CLUSTERING ORDER BY (total_bought DESC, customer_id ASC);
 
