@@ -33,17 +33,21 @@ public class PurchaseOrderDaoRedis implements PurchaseOrderDao {
             }
 
             String orderId = UUID.randomUUID().toString();
-            String orderKey = "order:" + orderId;
             PurchaseOrder purchaseOrder = new PurchaseOrder(
                     orderId,
                     customerId,
                     newPurchaseOrderData.orderDate());
 
-            jedis.hset(orderKey, Map.of(
+            // add to main purchase order hash
+            jedis.hset("order:" + orderId, Map.of(
                     "id", purchaseOrder.getId(),
                     "customerId", purchaseOrder.getCustomerId(),
                     "orderDate", purchaseOrder.getOrderDate().toString()));
+
+            // add to all purchase order set
             jedis.sadd("orders:all", orderId);
+
+            // add to customer analytic hash
             jedis.sadd("customer:" + customerId + ":orders", orderId);
 
             return Optional.of(purchaseOrder);
