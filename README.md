@@ -1,13 +1,24 @@
-# My Store with Cassandra
+# My Store with Redis
 by Joe Dolan, Emily Gotiangco and Jon Purvis
 
-## Tables we need:
-- Customer:
-  - customer_by_id 
-- Product:
-  - product_by_id 
-- Purchase Orders:
-  - purchase_order_by_id
-  - purchase_order_by_customerId 
-- LineItems:
-  - line_items_by_orderId
+## Planned Implementation
+
+### Entity Keys
+
+- customer:{customerId} (HASH) — id, name, address (for customer CRUD)
+- product:{productId} (HASH) — id, name, description, price, (for product CRUD)
+- order:{orderId} (HASH) — id, customerId, orderDate (for purchase order CRUD)
+- order:{orderId}:items (HASH) — line number, productId, quantity (for line item CRUD)
+
+### Secondary Keys
+
+- customers:all (SET) — customer IDs (for `getAllCustomers`)
+- products:all (SET) — product IDs (for `getAllProducts`)
+- orders:all (SET) — order IDs (for `getAllPurchaseOrders`)
+- customer:{customerId}:orders (SET) — order IDs for that customer (for `getPurchaseOrdersByCustomerId`)
+
+## Anayltic Specific Keys
+
+- product_order_count:{productId} (ZSET) - member: customerId, score: order count (for `getCustomerProductOrderCounts`)
+- top_products (ZSET) — member: productId, score: quantity sold (for `getTopPurchasedProducts`)
+- top_spenders (ZSET) — member: customerId, score: total spend (for `getTopSpendingCustomers`)
