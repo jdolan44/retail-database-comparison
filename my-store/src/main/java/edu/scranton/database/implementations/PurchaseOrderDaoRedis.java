@@ -1,23 +1,21 @@
 package edu.scranton.database.implementations;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.util.UUID;
 
 import edu.scranton.database.interfaces.PurchaseOrderDao;
 import edu.scranton.entity.LineItem;
 import edu.scranton.entity.PurchaseOrder;
 import edu.scranton.transfer.NewPurchaseOrderData;
+import redis.clients.jedis.Jedis;
 
 public class PurchaseOrderDaoRedis implements PurchaseOrderDao {
 
-    public PurchaseOrderDaoRedis() {
+    private final Jedis jedis;
 
+    public PurchaseOrderDaoRedis(Jedis jedis) {
+        this.jedis = jedis;
     }
 
     @Override

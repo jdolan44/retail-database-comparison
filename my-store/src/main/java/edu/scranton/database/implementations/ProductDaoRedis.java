@@ -1,20 +1,20 @@
 package edu.scranton.database.implementations;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 import edu.scranton.database.interfaces.ProductDao;
 import edu.scranton.entity.Product;
 import edu.scranton.transfer.NewProductData;
-import redis.clients.jedis.search.aggr.Row;
+import redis.clients.jedis.Jedis;
 
 public class ProductDaoRedis implements ProductDao {
 
-    public ProductDaoRedis() {
+    private final Jedis jedis;
 
+    public ProductDaoRedis(Jedis jedis) {
+        this.jedis = jedis;
     }
 
     @Override

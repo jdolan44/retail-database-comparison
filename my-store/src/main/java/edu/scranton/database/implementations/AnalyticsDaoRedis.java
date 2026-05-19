@@ -2,25 +2,19 @@ package edu.scranton.database.implementations;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 import edu.scranton.database.interfaces.AnalyticsDao;
-import edu.scranton.database.interfaces.CustomerDao;
-import edu.scranton.database.interfaces.ProductDao;
-import edu.scranton.entity.Customer;
-import edu.scranton.entity.Product;
 import edu.scranton.transfer.CustomerProductOrderCount;
 import edu.scranton.transfer.CustomerSpending;
 import edu.scranton.transfer.ProductPurchaseCount;
+import redis.clients.jedis.Jedis;
 
 public class AnalyticsDaoRedis implements AnalyticsDao {
 
-    // private final CustomerDao customerDao;
-    // private final ProductDao productDao;
+    private final Jedis jedis;
 
-    public AnalyticsDaoRedis() {
-        // this.customerDao = new CustomerDaoCassandra(session);
-        // this.productDao = new ProductDaoCassandra(session);
+    public AnalyticsDaoRedis(Jedis jedis) {
+        this.jedis = jedis;
     }
 
     @Override

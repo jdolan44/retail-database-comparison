@@ -3,15 +3,18 @@ package edu.scranton.database.implementations;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 import edu.scranton.database.interfaces.CustomerDao;
 import edu.scranton.entity.Customer;
 import edu.scranton.transfer.NewCustomerData;
+import redis.clients.jedis.Jedis;
 
 public class CustomerDaoRedis implements CustomerDao {
 
-    public CustomerDaoRedis() {
+    private final Jedis jedis;
+
+    public CustomerDaoRedis(Jedis jedis) {
+        this.jedis = jedis;
     }
 
     @Override
