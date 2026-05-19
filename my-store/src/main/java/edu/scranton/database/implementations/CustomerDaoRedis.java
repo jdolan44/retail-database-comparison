@@ -9,7 +9,6 @@ import java.util.UUID;
 
 import edu.scranton.database.interfaces.CustomerDao;
 import edu.scranton.entity.Customer;
-import edu.scranton.entity.PurchaseOrder;
 import edu.scranton.transfer.NewCustomerData;
 import redis.clients.jedis.Jedis;
 import redis.clients.jedis.JedisPool;
