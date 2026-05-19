@@ -40,14 +40,13 @@ public class PurchaseOrderDaoRedis implements PurchaseOrderDao {
 
             // add to main purchase order hash
             jedis.hset("order:" + orderId, Map.of(
-                    "id", purchaseOrder.getId(),
                     "customerId", purchaseOrder.getCustomerId(),
                     "orderDate", purchaseOrder.getOrderDate().toString()));
 
             // add to all purchase order set
             jedis.sadd("orders:all", orderId);
 
-            // add to customer analytic hash
+            // add to customer orders set
             jedis.sadd("customer:" + customerId + ":orders", orderId);
 
             return Optional.of(purchaseOrder);
@@ -72,9 +71,7 @@ public class PurchaseOrderDaoRedis implements PurchaseOrderDao {
             Set<String> orderIds = jedis.smembers("orders:all");
             for (String orderId : orderIds) {
                 Optional<PurchaseOrder> purchaseOrder = getPurchaseOrderById(orderId);
-                if (!purchaseOrder.isEmpty()) {
-                    purchaseOrders.add(purchaseOrder.get());
-                }
+                purchaseOrders.add(purchaseOrder.get());
             }
             return purchaseOrders;
         }
@@ -82,17 +79,42 @@ public class PurchaseOrderDaoRedis implements PurchaseOrderDao {
 
     @Override
     public List<PurchaseOrder> getPurchaseOrdersByCustomerId(String customerId) {
-        return new ArrayList<>();
+        try (Jedis jedis = pool.getResource()) {
+            if (!jedis.exists("customer:" + customerId)) {
+                return new ArrayList<>();
+            }
+            List<PurchaseOrder> purchaseOrders = new ArrayList<>();
+            Set<String> orderIds = jedis.smembers("customer:" + customerId + ":orders");
+            for (String orderId : orderIds) {
+                Optional<PurchaseOrder> purchaseOrder = getPurchaseOrderById(orderId);
+                purchaseOrders.add(purchaseOrder.get());
+            }
+            return purchaseOrders;
+        }
     }
 
     @Override
     public boolean updatePurchaseOrder(PurchaseOrder purchaseOrder) {
-        return false;
+        try (Jedis jedis = pool.getResource()) {
+            if (!jedis.exists("order:" + purchaseOrder.getId())) {
+                return false;
+            }
+            jedis.hset("order:" + purchaseOrder.getId(), "orderDate", purchaseOrder.getOrderDate().toString());
+            return true;
+        }
     }
 
     @Override
     public boolean deletePurchaseOrder(String id) {
-        return false;
+        try (Jedis jedis = pool.getResource()) {
+            if (!jedis.exists("order:" + id)) {
+                return false;
+            }
+            jedis.hdel("order:" + id);
+            jedis.hdel("order:" + id + ":items");
+            jedis.srem("orders:all", id);
+            return true;
+        }
     }
 
     @Override
