@@ -1,34 +1,16 @@
 package edu.scranton.ui.purchase_order.views;
 
 import java.util.List;
-import java.util.Scanner;
 
 import edu.scranton.entity.LineItem;
 import edu.scranton.entity.PurchaseOrder;
-import edu.scranton.ui.PromptDialogs;
+import edu.scranton.service.Service;
+import edu.scranton.ui.EntityDisplay;
 
 public class ViewPurchaseOrdersByCustomerView {
-    private final Scanner scanner;
 
-    public ViewPurchaseOrdersByCustomerView(Scanner scanner) {
-        this.scanner = scanner;
-    }
-
-    public String getCustomerId() {
-        System.out.print("Enter the customer ID whose purchase orders you want to list" + PromptDialogs.CANCEL_ID_HINT);
-        return scanner.nextLine();
-    }
-
-    public void displayOrderWithLineItems(PurchaseOrder order, List<LineItem> lineItems) {
-        System.out.println(order);
-        System.out.println("  Line items:");
-        if (lineItems == null || lineItems.isEmpty()) {
-            System.out.println("    (None.)");
-            return;
-        }
-        for (LineItem item : lineItems) {
-            System.out.println("    " + item);
-        }
+    public void displayOrderWithLineItems(Service service, PurchaseOrder order, List<LineItem> lineItems) {
+        EntityDisplay.printPurchaseOrderWithLineItems(service, order, lineItems);
         System.out.println();
     }
 

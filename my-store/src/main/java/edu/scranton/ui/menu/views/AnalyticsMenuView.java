@@ -13,7 +13,7 @@ public class AnalyticsMenuView {
 
     public void displayMenu() {
         PromptDialogs.section("Analytics");
-        System.out.println("1: Customers with at least N distinct orders containing a product");
+        System.out.println("1: Customers with at least N orders for a product (pick product from list)");
         System.out.println("2: Top purchased products");
         System.out.println("3: Top spending customers");
         System.out.println("4: Back to main menu");

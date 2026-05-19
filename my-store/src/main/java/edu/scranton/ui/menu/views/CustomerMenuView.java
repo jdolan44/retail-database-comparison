@@ -14,10 +14,10 @@ public class CustomerMenuView {
     public void displayMenu() {
         PromptDialogs.section("Customer operations");
         System.out.println("1: Add customer");
-        System.out.println("2: View customer by ID");
+        System.out.println("2: View customer (pick from numbered list)");
         System.out.println("3: View all customers");
-        System.out.println("4: Update customer");
-        System.out.println("5: Delete customer");
+        System.out.println("4: Update customer (pick from numbered list)");
+        System.out.println("5: Delete customer (pick from numbered list)");
         System.out.println("6: Back to main menu");
     }
 

@@ -1,35 +1,29 @@
 package edu.scranton.ui.customer;
 
+import java.util.Optional;
 import java.util.Scanner;
 
 import edu.scranton.service.Service;
-import edu.scranton.ui.PromptDialogs;
 import edu.scranton.ui.customer.views.DeleteCustomerView;
 
 public class DeleteCustomerPresenter {
     private final Service service;
+    private final Scanner scanner;
     private final DeleteCustomerView deleteCustomerView;
 
     public DeleteCustomerPresenter(Service service, Scanner scanner) {
         this.service = service;
-        this.deleteCustomerView = new DeleteCustomerView(scanner);
+        this.scanner = scanner;
+        this.deleteCustomerView = new DeleteCustomerView();
     }
 
     public void begin() {
-        String customerId = deleteCustomerView.getCustomerId();
-        if (PromptDialogs.isCancel(customerId)) {
+        Optional<String> customerId = CustomerIdPrompt.readExistingCustomerId(service, scanner);
+        if (customerId.isEmpty()) {
             deleteCustomerView.displayMessage("Cancelled.");
             return;
         }
-        if (customerId.isBlank()) {
-            deleteCustomerView.displayMessage("Customer ID cannot be blank.");
-            return;
-        }
-        if (service.getCustomerById(customerId).isEmpty()) {
-            deleteCustomerView.displayMessage("Customer with ID " + customerId + " not found.");
-            return;
-        }
-        if (service.deleteCustomer(customerId)) {
+        if (service.deleteCustomer(customerId.get())) {
             deleteCustomerView.displayMessage("Customer deleted successfully!");
         } else {
             deleteCustomerView.displayMessage("Customer could not be deleted.");

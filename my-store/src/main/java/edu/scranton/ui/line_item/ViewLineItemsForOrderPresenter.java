@@ -23,7 +23,7 @@ public class ViewLineItemsForOrderPresenter {
 
     public void begin() {
         PromptDialogs.section("Line items for order");
-        Optional<String> orderId = PurchaseOrderIdPrompt.readExistingPurchaseOrderId(service, scanner, true);
+        Optional<String> orderId = PurchaseOrderIdPrompt.readExistingPurchaseOrderId(service, scanner);
         if (orderId.isEmpty()) {
             viewLineItemsForOrderView.displayMessage("Cancelled.");
             return;
@@ -33,7 +33,7 @@ public class ViewLineItemsForOrderPresenter {
             viewLineItemsForOrderView.displayMessage("(No line items for this order.)");
             return;
         }
-        PromptDialogs.subheading("Rows");
-        viewLineItemsForOrderView.displayRows(lineItems);
+        PromptDialogs.subheading("Line items");
+        viewLineItemsForOrderView.displayRows(service, lineItems);
     }
 }
