@@ -18,31 +18,43 @@ import edu.scranton.service.implementations.ProductManagerImpl;
 import edu.scranton.service.implementations.PurchaseOrderManagerImpl;
 import edu.scranton.ui.MainPresenter;
 
-public class MyStore {
+public class MyStore implements AutoCloseable {
     private static final String host = "localhost";
     private static final int port = 6379;
     private static final String password = "password123";
 
+    private final JedisPool pool;
+
+    public MyStore(String host, int port, String password) {
+        this.pool = new JedisPool(host, port);
+        try (Jedis jedis = pool.getResource()) {
+            jedis.auth(password);
+        }
+    }
+
     public static void main(String[] args) {
         System.out.println("\nMyStore Starting...");
-        MyStore myStoreDriver = new MyStore();
-        myStoreDriver.begin();
+        try (MyStore myStore = new MyStore(host, port, password)) {
+            myStore.begin();
+        } catch (Exception e) {
+            System.err.println("Error: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public void close() {
+        pool.close();
     }
 
     public void begin() {
-        JedisPool pool = new JedisPool(host, port);
-
-        try (Jedis jedis = pool.getResource();
-                Scanner scanner = new Scanner(System.in)) {
-
-            jedis.auth(password);
+        try (Scanner scanner = new Scanner(System.in)) {
             System.out.println("Connecting to database...");
 
             Repository repo = new Repository(
-                    new CustomerDaoRedis(jedis),
-                    new ProductDaoRedis(jedis),
-                    new PurchaseOrderDaoRedis(jedis),
-                    new AnalyticsDaoRedis(jedis));
+                    new CustomerDaoRedis(pool),
+                    new ProductDaoRedis(pool),
+                    new PurchaseOrderDaoRedis(pool),
+                    new AnalyticsDaoRedis(pool));
 
             Service service = new Service(
                     new CustomerManagerImpl(repo),
@@ -52,18 +64,17 @@ public class MyStore {
                     new AnalyticsManagerImpl(repo));
 
             DatabasePopulation populator = new DatabasePopulation(service);
-            clearTablesBeforePopulation(jedis);
+            clearTablesBeforePopulation();
             populator.populate();
 
             new MainPresenter(service, scanner).begin();
-
-        } catch (Exception e) {
-            System.err.println("Error: " + e.getMessage());
         }
     }
 
-    public void clearTablesBeforePopulation(Jedis jedis) {
-        jedis.flushDB();
+    public void clearTablesBeforePopulation() {
+        try (Jedis jedis = pool.getResource()) {
+            jedis.flushDB();
+        }
     }
 
 }

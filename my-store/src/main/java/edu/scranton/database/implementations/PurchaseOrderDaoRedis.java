@@ -8,14 +8,14 @@ import edu.scranton.database.interfaces.PurchaseOrderDao;
 import edu.scranton.entity.LineItem;
 import edu.scranton.entity.PurchaseOrder;
 import edu.scranton.transfer.NewPurchaseOrderData;
-import redis.clients.jedis.Jedis;
+import redis.clients.jedis.JedisPool;
 
 public class PurchaseOrderDaoRedis implements PurchaseOrderDao {
 
-    private final Jedis jedis;
+    private final JedisPool pool;
 
-    public PurchaseOrderDaoRedis(Jedis jedis) {
-        this.jedis = jedis;
+    public PurchaseOrderDaoRedis(JedisPool pool) {
+        this.pool = pool;
     }
 
     @Override

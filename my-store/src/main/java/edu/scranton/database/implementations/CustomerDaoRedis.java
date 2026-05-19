@@ -7,14 +7,14 @@ import java.util.Optional;
 import edu.scranton.database.interfaces.CustomerDao;
 import edu.scranton.entity.Customer;
 import edu.scranton.transfer.NewCustomerData;
-import redis.clients.jedis.Jedis;
+import redis.clients.jedis.JedisPool;
 
 public class CustomerDaoRedis implements CustomerDao {
 
-    private final Jedis jedis;
+    private final JedisPool pool;
 
-    public CustomerDaoRedis(Jedis jedis) {
-        this.jedis = jedis;
+    public CustomerDaoRedis(JedisPool pool) {
+        this.pool = pool;
     }
 
     @Override

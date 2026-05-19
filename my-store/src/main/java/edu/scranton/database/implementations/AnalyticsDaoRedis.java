@@ -7,14 +7,14 @@ import edu.scranton.database.interfaces.AnalyticsDao;
 import edu.scranton.transfer.CustomerProductOrderCount;
 import edu.scranton.transfer.CustomerSpending;
 import edu.scranton.transfer.ProductPurchaseCount;
-import redis.clients.jedis.Jedis;
+import redis.clients.jedis.JedisPool;
 
 public class AnalyticsDaoRedis implements AnalyticsDao {
 
-    private final Jedis jedis;
+    private final JedisPool pool;
 
-    public AnalyticsDaoRedis(Jedis jedis) {
-        this.jedis = jedis;
+    public AnalyticsDaoRedis(JedisPool pool) {
+        this.pool = pool;
     }
 
     @Override
