@@ -17,6 +17,8 @@ import redis.clients.jedis.JedisPool;
 public class CustomerDaoRedis implements CustomerDao {
 
     private final JedisPool pool;
+    private final String CUSTOMERS_KEY = "customers:";
+    private final String ALL_CUSTOMERS_KEY = CUSTOMERS_KEY + "all";
 
     public CustomerDaoRedis(JedisPool pool) {
         this.pool = pool;
@@ -27,10 +29,10 @@ public class CustomerDaoRedis implements CustomerDao {
         try (Jedis jedis = pool.getResource();) {
             String id = UUID.randomUUID().toString();
             Customer c = new Customer(id, newCustomerData.name(), newCustomerData.address());
-            jedis.hset("customers:" + id, Map.of(
+            jedis.hset(CUSTOMERS_KEY + id, Map.of(
                     "name", c.getName(),
                     "address", c.getAddress()));
-            jedis.sadd("customers:all", id);
+            jedis.sadd(ALL_CUSTOMERS_KEY, id);
             return Optional.of(c);
         } catch (Exception e) {
             e.printStackTrace();
@@ -41,7 +43,7 @@ public class CustomerDaoRedis implements CustomerDao {
     @Override
     public Optional<Customer> getCustomerById(String id) {
         try (Jedis jedis = pool.getResource();) {
-            Map<String, String> fields = jedis.hgetAll("customers:" + id);
+            Map<String, String> fields = jedis.hgetAll(CUSTOMERS_KEY + id);
             if (fields.isEmpty()) {
                 return Optional.empty();
             }
@@ -57,7 +59,7 @@ public class CustomerDaoRedis implements CustomerDao {
         Set<String> custIds;
         List<Customer> customers = new ArrayList<>();
         try (Jedis jedis = pool.getResource()) {
-            custIds = jedis.smembers("customers:all");
+            custIds = jedis.smembers(ALL_CUSTOMERS_KEY);
         } catch (Exception e) {
             return new ArrayList<>();
         }
@@ -72,12 +74,31 @@ public class CustomerDaoRedis implements CustomerDao {
 
     @Override
     public boolean updateCustomer(Customer customer) {
-        return false;
+        try (Jedis jedis = pool.getResource()) {
+            if (!jedis.exists(CUSTOMERS_KEY + customer.getId())) {
+                return false;
+            }
+            jedis.hset(CUSTOMERS_KEY + customer.getId(), Map.of(
+                    "name", customer.getName(),
+                    "address", customer.getAddress()));
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     @Override
     public boolean deleteCustomer(String id) {
-        return false;
+        try (Jedis jedis = pool.getResource()) {
+            if (!jedis.exists(CUSTOMERS_KEY + id)) {
+                return false;
+            }
+            jedis.del(CUSTOMERS_KEY + id);
+            jedis.srem(ALL_CUSTOMERS_KEY, id);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private Customer parseCustomer(String id, Map<String, String> fields) {
