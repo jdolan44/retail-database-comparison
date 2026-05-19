@@ -1,24 +1,21 @@
+version: '3.8'
 services:
-  cassandra:
-    image: cassandra:latest
-    container_name: my-store-with-cassandra
+  redis:
+    image: redis:latest
+    container_name: redis-server
     ports:
-      - "9042:9042"
-    environment:
-      - CASSANDRA_CLUSTER_NAME=CS_Lab_Cluster
-      - CASSANDRA_DC=datacenter1
-      - MAX_HEAP_SIZE=512M
-      - HEAP_NEWSIZE=128M
-    healthcheck:
-      test: ["CMD-SHELL", "cqlsh -e 'describe cluster'"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-  cassandra-init:
-    image: cassandra:latest
-    depends_on:
-      cassandra:
-        condition: service_healthy
+      - "6379:6379"
     volumes:
-      - ./schema.cql:/schema.cql
-    command: /bin/bash -c "cqlsh cassandra -f /schema.cql"
+      - redis-data:/data
+    command: >
+      redis-server --requirepass password123 --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    restart: unless-stopped
+  redisinsight:
+    image: redis/redisinsight:latest
+    container_name: redis-gui
+    ports:
+      - "5540:5540"
+    depends_on:
+      - redis
+volumes:
+  redis-data:
