@@ -1,13 +1,19 @@
 package edu.scranton.database.implementations;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
 
 import edu.scranton.database.interfaces.PurchaseOrderDao;
 import edu.scranton.entity.LineItem;
 import edu.scranton.entity.PurchaseOrder;
 import edu.scranton.transfer.NewPurchaseOrderData;
+import redis.clients.jedis.Jedis;
 import redis.clients.jedis.JedisPool;
 
 public class PurchaseOrderDaoRedis implements PurchaseOrderDao {
@@ -20,17 +26,54 @@ public class PurchaseOrderDaoRedis implements PurchaseOrderDao {
 
     @Override
     public Optional<PurchaseOrder> addPurchaseOrder(NewPurchaseOrderData newPurchaseOrderData) {
-        return Optional.empty();
+        try (Jedis jedis = pool.getResource()) {
+            String customerId = newPurchaseOrderData.customerId();
+            if (!jedis.exists("customer:" + customerId)) {
+                return Optional.empty();
+            }
+
+            String orderId = UUID.randomUUID().toString();
+            String orderKey = "order:" + orderId;
+            PurchaseOrder purchaseOrder = new PurchaseOrder(
+                    orderId,
+                    customerId,
+                    newPurchaseOrderData.orderDate());
+
+            jedis.hset(orderKey, Map.of(
+                    "id", purchaseOrder.getId(),
+                    "customerId", purchaseOrder.getCustomerId(),
+                    "orderDate", purchaseOrder.getOrderDate().toString()));
+            jedis.sadd("orders:all", orderId);
+            jedis.sadd("customer:" + customerId + ":orders", orderId);
+
+            return Optional.of(purchaseOrder);
+        }
     }
 
     @Override
     public Optional<PurchaseOrder> getPurchaseOrderById(String id) {
-        return Optional.empty();
+        try (Jedis jedis = pool.getResource()) {
+            Map<String, String> fields = jedis.hgetAll("order:" + id);
+            if (fields.isEmpty()) {
+                return Optional.empty();
+            }
+            return parsePurchaseOrder(fields);
+        }
     }
 
     @Override
     public List<PurchaseOrder> getAllPurchaseOrders() {
-        return new ArrayList<>();
+        try (Jedis jedis = pool.getResource()) {
+            List<PurchaseOrder> purchaseOrders = new ArrayList<>();
+            Set<String> orderIds = jedis.smembers("orders:all");
+            for (String orderId : orderIds) {
+                Optional<PurchaseOrder> purchaseOrder = getPurchaseOrderById(orderId);
+                if (!purchaseOrder.isEmpty()) {
+                    purchaseOrders.add(purchaseOrder.get());
+                }
+            }
+            return purchaseOrders;
+        }
     }
 
     @Override
@@ -71,5 +114,20 @@ public class PurchaseOrderDaoRedis implements PurchaseOrderDao {
     @Override
     public boolean deleteLineItem(String purchaseOrderId, int lineNumber) {
         return false;
+    }
+
+    private Optional<PurchaseOrder> parsePurchaseOrder(Map<String, String> fields) {
+        String id = fields.get("id");
+        String customerId = fields.get("customerId");
+        String orderDateValue = fields.get("orderDate");
+        if (id == null || customerId == null || orderDateValue == null) {
+            return Optional.empty();
+        }
+        try {
+            LocalDateTime orderDate = LocalDateTime.parse(orderDateValue);
+            return Optional.of(new PurchaseOrder(id, customerId, orderDate));
+        } catch (DateTimeParseException exception) {
+            return Optional.empty();
+        }
     }
 }
