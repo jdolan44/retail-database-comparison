@@ -1,28 +1,12 @@
-version: '3.8'
-
 services:
-  redis:
-    image: redis:latest
-    container_name: redis-server
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis-data:/data
-    command: >
-      redis-server
-      --requirepass password123
-      --appendonly yes
-      --maxmemory 256mb
-      --maxmemory-policy allkeys-lru
-    restart: unless-stopped
-
-  redisinsight:
-    image: redis/redisinsight:latest
-    container_name: redis-gui
+  cassandra:
+    image: cassandra:latest
+    container_name: my-store-with-cassandra
     ports:
       - "5540:5540"
     depends_on:
-      - redis
-
-volumes:
-  redis-data:
+      cassandra:
+        condition: service_healthy
+    volumes:
+      - ./schema.cql:/schema.cql
+    command: /bin/bash -c "cqlsh cassandra -f /schema.cql"
