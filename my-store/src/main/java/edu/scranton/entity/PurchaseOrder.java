@@ -45,6 +45,6 @@ public class PurchaseOrder {
 
     @Override
     public String toString() {
-        return "PurchaseOrder{id='" + id + "', customerId='" + customerId + "', orderDate=" + orderDate + "}";
+        return "Order " + orderDate + " (customerId=" + customerId + ", id=" + id + ")";
     }
 }

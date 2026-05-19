@@ -50,7 +50,6 @@ public class LineItem {
 
     @Override
     public String toString() {
-        return "LineItem{orderId='" + orderId + "', lineNumber=" + lineNumber
-                + ", productId='" + productId + "', quantity=" + quantity + "}";
+        return "Line " + lineNumber + ": qty=" + quantity + " (productId=" + productId + ")";
     }
 }
