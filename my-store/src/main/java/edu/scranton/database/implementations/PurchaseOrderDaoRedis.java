@@ -176,9 +176,8 @@ public class PurchaseOrderDaoRedis implements PurchaseOrderDao {
     // analytics changes needed
     @Override
     public boolean updateLineItem(LineItem lineItem) {
-        /*
         try (Jedis jedis = pool.getResource()) {
-            if (!jedis.exists("orders:" + lineItem.getOrderId() + ":items" + String.valueOf(lineItem.getLineNumber()))) {
+            if (!jedis.hexists("orders:" + lineItem.getOrderId() + ":items", String.valueOf(lineItem.getLineNumber()))) {
                 return false;
             }
             jedis.hset("orders:" + lineItem.getOrderId() + ":items", Map.of(
@@ -188,24 +187,19 @@ public class PurchaseOrderDaoRedis implements PurchaseOrderDao {
         } catch (Exception e) {
             return false;
         }
-        */
-       return false;
     }
 
     // analytics changes needed
     @Override
     public boolean deleteLineItem(String purchaseOrderId, int lineNumber) {
-    /*
         try (Jedis jedis = pool.getResource()) {
-            if (!jedis.exists("orders:" + purchaseOrderId + ":items" + String.valueOf(lineNumber))) {
+            if (!jedis.hexists("orders:" + purchaseOrderId + ":items", String.valueOf(lineNumber))) {
                 return false;
             }
 
-            jedis.hdel("orders:" + purchaseOrderId + ":items" + String.valueOf(lineNumber));
+            jedis.hdel("orders:" + purchaseOrderId + ":items", String.valueOf(lineNumber));
             return true;
         }
-    */
-        return false;
     }
 
     private Optional<PurchaseOrder> parsePurchaseOrder(String id, Map<String, String> fields) {
