@@ -19,8 +19,8 @@ import redis.clients.jedis.resps.Tuple;
 public class AnalyticsDaoRedis implements AnalyticsDao {
 
     private final JedisPool pool;
-    private final String ORDER_COUNT_KEY = "order_counts:"; // add on productID
-    private final String CUST_SPENDING_KEY = "customer_spending";
+    private final String ORDER_COUNT_KEY = "product_order_count:"; // add on productID
+    private final String CUST_SPENDING_KEY = "top_spenders";
     private final String TOP_PRODUCTS_KEY = "top_products";
     private final CustomerDao custDao;
     private final ProductDao prodDao;
