@@ -5,10 +5,10 @@ by Joe Dolan, Emily Gotiangco and Jon Purvis
 
 ### Entity Keys
 
-- customer:{customerId} (HASH) — id, name, address (for customer CRUD)
-- product:{productId} (HASH) — id, name, description, price, (for product CRUD)
-- order:{orderId} (HASH) — id, customerId, orderDate (for purchase order CRUD)
-- order:{orderId}:items (HASH) — line number, productId, quantity (for line item CRUD)
+- customers:{customerId} (HASH) — id, name, address (for customer CRUD)
+- products:{productId} (HASH) — id, name, description, price, (for product CRUD)
+- orders:{orderId} (HASH) — id, customerId, orderDate (for purchase order CRUD)
+- orders:{orderId}:items (HASH) — line number, productId, quantity (for line item CRUD)
 
 ### Secondary Keys
 
