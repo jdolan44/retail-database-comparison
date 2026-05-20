@@ -46,7 +46,7 @@ public class PurchaseOrderDaoRedis implements PurchaseOrderDao {
 
             // add to customer orders set
             jedis.sadd("customers:" + newPurchaseOrderData.customerId() + ":orders", purchaseOrder.getId());
-
+            
             return Optional.of(purchaseOrder);
         }
     }
@@ -55,40 +55,51 @@ public class PurchaseOrderDaoRedis implements PurchaseOrderDao {
     public Optional<PurchaseOrder> getPurchaseOrderById(String id) {
         try (Jedis jedis = pool.getResource()) {
             Map<String, String> fields = jedis.hgetAll("orders:" + id);
+            System.out.println(fields);
             if (fields.isEmpty()) {
+                System.out.println("Fields are empty.");
                 return Optional.empty();
             }
-            return parsePurchaseOrder(fields);
+            return parsePurchaseOrder(id, fields);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Optional.empty();
         }
     }
 
     @Override
     public List<PurchaseOrder> getAllPurchaseOrders() {
+        Set<String> orderIds;
+        List<PurchaseOrder> purchaseOrders = new ArrayList<>();
         try (Jedis jedis = pool.getResource()) {
-            List<PurchaseOrder> purchaseOrders = new ArrayList<>();
-            Set<String> orderIds = jedis.smembers("orders:all");
-            for (String orderId : orderIds) {
-                Optional<PurchaseOrder> purchaseOrder = getPurchaseOrderById(orderId);
-                purchaseOrders.add(purchaseOrder.get());
-            }
-            return purchaseOrders;
+            orderIds = jedis.smembers("orders:all");
+        } catch (Exception e) {
+            return new ArrayList<>();
         }
+        for (String orderId : orderIds) {
+            Optional<PurchaseOrder> purchaseOrder = getPurchaseOrderById(orderId);
+            purchaseOrders.add(purchaseOrder.get());
+        }
+        return purchaseOrders;
     }
 
     @Override
     public List<PurchaseOrder> getPurchaseOrdersByCustomerId(String customerId) {
+        List<PurchaseOrder> purchaseOrders = new ArrayList<>();
+        Set<String> orderIds;
         try (Jedis jedis = pool.getResource()) {
             if (!jedis.exists("customers:" + customerId)) {
                 return new ArrayList<>();
             }
-            List<PurchaseOrder> purchaseOrders = new ArrayList<>();
-            Set<String> orderIds = jedis.smembers("customers:" + customerId + ":orders");
-            for (String orderId : orderIds) {
+            orderIds = jedis.smembers("customers:" + customerId + ":orders");
+        } catch (Exception e) {
+            return new ArrayList<>();
+        }
+        for (String orderId : orderIds) {
                 Optional<PurchaseOrder> purchaseOrder = getPurchaseOrderById(orderId);
                 purchaseOrders.add(purchaseOrder.get());
             }
-            return purchaseOrders;
-        }
+        return purchaseOrders;
     }
 
     @Override
@@ -108,13 +119,14 @@ public class PurchaseOrderDaoRedis implements PurchaseOrderDao {
             if (!jedis.exists("orders:" + id)) {
                 return false;
             }
-            jedis.hdel("orders:" + id);
-            jedis.hdel("orders:" + id + ":items");
+            jedis.del("orders:" + id);
+            jedis.del("orders:" + id + ":items");
             jedis.srem("orders:all", id);
             return true;
         }
     }
 
+    // analytics changes needed
     @Override
     public boolean addLineItem(LineItem lineItem) {
         try (Jedis jedis = pool.getResource()) {
@@ -145,24 +157,61 @@ public class PurchaseOrderDaoRedis implements PurchaseOrderDao {
 
     @Override
     public List<LineItem> getLineItemsForPurchaseOrder(String purchaseOrderId) {
-        return new ArrayList<>();
+        List<LineItem> lineItems = new ArrayList<>();
+        Set<String> lineNumbers;
+        try (Jedis jedis = pool.getResource()) {
+            lineNumbers = jedis.hkeys("orders:" + purchaseOrderId + ":items");
+        } catch (Exception e) {
+            return new ArrayList<>();
+        }
+        for (String lineNumber : lineNumbers) {
+            Optional<LineItem> lineItem = getLineItem(purchaseOrderId, Integer.parseInt(lineNumber));
+            if (!lineItem.isEmpty()) {
+                lineItems.add(lineItem.get());
+            }
+        }
+        return lineItems;
     }
 
+    // analytics changes needed
     @Override
     public boolean updateLineItem(LineItem lineItem) {
-        return false;
+        /*
+        try (Jedis jedis = pool.getResource()) {
+            if (!jedis.exists("orders:" + lineItem.getOrderId() + ":items" + String.valueOf(lineItem.getLineNumber()))) {
+                return false;
+            }
+            jedis.hset("orders:" + lineItem.getOrderId() + ":items", Map.of(
+                String.valueOf(lineItem.getLineNumber()),
+                lineItem.getProductId() + "|" + lineItem.getQuantity()));
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+        */
+       return false;
     }
 
+    // analytics changes needed
     @Override
     public boolean deleteLineItem(String purchaseOrderId, int lineNumber) {
+    /*
+        try (Jedis jedis = pool.getResource()) {
+            if (!jedis.exists("orders:" + purchaseOrderId + ":items" + String.valueOf(lineNumber))) {
+                return false;
+            }
+
+            jedis.hdel("orders:" + purchaseOrderId + ":items" + String.valueOf(lineNumber));
+            return true;
+        }
+    */
         return false;
     }
 
-    private Optional<PurchaseOrder> parsePurchaseOrder(Map<String, String> fields) {
-        String id = fields.get("id");
+    private Optional<PurchaseOrder> parsePurchaseOrder(String id, Map<String, String> fields) {
         String customerId = fields.get("customerId");
         String orderDateValue = fields.get("orderDate");
-        if (id == null || customerId == null || orderDateValue == null) {
+        if (customerId == null || orderDateValue == null) {
             return Optional.empty();
         }
         try {
