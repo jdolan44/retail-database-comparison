@@ -55,9 +55,7 @@ public class PurchaseOrderDaoRedis implements PurchaseOrderDao {
     public Optional<PurchaseOrder> getPurchaseOrderById(String id) {
         try (Jedis jedis = pool.getResource()) {
             Map<String, String> fields = jedis.hgetAll("orders:" + id);
-            System.out.println(fields);
             if (fields.isEmpty()) {
-                System.out.println("Fields are empty.");
                 return Optional.empty();
             }
             return parsePurchaseOrder(id, fields);
