@@ -1,24 +1,13 @@
 package edu.scranton.ui.customer.views;
 
-import java.util.Scanner;
-
 import edu.scranton.entity.Customer;
-import edu.scranton.ui.PromptDialogs;
+import edu.scranton.ui.EntityDisplay;
 
 public class ViewCustomerView {
-    private final Scanner scanner;
-
-    public ViewCustomerView(Scanner scanner) {
-        this.scanner = scanner;
-    }
-
-    public String getCustomerId() {
-        System.out.print("Enter the ID of the customer you want to view" + PromptDialogs.CANCEL_ID_HINT);
-        return scanner.nextLine();
-    }
 
     public void displayCustomer(Customer customer) {
-        System.out.println(customer);
+        System.out.println(EntityDisplay.customer(customer));
+        System.out.println("ID: " + customer.getId());
     }
 
     public void displayMessage(String message) {

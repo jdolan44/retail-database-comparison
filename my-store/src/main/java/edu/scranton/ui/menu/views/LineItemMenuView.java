@@ -13,11 +13,11 @@ public class LineItemMenuView {
 
     public void displayMenu() {
         PromptDialogs.section("Line item operations");
-        System.out.println("1: Add line item (product must exist; you can list all products while entering)");
-        System.out.println("2: View line item");
-        System.out.println("3: View all line items for an order");
-        System.out.println("4: Update line item");
-        System.out.println("5: Delete line item");
+        System.out.println("1: Add line item (pick order and product from numbered lists)");
+        System.out.println("2: View line item (pick order, then line from list)");
+        System.out.println("3: View all line items for an order (pick order from list)");
+        System.out.println("4: Update line item (pick order, then line from list)");
+        System.out.println("5: Delete line item (pick order, then line from list)");
         System.out.println("6: Back to main menu");
     }
 

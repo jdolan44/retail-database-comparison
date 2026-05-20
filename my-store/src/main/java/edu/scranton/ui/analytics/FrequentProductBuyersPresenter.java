@@ -23,7 +23,7 @@ public class FrequentProductBuyersPresenter {
 
     public void begin() {
         PromptDialogs.section("Frequent product buyers");
-        Optional<String> productId = ProductIdPrompt.readExistingProductId(service, scanner, true);
+        Optional<String> productId = ProductIdPrompt.readExistingProductId(service, scanner);
         if (productId.isEmpty()) {
             view.displayMessage("Cancelled.");
             return;

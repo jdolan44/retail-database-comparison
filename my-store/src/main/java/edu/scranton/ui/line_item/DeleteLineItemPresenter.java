@@ -16,22 +16,26 @@ public class DeleteLineItemPresenter {
     public DeleteLineItemPresenter(Service service, Scanner scanner) {
         this.service = service;
         this.scanner = scanner;
-        this.deleteLineItemView = new DeleteLineItemView(scanner);
+        this.deleteLineItemView = new DeleteLineItemView();
     }
 
     public void begin() {
-        Optional<String> orderId = PurchaseOrderIdPrompt.readExistingPurchaseOrderId(service, scanner, true);
+        Optional<String> orderId = PurchaseOrderIdPrompt.readExistingPurchaseOrderId(service, scanner);
         if (orderId.isEmpty()) {
             deleteLineItemView.displayMessage("Cancelled.");
             return;
         }
-        int lineNumber = deleteLineItemView.getLineNumber();
-        Optional<LineItem> existingLineItem = service.getLineItem(orderId.get(), lineNumber);
-        if (existingLineItem.isEmpty()) {
-            deleteLineItemView.displayMessage("Line item not found for order " + orderId.get() + " and line number " + lineNumber + ".");
+        Optional<Integer> lineNumber = LineNumberPrompt.readExistingLineNumber(service, scanner, orderId.get());
+        if (lineNumber.isEmpty()) {
+            deleteLineItemView.displayMessage("Cancelled.");
             return;
         }
-        if (service.deleteLineItem(orderId.get(), lineNumber)) {
+        Optional<LineItem> existingLineItem = service.getLineItem(orderId.get(), lineNumber.get());
+        if (existingLineItem.isEmpty()) {
+            deleteLineItemView.displayMessage("Line item not found.");
+            return;
+        }
+        if (service.deleteLineItem(orderId.get(), lineNumber.get())) {
             deleteLineItemView.displayMessage("Line item deleted successfully!");
         } else {
             deleteLineItemView.displayMessage("Line item could not be deleted.");
