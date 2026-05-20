@@ -46,7 +46,7 @@ public class PurchaseOrderDaoRedis implements PurchaseOrderDao {
 
             // add to customer orders set
             jedis.sadd("customers:" + newPurchaseOrderData.customerId() + ":orders", purchaseOrder.getId());
-            
+
             return Optional.of(purchaseOrder);
         }
     }
@@ -96,9 +96,9 @@ public class PurchaseOrderDaoRedis implements PurchaseOrderDao {
             return new ArrayList<>();
         }
         for (String orderId : orderIds) {
-                Optional<PurchaseOrder> purchaseOrder = getPurchaseOrderById(orderId);
-                purchaseOrders.add(purchaseOrder.get());
-            }
+            Optional<PurchaseOrder> purchaseOrder = getPurchaseOrderById(orderId);
+            purchaseOrders.add(purchaseOrder.get());
+        }
         return purchaseOrders;
     }
 
@@ -138,7 +138,13 @@ public class PurchaseOrderDaoRedis implements PurchaseOrderDao {
                     String.valueOf(lineItem.getLineNumber()),
                     lineItem.getProductId() + "|" + lineItem.getQuantity()));
 
+            // update analytics
+            updateAnalytics(jedis, lineItem, false);
+
             return true;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
         }
     }
 
@@ -176,28 +182,32 @@ public class PurchaseOrderDaoRedis implements PurchaseOrderDao {
     // analytics changes needed
     @Override
     public boolean updateLineItem(LineItem lineItem) {
-        try (Jedis jedis = pool.getResource()) {
-            if (!jedis.hexists("orders:" + lineItem.getOrderId() + ":items", String.valueOf(lineItem.getLineNumber()))) {
-                return false;
-            }
-            jedis.hset("orders:" + lineItem.getOrderId() + ":items", Map.of(
-                String.valueOf(lineItem.getLineNumber()),
-                lineItem.getProductId() + "|" + lineItem.getQuantity()));
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
+        // stupid but makes analytics easier
+        return deleteLineItem(lineItem.getOrderId(), lineItem.getLineNumber()) &&
+                addLineItem(lineItem);
     }
 
     // analytics changes needed
     @Override
     public boolean deleteLineItem(String purchaseOrderId, int lineNumber) {
+        LineItem item;
+        Optional<LineItem> itemWrapper = getLineItem(purchaseOrderId, lineNumber);
+        if (itemWrapper.isEmpty()) {
+            return false;
+        } else {
+            item = itemWrapper.get();
+        }
+
         try (Jedis jedis = pool.getResource()) {
             if (!jedis.hexists("orders:" + purchaseOrderId + ":items", String.valueOf(lineNumber))) {
                 return false;
             }
 
             jedis.hdel("orders:" + purchaseOrderId + ":items", String.valueOf(lineNumber));
+
+            // update analytics
+            updateAnalytics(jedis, item, true);
+
             return true;
         }
     }
@@ -221,5 +231,40 @@ public class PurchaseOrderDaoRedis implements PurchaseOrderDao {
         String quantityValue = value.substring(value.indexOf('|') + 1);
         int quantity = Integer.parseInt(quantityValue);
         return Optional.of(new LineItem(purchaseOrderId, lineNumber, productId, quantity));
+    }
+
+    // analytics updates
+
+    private void updateAnalytics(Jedis jedis, LineItem item, boolean decrease) {
+        // get customer who placed the order
+        String custId = jedis.hget("orders:" + item.getOrderId(), "customerId");
+
+        updateCustomerSpending(jedis, custId, item.getProductId(), item.getQuantity(), decrease);
+        updateProdPurchaseCounts(jedis, custId, item.getProductId(), decrease);
+        updateTopProducts(jedis, item.getProductId(), decrease);
+    }
+
+    private void updateCustomerSpending(Jedis jedis, String custId, String prodId, int quantity, boolean decrease) {
+        // get product price
+        Map<String, String> fields = jedis.hgetAll("products:" + prodId);
+        double spending = Double.parseDouble(fields.get("price"));
+        spending *= quantity;
+        if (decrease)
+            spending *= -1;
+        jedis.zincrby("top_spenders", spending, custId);
+    }
+
+    private void updateProdPurchaseCounts(Jedis jedis, String custId, String prodId, boolean decrease) {
+        int increment = 1;
+        if (decrease)
+            increment = -1;
+        jedis.zincrby("product_order_count:" + prodId, increment, custId);
+    }
+
+    private void updateTopProducts(Jedis jedis, String prodId, boolean decrease) {
+        int increment = 1;
+        if (decrease)
+            increment = -1;
+        jedis.zincrby("top_products", increment, prodId);
     }
 }

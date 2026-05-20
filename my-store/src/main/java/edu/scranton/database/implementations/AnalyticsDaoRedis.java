@@ -48,6 +48,8 @@ public class AnalyticsDaoRedis implements AnalyticsDao {
             Optional<Customer> c = custDao.getCustomerById(custId);
             if (!c.isEmpty()) {
                 result.add(new CustomerProductOrderCount(c.get(), orders));
+            } else {
+                System.out.println("customer not found");
             }
         }
 
