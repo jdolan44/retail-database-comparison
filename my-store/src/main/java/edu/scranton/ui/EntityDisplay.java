@@ -38,8 +38,8 @@ public final class EntityDisplay {
 
     public static String lineItemSummary(Service service, LineItem lineItem) {
         Product product = service.getProductById(lineItem.getProductId()).orElse(null);
-        String productLabel = product != null ? product.getName() : "Unknown product";
-        String priceLabel = product != null ? String.format(" @ $%.2f each", product.getPrice()) : "";
+        String productLabel = product.getName();
+        String priceLabel = String.format(" @ $%.2f each", product.getPrice());
         return "Line " + lineItem.getLineNumber() + ": " + productLabel + " × " + lineItem.getQuantity() + priceLabel;
     }
 
