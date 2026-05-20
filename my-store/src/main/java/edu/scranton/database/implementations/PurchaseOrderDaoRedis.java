@@ -27,27 +27,25 @@ public class PurchaseOrderDaoRedis implements PurchaseOrderDao {
     @Override
     public Optional<PurchaseOrder> addPurchaseOrder(NewPurchaseOrderData newPurchaseOrderData) {
         try (Jedis jedis = pool.getResource()) {
-            String customerId = newPurchaseOrderData.customerId();
-            if (!jedis.exists("customer:" + customerId)) {
+            if (!jedis.exists("customer:" + newPurchaseOrderData.customerId())) {
                 return Optional.empty();
             }
 
-            String orderId = UUID.randomUUID().toString();
             PurchaseOrder purchaseOrder = new PurchaseOrder(
-                    orderId,
-                    customerId,
+                    UUID.randomUUID().toString(),
+                    newPurchaseOrderData.customerId(),
                     newPurchaseOrderData.orderDate());
 
             // add to main purchase order hash
-            jedis.hset("order:" + orderId, Map.of(
+            jedis.hset("order:" + purchaseOrder.getId(), Map.of(
                     "customerId", purchaseOrder.getCustomerId(),
                     "orderDate", purchaseOrder.getOrderDate().toString()));
 
             // add to all purchase order set
-            jedis.sadd("orders:all", orderId);
+            jedis.sadd("orders:all", purchaseOrder.getId());
 
             // add to customer orders set
-            jedis.sadd("customer:" + customerId + ":orders", orderId);
+            jedis.sadd("customer:" + newPurchaseOrderData.customerId() + ":orders", purchaseOrder.getId());
 
             return Optional.of(purchaseOrder);
         }
@@ -119,12 +117,30 @@ public class PurchaseOrderDaoRedis implements PurchaseOrderDao {
 
     @Override
     public boolean addLineItem(LineItem lineItem) {
-        return false;
+        try (Jedis jedis = pool.getResource()) {
+            if (!jedis.exists("order:" + lineItem.getOrderId())) {
+                return false;
+            }
+
+            jedis.hset("order:" + lineItem.getOrderId() + ":items", Map.of(
+                    String.valueOf(lineItem.getLineNumber()),
+                    lineItem.getProductId() + "|" + lineItem.getQuantity()));
+
+            return true;
+        }
     }
 
     @Override
     public Optional<LineItem> getLineItem(String purchaseOrderId, int lineNumber) {
-        return Optional.empty();
+        try (Jedis jedis = pool.getResource()) {
+            String value = jedis.hget(
+                    "order:" + purchaseOrderId + ":items",
+                    String.valueOf(lineNumber));
+            if (value == null) {
+                return Optional.empty();
+            }
+            return parseLineItem(purchaseOrderId, lineNumber, value);
+        }
     }
 
     @Override
@@ -155,5 +171,12 @@ public class PurchaseOrderDaoRedis implements PurchaseOrderDao {
         } catch (DateTimeParseException exception) {
             return Optional.empty();
         }
+    }
+
+    private Optional<LineItem> parseLineItem(String purchaseOrderId, int lineNumber, String value) {
+        String productId = value.substring(0, value.indexOf('|'));
+        String quantityValue = value.substring(value.indexOf('|') + 1);
+        int quantity = Integer.parseInt(quantityValue);
+        return Optional.of(new LineItem(purchaseOrderId, lineNumber, productId, quantity));
     }
 }
