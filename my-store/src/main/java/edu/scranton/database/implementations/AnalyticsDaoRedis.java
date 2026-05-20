@@ -37,7 +37,7 @@ public class AnalyticsDaoRedis implements AnalyticsDao {
         List<Tuple> prod_order_counts = new ArrayList<>();
         try (Jedis jedis = pool.getResource()) {
             prod_order_counts = jedis.zrevrangeByScoreWithScores(ORDER_COUNT_KEY + productId,
-                    0, minOrders - 1);
+                    Double.POSITIVE_INFINITY, minOrders);
         }
         List<CustomerProductOrderCount> result = new ArrayList<>();
 
@@ -48,8 +48,6 @@ public class AnalyticsDaoRedis implements AnalyticsDao {
             Optional<Customer> c = custDao.getCustomerById(custId);
             if (!c.isEmpty()) {
                 result.add(new CustomerProductOrderCount(c.get(), orders));
-            } else {
-                System.out.println("customer not found");
             }
         }
 
