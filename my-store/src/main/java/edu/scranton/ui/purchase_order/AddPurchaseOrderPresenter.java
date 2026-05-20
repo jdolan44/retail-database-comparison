@@ -8,8 +8,10 @@ import edu.scranton.entity.LineItem;
 import edu.scranton.entity.PurchaseOrder;
 import edu.scranton.service.Service;
 import edu.scranton.transfer.NewPurchaseOrderData;
+import edu.scranton.ui.EntityDisplay;
 import edu.scranton.ui.PromptDialogs;
 import edu.scranton.ui.customer.CustomerIdPrompt;
+import edu.scranton.ui.line_item.LineNumberPrompt;
 import edu.scranton.ui.line_item.ProductIdPrompt;
 import edu.scranton.ui.purchase_order.views.AddPurchaseOrderView;
 
@@ -26,7 +28,7 @@ public class AddPurchaseOrderPresenter {
 
     public void begin() {
         PromptDialogs.section("Add purchase order");
-        Optional<String> customerIdOpt = CustomerIdPrompt.readExistingCustomerId(service, scanner, true);
+        Optional<String> customerIdOpt = CustomerIdPrompt.readExistingCustomerId(service, scanner);
         if (customerIdOpt.isEmpty()) {
             addPurchaseOrderView.displayMessage("Cancelled.");
             return;
@@ -36,10 +38,11 @@ public class AddPurchaseOrderPresenter {
             NewPurchaseOrderData newPurchaseOrderData = new NewPurchaseOrderData(customerId, addPurchaseOrderView.getOrderDate());
             Optional<PurchaseOrder> savedPurchaseOrder = service.addPurchaseOrder(newPurchaseOrderData);
             if (savedPurchaseOrder.isPresent()) {
-                String newOrderId = savedPurchaseOrder.get().getId();
-                addPurchaseOrderView.displayMessage("Purchase order added successfully! New order ID: " + newOrderId);
+                PurchaseOrder saved = savedPurchaseOrder.get();
+                addPurchaseOrderView.displayMessage(
+                        "Purchase order added successfully! " + EntityDisplay.purchaseOrderDetail(service, saved));
                 if (PromptDialogs.askYesNo(scanner, "Manage line items for this order now? (y/n): ")) {
-                    manageLineItemsForOrder(newOrderId);
+                    manageLineItemsForOrder(saved.getId());
                 }
             } else {
                 addPurchaseOrderView.displayMessage("Purchase order could not be saved.");
@@ -50,14 +53,14 @@ public class AddPurchaseOrderPresenter {
     }
 
     private void manageLineItemsForOrder(String orderId) {
-        PromptDialogs.section("Line items for order " + orderId);
+        PromptDialogs.section("Line items for this order");
         while (true) {
             List<LineItem> current = service.getLineItemsForPurchaseOrder(orderId);
             if (current.isEmpty()) {
                 addPurchaseOrderView.displayMessage("(No line items yet.)");
             } else {
                 PromptDialogs.subheading("Current line items");
-                addPurchaseOrderView.displayRows(current);
+                addPurchaseOrderView.displayRows(service, current);
             }
             int choice = addPurchaseOrderView.readLineItemManagementChoice();
             switch (choice) {
@@ -73,7 +76,7 @@ public class AddPurchaseOrderPresenter {
     }
 
     private void addLineItemToOrder(String orderId) {
-        Optional<String> productId = ProductIdPrompt.readExistingProductId(service, scanner, true);
+        Optional<String> productId = ProductIdPrompt.readExistingProductId(service, scanner);
         if (productId.isEmpty()) {
             addPurchaseOrderView.displayMessage("Cancelled.");
             return;
@@ -82,7 +85,8 @@ public class AddPurchaseOrderPresenter {
         try {
             Optional<LineItem> saved = service.addLineItemToOrder(orderId, productId.get(), quantity);
             if (saved.isPresent()) {
-                addPurchaseOrderView.displayMessage("Line item added at line number " + saved.get().getLineNumber() + ".");
+                addPurchaseOrderView.displayMessage(
+                        "Line item added: " + EntityDisplay.lineItemSummary(service, saved.get()));
             } else {
                 addPurchaseOrderView.displayMessage("Line item could not be saved.");
             }
@@ -92,15 +96,19 @@ public class AddPurchaseOrderPresenter {
     }
 
     private void updateLineItemOnOrder(String orderId) {
-        int lineNumber = addPurchaseOrderView.getLineItemLineNumber();
-        Optional<LineItem> existing = service.getLineItem(orderId, lineNumber);
+        Optional<Integer> lineNumber = LineNumberPrompt.readExistingLineNumber(service, scanner, orderId);
+        if (lineNumber.isEmpty()) {
+            addPurchaseOrderView.displayMessage("Cancelled.");
+            return;
+        }
+        Optional<LineItem> existing = service.getLineItem(orderId, lineNumber.get());
         if (existing.isEmpty()) {
-            addPurchaseOrderView.displayMessage( "Line item not found for order " + orderId + " and line number " + lineNumber + ".");
+            addPurchaseOrderView.displayMessage("Line item not found.");
             return;
         }
         int newQuantity = addPurchaseOrderView.getLineItemNewQuantity();
         try {
-            LineItem updated = new LineItem(orderId, lineNumber, existing.get().getProductId(), newQuantity);
+            LineItem updated = new LineItem(orderId, lineNumber.get(), existing.get().getProductId(), newQuantity);
             if (service.updateLineItem(updated)) {
                 addPurchaseOrderView.displayMessage("Line item updated successfully.");
             } else {
@@ -112,13 +120,17 @@ public class AddPurchaseOrderPresenter {
     }
 
     private void deleteLineItemOnOrder(String orderId) {
-        int lineNumber = addPurchaseOrderView.getLineItemLineNumber();
-        Optional<LineItem> existing = service.getLineItem(orderId, lineNumber);
-        if (existing.isEmpty()) {
-            addPurchaseOrderView.displayMessage("Line item not found for order " + orderId + " and line number " + lineNumber + ".");
+        Optional<Integer> lineNumber = LineNumberPrompt.readExistingLineNumber(service, scanner, orderId);
+        if (lineNumber.isEmpty()) {
+            addPurchaseOrderView.displayMessage("Cancelled.");
             return;
         }
-        if (service.deleteLineItem(orderId, lineNumber)) {
+        Optional<LineItem> existing = service.getLineItem(orderId, lineNumber.get());
+        if (existing.isEmpty()) {
+            addPurchaseOrderView.displayMessage("Line item not found.");
+            return;
+        }
+        if (service.deleteLineItem(orderId, lineNumber.get())) {
             addPurchaseOrderView.displayMessage("Line item deleted successfully.");
         } else {
             addPurchaseOrderView.displayMessage("Line item could not be deleted.");

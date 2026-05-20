@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Scanner;
 
 import edu.scranton.entity.LineItem;
+import edu.scranton.service.Service;
+import edu.scranton.ui.EntityDisplay;
 import edu.scranton.ui.menu.views.MenuInput;
 
 public class AddPurchaseOrderView {
@@ -30,10 +32,8 @@ public class AddPurchaseOrderView {
         }
     }
 
-    public void displayRows(List<LineItem> lineItems) {
-        for (LineItem item : lineItems) {
-            System.out.println(item);
-        }
+    public void displayRows(Service service, List<LineItem> lineItems) {
+        MenuInput.printNumberedList(lineItems, lineItem -> EntityDisplay.lineItemSummary(service, lineItem));
     }
 
     public int readLineItemManagementChoice() {
@@ -55,17 +55,6 @@ public class AddPurchaseOrderView {
                 System.out.print("Quantity must be positive. Enter quantity: ");
             } catch (NumberFormatException e) {
                 System.out.print("Invalid input. Enter a whole number for quantity: ");
-            }
-        }
-    }
-
-    public int getLineItemLineNumber() {
-        System.out.print("Enter line number: ");
-        while (true) {
-            try {
-                return Integer.parseInt(scanner.nextLine());
-            } catch (NumberFormatException e) {
-                System.out.print("Invalid input. Enter a whole number for line number: ");
             }
         }
     }

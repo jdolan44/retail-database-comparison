@@ -14,10 +14,10 @@ public class ProductMenuView {
     public void displayMenu() {
         PromptDialogs.section("Product operations");
         System.out.println("1: Add product");
-        System.out.println("2: View product by ID");
+        System.out.println("2: View product (pick from numbered list)");
         System.out.println("3: View all products");
-        System.out.println("4: Update product");
-        System.out.println("5: Delete product");
+        System.out.println("4: Update product (pick from numbered list)");
+        System.out.println("5: Delete product (pick from numbered list)");
         System.out.println("6: Back to main menu");
     }
 

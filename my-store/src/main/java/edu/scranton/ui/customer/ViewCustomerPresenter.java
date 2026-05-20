@@ -1,7 +1,7 @@
 package edu.scranton.ui.customer;
 
-import java.util.Scanner;
 import java.util.Optional;
+import java.util.Scanner;
 
 import edu.scranton.entity.Customer;
 import edu.scranton.service.Service;
@@ -10,29 +10,27 @@ import edu.scranton.ui.customer.views.ViewCustomerView;
 
 public class ViewCustomerPresenter {
     private final Service service;
+    private final Scanner scanner;
     private final ViewCustomerView viewCustomerView;
 
     public ViewCustomerPresenter(Service service, Scanner scanner) {
         this.service = service;
-        this.viewCustomerView = new ViewCustomerView(scanner);
+        this.scanner = scanner;
+        this.viewCustomerView = new ViewCustomerView();
     }
 
     public void begin() {
         PromptDialogs.section("View customer");
-        String customerId = viewCustomerView.getCustomerId();
-        if (PromptDialogs.isCancel(customerId)) {
+        Optional<String> customerId = CustomerIdPrompt.readExistingCustomerId(service, scanner);
+        if (customerId.isEmpty()) {
             viewCustomerView.displayMessage("Cancelled.");
             return;
         }
-        if (customerId.isBlank()) {
-            viewCustomerView.displayMessage("Customer ID cannot be blank.");
-            return;
-        }
-        Optional<Customer> customer = service.getCustomerById(customerId);
+        Optional<Customer> customer = service.getCustomerById(customerId.get());
         if (customer.isPresent()) {
             viewCustomerView.displayCustomer(customer.get());
         } else {
-            viewCustomerView.displayMessage("Customer with ID " + customerId + " not found.");
+            viewCustomerView.displayMessage("Customer not found.");
         }
     }
 }

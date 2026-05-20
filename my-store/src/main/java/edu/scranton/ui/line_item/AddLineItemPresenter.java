@@ -5,6 +5,7 @@ import java.util.Scanner;
 
 import edu.scranton.entity.LineItem;
 import edu.scranton.service.Service;
+import edu.scranton.ui.EntityDisplay;
 import edu.scranton.ui.line_item.views.AddLineItemView;
 import edu.scranton.ui.purchase_order.PurchaseOrderIdPrompt;
 
@@ -20,12 +21,12 @@ public class AddLineItemPresenter {
     }
 
     public void begin() {
-        Optional<String> orderId = PurchaseOrderIdPrompt.readExistingPurchaseOrderId(service, scanner, true);
+        Optional<String> orderId = PurchaseOrderIdPrompt.readExistingPurchaseOrderId(service, scanner);
         if (orderId.isEmpty()) {
             addLineItemView.displayMessage("Cancelled.");
             return;
         }
-        Optional<String> productId = ProductIdPrompt.readExistingProductId(service, scanner, true);
+        Optional<String> productId = ProductIdPrompt.readExistingProductId(service, scanner);
         if (productId.isEmpty()) {
             addLineItemView.displayMessage("Cancelled.");
             return;
@@ -34,7 +35,7 @@ public class AddLineItemPresenter {
         try {
             Optional<LineItem> saved = service.addLineItemToOrder(orderId.get(), productId.get(), quantity);
             if (saved.isPresent()) {
-                addLineItemView.displayMessage("Line item added successfully at line number " + saved.get().getLineNumber() + ".");
+                addLineItemView.displayMessage("Line item added: " + EntityDisplay.lineItemSummary(service, saved.get()));
             } else {
                 addLineItemView.displayMessage("Line item could not be saved.");
             }

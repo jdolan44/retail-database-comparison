@@ -5,6 +5,8 @@ import java.util.Scanner;
 
 import edu.scranton.entity.LineItem;
 import edu.scranton.service.Service;
+import edu.scranton.ui.EntityDisplay;
+import edu.scranton.ui.PromptDialogs;
 import edu.scranton.ui.line_item.views.ViewLineItemView;
 import edu.scranton.ui.purchase_order.PurchaseOrderIdPrompt;
 
@@ -16,21 +18,27 @@ public class ViewLineItemPresenter {
     public ViewLineItemPresenter(Service service, Scanner scanner) {
         this.service = service;
         this.scanner = scanner;
-        this.viewLineItemView = new ViewLineItemView(scanner);
+        this.viewLineItemView = new ViewLineItemView();
     }
 
     public void begin() {
-        Optional<String> orderId = PurchaseOrderIdPrompt.readExistingPurchaseOrderId(service, scanner, true);
+        PromptDialogs.section("View line item");
+        Optional<String> orderId = PurchaseOrderIdPrompt.readExistingPurchaseOrderId(service, scanner);
         if (orderId.isEmpty()) {
             viewLineItemView.displayMessage("Cancelled.");
             return;
         }
-        int lineNumber = viewLineItemView.getLineNumber();
-        Optional<LineItem> lineItem = service.getLineItem(orderId.get(), lineNumber);
+        Optional<Integer> lineNumber = LineNumberPrompt.readExistingLineNumber(service, scanner, orderId.get());
+        if (lineNumber.isEmpty()) {
+            viewLineItemView.displayMessage("Cancelled.");
+            return;
+        }
+        Optional<LineItem> lineItem = service.getLineItem(orderId.get(), lineNumber.get());
         if (lineItem.isPresent()) {
-            viewLineItemView.displayLineItem(lineItem.get());
+            PromptDialogs.subheading("Line item");
+            viewLineItemView.displayLineItem(EntityDisplay.lineItemSummary(service, lineItem.get()));
         } else {
-            viewLineItemView.displayMessage("Line item not found for order " + orderId.get() + " line " + lineNumber + ".");
+            viewLineItemView.displayMessage("Line item not found.");
         }
     }
 }

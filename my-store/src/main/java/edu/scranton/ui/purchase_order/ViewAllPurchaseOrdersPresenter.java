@@ -23,7 +23,7 @@ public class ViewAllPurchaseOrdersPresenter {
             System.out.println("(No purchase orders.)");
             return;
         }
-        PromptDialogs.subheading("Rows");
-        viewAllPurchaseOrdersView.displayRows(orders);
+        PromptDialogs.subheading("Orders");
+        viewAllPurchaseOrdersView.displayRows(service, orders);
     }
 }

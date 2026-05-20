@@ -20,21 +20,25 @@ public class UpdateLineItemPresenter {
     }
 
     public void begin() {
-        Optional<String> orderId = PurchaseOrderIdPrompt.readExistingPurchaseOrderId(service, scanner, true);
+        Optional<String> orderId = PurchaseOrderIdPrompt.readExistingPurchaseOrderId(service, scanner);
         if (orderId.isEmpty()) {
             updateLineItemView.displayMessage("Cancelled.");
             return;
         }
-        int lineNumber = updateLineItemView.getLineNumber();
-        Optional<LineItem> existingLineItem = service.getLineItem(orderId.get(), lineNumber);
+        Optional<Integer> lineNumber = LineNumberPrompt.readExistingLineNumber(service, scanner, orderId.get());
+        if (lineNumber.isEmpty()) {
+            updateLineItemView.displayMessage("Cancelled.");
+            return;
+        }
+        Optional<LineItem> existingLineItem = service.getLineItem(orderId.get(), lineNumber.get());
         if (existingLineItem.isEmpty()) {
-            updateLineItemView.displayMessage("Line item not found for order " + orderId.get() + " and line number " + lineNumber + ".");
+            updateLineItemView.displayMessage("Line item not found.");
             return;
         }
         int newQuantity = updateLineItemView.getNewQuantity();
         try {
             LineItem updatedLineItem = new LineItem(
-                    orderId.get(), lineNumber, existingLineItem.get().getProductId(), newQuantity);
+                    orderId.get(), lineNumber.get(), existingLineItem.get().getProductId(), newQuantity);
             if (service.updateLineItem(updatedLineItem)) {
                 updateLineItemView.displayMessage("Line item updated successfully.");
             } else {

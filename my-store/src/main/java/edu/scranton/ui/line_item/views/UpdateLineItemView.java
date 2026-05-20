@@ -9,17 +9,6 @@ public class UpdateLineItemView {
         this.scanner = scanner;
     }
 
-    public int getLineNumber() {
-        System.out.print("Enter line number: ");
-        while (true) {
-            try {
-                return Integer.parseInt(scanner.nextLine());
-            } catch (NumberFormatException numberFormatException) {
-                System.out.print("Invalid input. Enter a whole number for line number: ");
-            }
-        }
-    }
-
     public int getNewQuantity() {
         System.out.print("Enter the new quantity: ");
         while (true) {

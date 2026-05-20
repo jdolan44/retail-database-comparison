@@ -12,32 +12,29 @@ import edu.scranton.ui.purchase_order.views.ViewPurchaseOrderView;
 
 public class ViewPurchaseOrderPresenter {
     private final Service service;
+    private final Scanner scanner;
     private final ViewPurchaseOrderView viewPurchaseOrderView;
 
     public ViewPurchaseOrderPresenter(Service service, Scanner scanner) {
         this.service = service;
-        this.viewPurchaseOrderView = new ViewPurchaseOrderView(scanner);
+        this.scanner = scanner;
+        this.viewPurchaseOrderView = new ViewPurchaseOrderView();
     }
 
     public void begin() {
         PromptDialogs.section("View purchase order");
-        String id = viewPurchaseOrderView.getPurchaseOrderId();
-        if (PromptDialogs.isCancel(id)) {
+        Optional<String> orderId = PurchaseOrderIdPrompt.readExistingPurchaseOrderId(service, scanner);
+        if (orderId.isEmpty()) {
             viewPurchaseOrderView.displayMessage("Cancelled.");
             return;
         }
-        if (id.isBlank()) {
-            viewPurchaseOrderView.displayMessage("Purchase order ID cannot be blank.");
-            return;
-        }
-        Optional<PurchaseOrder> order = service.getPurchaseOrderById(id);
+        Optional<PurchaseOrder> order = service.getPurchaseOrderById(orderId.get());
         if (order.isPresent()) {
-            viewPurchaseOrderView.displayPurchaseOrder(order.get());
-            List<LineItem> lineItems = service.getLineItemsForPurchaseOrder(id);
-            PromptDialogs.subheading("Line items");
-            viewPurchaseOrderView.displayLineItems(lineItems);
+            List<LineItem> lineItems = service.getLineItemsForPurchaseOrder(orderId.get());
+            PromptDialogs.subheading("Order details");
+            viewPurchaseOrderView.displayPurchaseOrder(service, order.get(), lineItems);
         } else {
-            viewPurchaseOrderView.displayMessage("Purchase order with ID " + id + " not found.");
+            viewPurchaseOrderView.displayMessage("Purchase order not found.");
         }
     }
 }
