@@ -119,6 +119,20 @@ public class PurchaseOrderDaoRedis implements PurchaseOrderDao {
             if (!jedis.exists("orders:" + id)) {
                 return false;
             }
+
+            String customerId = jedis.hget("orders:" + id, "customerId");
+            Map<String, String> itemFields = jedis.hgetAll("orders:" + id + ":items");
+            for (Map.Entry<String, String> entry : itemFields.entrySet()) {
+                int lineNumber = Integer.parseInt(entry.getKey());
+                Optional<LineItem> lineItem = parseLineItem(id, lineNumber, entry.getValue());
+                if (!lineItem.isEmpty()) {
+                    updateAnalytics(jedis, lineItem.get(), true);
+                }
+            }
+
+            if (customerId != null) {
+                jedis.srem("customers:" + customerId + ":orders", id);
+            }
             jedis.del("orders:" + id);
             jedis.del("orders:" + id + ":items");
             jedis.srem("orders:all", id);
@@ -241,7 +255,7 @@ public class PurchaseOrderDaoRedis implements PurchaseOrderDao {
 
         updateCustomerSpending(jedis, custId, item.getProductId(), item.getQuantity(), decrease);
         updateProdPurchaseCounts(jedis, custId, item.getProductId(), decrease);
-        updateTopProducts(jedis, item.getProductId(), decrease);
+        updateTopProducts(jedis, item.getProductId(), item.getQuantity(), decrease);
     }
 
     private void updateCustomerSpending(Jedis jedis, String custId, String prodId, int quantity, boolean decrease) {
@@ -261,10 +275,11 @@ public class PurchaseOrderDaoRedis implements PurchaseOrderDao {
         jedis.zincrby("product_order_count:" + prodId, increment, custId);
     }
 
-    private void updateTopProducts(Jedis jedis, String prodId, boolean decrease) {
-        int increment = 1;
-        if (decrease)
-            increment = -1;
+    private void updateTopProducts(Jedis jedis, String prodId, int quantity, boolean decrease) {
+        double increment = quantity;
+        if (decrease) {
+            increment *= -1;
+        }
         jedis.zincrby("top_products", increment, prodId);
     }
 }
