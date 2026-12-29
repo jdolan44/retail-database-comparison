@@ -1,0 +1,46 @@
+package edu.scranton.ui.purchase_order;
+
+import java.util.Scanner;
+
+import edu.scranton.entity.PurchaseOrder;
+import edu.scranton.service.Service;
+import edu.scranton.ui.PromptDialogs;
+import edu.scranton.ui.purchase_order.views.UpdatePurchaseOrderView;
+
+public class UpdatePurchaseOrderPresenter {
+    private final Service service;
+    private final UpdatePurchaseOrderView updatePurchaseOrderView;
+
+    public UpdatePurchaseOrderPresenter(Service service, Scanner scanner) {
+        this.service = service;
+        this.updatePurchaseOrderView = new UpdatePurchaseOrderView(scanner);
+    }
+
+    public void begin() {
+        String id = updatePurchaseOrderView.getPurchaseOrderId();
+        if (PromptDialogs.isCancel(id)) {
+            updatePurchaseOrderView.displayMessage("Cancelled.");
+            return;
+        }
+        if (id.isBlank()) {
+            updatePurchaseOrderView.displayMessage("Purchase order ID cannot be blank.");
+            return;
+        }
+        PurchaseOrder existing = service.getPurchaseOrderById(id);
+        if (existing == null) {
+            updatePurchaseOrderView.displayMessage("Purchase order with ID " + id + " not found.");
+            return;
+        }
+        try {
+            PurchaseOrder updated = new PurchaseOrder(
+                    id, existing.getCustomerId(), updatePurchaseOrderView.getNewOrderDate());
+            if (service.updatePurchaseOrder(updated)) {
+                updatePurchaseOrderView.displayMessage("Purchase order updated successfully.");
+            } else {
+                updatePurchaseOrderView.displayMessage("Purchase order could not be updated.");
+            }
+        } catch (IllegalArgumentException e) {
+            updatePurchaseOrderView.displayMessage(e.getMessage());
+        }
+    }
+}
